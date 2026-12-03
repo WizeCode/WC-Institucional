@@ -51,4 +51,26 @@ export const cases = [
         image: "/images/cases/jadevine.svg",
         href: "https://www.jadevine.com.br",
     },
+    {
+        id: "5",
+        title: "Sindicato Rural de Santa Vitória",
+        category: "Agronegócio",
+        service: "Institucional",
+        year: "2026",
+        description:
+            "Website institucional para um sindicato rural com mais de 55 anos, reunindo serviços ao produtor, ExpoSanta, parque de exposições, diretoria, documentos e uma página de transparência.",
+        image: "/images/cases/srsv.jpg",
+        href: "https://www.sindicatoruralsantavitoria.com.br",
+    },
+    {
+        id: "6",
+        title: "Beats.byeight",
+        category: "Música",
+        service: "Sistemas",
+        year: "2026",
+        description:
+            "E-commerce em inglês para um artista e produtor musical licenciar seus beats a artistas do mundo todo, com catálogo por gênero, prévia das faixas e checkout integrado.",
+        image: "/images/cases/beats-byeight.jpg",
+        href: "https://beats.byeight.co",
+    },
 ] satisfies Project[]

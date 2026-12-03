@@ -1,4 +1,5 @@
 import type { ServicoData } from "@/components/templates/servico-page"
+import { cases } from "@/lib/cases"
 import type { Technology } from "@/components/sections/stack"
 
 const stackIcon = (file: string) => `/images/stack/${file}.svg`
@@ -119,6 +120,9 @@ export const sistemas: ServicoData = {
             },
         ],
     },
+    portfolio: {
+        projects: cases.filter((project) => project.service === "Sistemas"),
+    },
     projetos: {
         badge: "/ O que construímos",
         title: "Sistemas que já colocamos de pé",
@@ -132,12 +136,6 @@ export const sistemas: ServicoData = {
                     "Plataforma de gestão para clínicas-escola de psicologia.",
             },
             {
-                title: "E-commerce de beats",
-                segment: "E-commerce",
-                description:
-                    "Loja sob medida para um produtor musical vender suas faixas.",
-            },
-            {
                 title: "Controle de frota",
                 segment: "App de gestão",
                 description:
@@ -148,6 +146,18 @@ export const sistemas: ServicoData = {
                 segment: "Pagamentos",
                 description:
                     "Site de casamento com integração de pagamentos para presentear os noivos.",
+            },
+            {
+                title: "Plataforma de testes A/B",
+                segment: "Plataforma · Marketing",
+                description:
+                    "Sistema de landing pages com CMS, testes A/B no servidor e leads e vendas rastreados para uma empresa de educação.",
+            },
+            {
+                title: "Painel de campanhas",
+                segment: "Dashboard",
+                description:
+                    "Painel para o dono acompanhar tráfego, leads, testes e vendas de cada campanha, com metas e projeções.",
             },
         ],
     },

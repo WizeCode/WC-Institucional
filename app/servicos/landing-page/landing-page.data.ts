@@ -105,6 +105,38 @@ export const landingPage: ServicoData = {
             },
         ],
     },
+    projetos: {
+        badge: "/ O que construímos",
+        title: "Páginas que já estão *convertendo*",
+        description:
+            "Alguns dos projetos de captação e venda que colocamos no ar e seguimos otimizando.",
+        items: [
+            {
+                title: "Landing pages com teste A/B",
+                segment: "Educação · Teste A/B",
+                description:
+                    "Páginas de lançamento de uma empresa de educação, com variantes testadas no servidor e a venda medida em cada uma.",
+            },
+            {
+                title: "Editor de páginas em blocos",
+                segment: "CMS",
+                description:
+                    "A equipe do cliente monta e publica novas landing pages a partir de blocos prontos, sem depender de desenvolvedor.",
+            },
+            {
+                title: "Quiz de qualificação",
+                segment: "Captação",
+                description:
+                    "Formulário com perguntas condicionais que qualifica o lead antes de entregá-lo ao comercial.",
+            },
+            {
+                title: "Página de evento com VSL",
+                segment: "Eventos",
+                description:
+                    "Página de venda de um workshop presencial com vídeo de vendas, medida do clique no anúncio até a compra.",
+            },
+        ],
+    },
     faq: {
         description:
             "Reunimos as perguntas mais comuns de quem vai criar uma landing page. Não achou a sua?",
