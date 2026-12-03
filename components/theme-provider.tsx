@@ -13,6 +13,9 @@ function ThemeProvider({
             defaultTheme="dark"
             enableSystem
             disableTransitionOnChange
+            // Cloudflare Rocket Loader defers every <script> until after load;
+            // opt out, or the theme is applied after first paint (light flash).
+            scriptProps={{ "data-cfasync": "false" }}
             {...props}
         >
             <ThemeHotkey />
