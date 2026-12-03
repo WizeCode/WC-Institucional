@@ -138,6 +138,18 @@ export const automacoes: ServicoData = {
                 description:
                     "Avaliação automática de situação financeira a partir dos dados recebidos.",
             },
+            {
+                title: "Entrega de leads ao CRM",
+                segment: "Leads & CRM",
+                description:
+                    "Cada lead das landing pages chega sozinho à planilha e aos CRMs, com nova tentativa automática quando um destino falha.",
+            },
+            {
+                title: "Venda ligada ao anúncio",
+                segment: "Rastreamento",
+                description:
+                    "Cada compra no checkout volta sozinha para o analytics, ligada à pessoa e à versão da página que ela viu.",
+            },
         ],
     },
     stack: {
