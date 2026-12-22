@@ -69,12 +69,12 @@ A política de privacidade é o único texto com referências próprias, com o s
 
 [`site.yml`](../.github/workflows/site.yml) roda tipos, lint, builds e a suíte em cada PR. Não usa segredos nem publica.
 
-Quem publica é o Workers Builds, da Cloudflare: cada push em `feature/migracao-astro` vai para `https://staging.site.wizecode.com.br`, um Preview do Worker `wizecode-institucional`. Ele **não espera o CI**, então a proteção fica no merge: a branch só aceita PR com os checks `Tipos e lint` e `Site novo (Astro)` verdes. Outras branches e PRs não geram build nem endereço público.
+Quem publica é o Workers Builds, da Cloudflare: cada push em `development` vai para `https://staging.site.wizecode.com.br`, um Preview do Worker `wizecode-institucional`. Ele **não espera o CI**, então a proteção fica no merge: `development` só aceita PR com os checks `Tipos e lint` e `Site novo (Astro)` verdes. Outras branches e PRs não geram build nem endereço público.
 
 | Configuração do Workers Builds | Valor |
 | --- | --- |
 | Worker | `wizecode-institucional` |
-| Branch de produção | `feature/migracao-astro`, até o #100 |
+| Branch de produção | `development`, até o #100 |
 | Build | `npm run site:build:preview` |
 | Deploy | `npx cf previews deploy --prebuilt --preview-name staging` |
 | Builds de prévia | desligados |

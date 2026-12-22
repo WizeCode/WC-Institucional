@@ -1,17 +1,17 @@
 # Tests the site on every pull request. Publishes nothing and uses no secrets:
 # this repository is public, and forks run this too.
 #
-# Workers Builds publishes each push to `feature/migracao-astro` as a Preview,
-# without waiting for this workflow. The protection is before the merge: a rule
-# on that branch requires the jobs below, by name. Renaming a job blocks
-# every merge until the rule is updated.
+# Workers Builds publishes each push to `development` as a Preview, without
+# waiting for this workflow. The protection is before the merge: a branch rule
+# requires the jobs below, by name. Renaming a job blocks every merge until the
+# rule is updated. `feature/migracao-astro` stays listed until it is deleted.
 name: Site
 
 on:
     pull_request:
-        branches: [feature/migracao-astro, development]
+        branches: [development, main, feature/migracao-astro]
     push:
-        branches: [feature/migracao-astro]
+        branches: [development]
 
 permissions:
     contents: read
