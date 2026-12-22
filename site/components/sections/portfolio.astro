@@ -1,0 +1,155 @@
+---
+import type { ImageMetadata } from "astro"
+import { Image } from "astro:assets"
+import { Calendar } from "lucide-react"
+import type { BadgeVariant } from "@/components/ui/badge"
+import { icons } from "@/lib/icons"
+import { services, type ServiceCategory } from "@/lib/services"
+import Badge from "@/site/components/ui/badge.astro"
+import ButtonLink from "@/site/components/ui/button-link.astro"
+import { Carousel } from "@/site/components/ui/carousel"
+
+/** Carousel of Cases, with the picture, a summary and the link to each one. */
+export interface Project {
+    id: string
+    title: string
+    category: string
+    service: ServiceCategory
+    year: string
+    description: string
+    image: ImageMetadata
+    href: string
+}
+
+export interface PortfolioData {
+    badge: string
+    title: string
+    description: string
+    button: { url: string; text: string }
+    projects: Project[]
+    projectLinkLabel: string
+    previousLabel: string
+    nextLabel: string
+}
+
+interface Props extends PortfolioData {
+    badgeVariant?: BadgeVariant
+}
+
+const {
+    badge,
+    badgeVariant = "outline",
+    title,
+    description,
+    button,
+    projects,
+    projectLinkLabel,
+    previousLabel,
+    nextLabel,
+} = Astro.props
+
+const IMAGE_SIZES =
+    "(min-width: 48rem) 450px, (min-width: 40rem) 350px, calc(100vw - 6rem)"
+---
+
+<div class="w-full">
+    <div
+        class="mb-16 flex flex-col items-center justify-between gap-10 text-center md:flex-row md:items-end md:text-start"
+    >
+        <div class="flex flex-col gap-2">
+            <Badge class="mx-auto mb-4 md:mx-0" variant={badgeVariant}>
+                {badge}
+            </Badge>
+            <h2 class="text-2xl font-bold text-pretty lg:text-3xl xl:text-4xl">
+                {title}
+            </h2>
+            <p class="text-lg text-muted-foreground lg:text-xl">
+                {description}
+            </p>
+        </div>
+        <div>
+            <ButtonLink href={button.url} size="lg">{button.text}</ButtonLink>
+        </div>
+    </div>
+
+    <div class="relative w-full">
+        <div
+            class="pointer-events-none absolute top-0 -right-px z-10 h-full w-12 bg-linear-to-l from-background/70 to-transparent sm:w-24"
+        >
+        </div>
+        {/* The margin has it ready a little before it shows. */}
+        <Carousel
+            client:visible={{ rootMargin: "300px" }}
+            previousLabel={previousLabel}
+            nextLabel={nextLabel}
+        >
+            {
+                projects.map((project) => {
+                    const ServiceIcon = icons[services[project.service].icon]
+                    return (
+                        <div
+                            data-slide
+                            role="group"
+                            aria-roledescription="slide"
+                            class="h-auto min-w-0 shrink-0 grow-0 basis-auto pl-4"
+                        >
+                            <div class="h-full w-[calc(100vw-6rem)] sm:w-87.5 md:w-112.5">
+                                <div class="flex h-full flex-col overflow-hidden rounded-xl border bg-card text-card-foreground shadow-sm">
+                                    <div class="aspect-square overflow-hidden">
+                                        <Image
+                                            src={project.image}
+                                            alt={project.title}
+                                            width={450}
+                                            height={450}
+                                            widths={[350, 450, 640, 900, 1080]}
+                                            sizes={IMAGE_SIZES}
+                                            class="aspect-square h-full w-full object-cover transition-transform duration-300 motion-safe:hover:scale-105"
+                                        />
+                                    </div>
+                                    <div class="flex flex-1 flex-col justify-between space-y-4 p-6">
+                                        <div class="space-y-2">
+                                            <div class="flex items-start justify-between gap-3">
+                                                <h3 class="text-xl leading-tight font-semibold">
+                                                    {project.title}
+                                                </h3>
+                                                <Badge
+                                                    variant="outline"
+                                                    class="shrink-0"
+                                                >
+                                                    {project.category}
+                                                </Badge>
+                                            </div>
+                                            <div class="flex items-center gap-4 text-sm text-muted-foreground">
+                                                <div class="flex items-center gap-1">
+                                                    <ServiceIcon className="h-4 w-4" />
+                                                    {project.service}
+                                                </div>
+                                                <div class="flex items-center gap-1">
+                                                    <Calendar className="h-4 w-4" />
+                                                    {project.year}
+                                                </div>
+                                            </div>
+                                            <p class="mt-4 text-sm leading-relaxed text-muted-foreground">
+                                                {project.description}
+                                            </p>
+                                        </div>
+                                        <div class="pt-2">
+                                            <ButtonLink
+                                                href={project.href}
+                                                target="_blank"
+                                                size="lg"
+                                                class="w-full"
+                                            >
+                                                {projectLinkLabel}
+                                            </ButtonLink>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )
+                })
+            }
+        </Carousel>
+    </div>
+</div>

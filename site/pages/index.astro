@@ -1,0 +1,56 @@
+---
+import Section from "@/site/components/layout/section.astro"
+import Contact from "@/site/components/sections/contact.astro"
+import Faq from "@/site/components/sections/faq.astro"
+import HeroTerminal from "@/site/components/sections/hero-terminal.astro"
+import Hero from "@/site/components/sections/hero.astro"
+import Portfolio from "@/site/components/sections/portfolio.astro"
+import Services from "@/site/components/sections/services.astro"
+import Stack from "@/site/components/sections/stack.astro"
+import Values from "@/site/components/sections/values.astro"
+import Particles from "@/site/components/ui/particles.astro"
+import * as home from "@/site/data/home.data"
+import BaseLayout from "@/site/layouts/base-layout.astro"
+---
+
+<BaseLayout {...home.metadata} robots="index, follow">
+    <Section class="my-0">
+        <Hero
+            badge={home.hero.badge}
+            title={home.hero.title}
+            description={home.hero.description}
+            cta={home.hero.cta}
+        >
+            <HeroTerminal {...home.hero.terminal} />
+        </Hero>
+    </Section>
+
+    <Section variant="soft" class="sm:py-8">
+        <Services {...home.services} />
+    </Section>
+
+    <Section>
+        <Values {...home.differentials} />
+    </Section>
+
+    <Section class="sm:py-8">
+        <Portfolio {...home.portfolio} />
+    </Section>
+
+    <Section>
+        <Stack {...home.stack} />
+    </Section>
+
+    <Section class="py-16">
+        <Faq {...home.faq} />
+    </Section>
+
+    <Section variant="accent" class="sm:py-8">
+        <Particles
+            slot="backdrop"
+            color="#94a3b8"
+            class="absolute inset-0 z-0"
+        />
+        <Contact {...home.contact} />
+    </Section>
+</BaseLayout>

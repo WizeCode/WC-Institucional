@@ -1,0 +1,48 @@
+---
+import { cn } from "@/lib/utils"
+import TerminalWindow from "@/site/components/ui/terminal-window.astro"
+
+/**
+ * Terminal of the hero, built from serializable data. Symbols (`$`, `⚠︎`, `>`,
+ * `✓`), colours and spacing are decided here.
+ *
+ * ```astro
+ * <Hero {...hero}><HeroTerminal {...hero.terminal} /></Hero>
+ * ```
+ */
+interface Props {
+    blocks: {
+        command: string
+        lines: { kind: "error" | "step" | "detail"; text: string }[]
+    }[]
+    /** Last line, highlighted as success. */
+    result: string
+    class?: string
+}
+
+const { blocks, result, class: className } = Astro.props
+
+const lineStyles = {
+    error: { prefix: "⚠︎ ", class: "pl-4 text-red-500" },
+    step: { prefix: "> ", class: "pl-4 text-foreground" },
+    detail: { prefix: "", class: "pl-12 text-muted-foreground" },
+}
+
+const entries = [
+    ...blocks.flatMap(({ command, lines }, index) => [
+        {
+            text: command,
+            isCommand: true,
+            prefix: "$ ",
+            class: cn("font-bold", index > 0 && "mt-4"),
+        },
+        ...lines.map(({ kind, text }) => ({
+            text: `${lineStyles[kind].prefix}${text}`,
+            class: lineStyles[kind].class,
+        })),
+    ]),
+    { text: `✓ ${result}`, class: "mt-4 pl-4 font-bold text-emerald-500" },
+]
+---
+
+<TerminalWindow entries={entries} class={cn("max-h-136 max-w-xl", className)} />
