@@ -3,6 +3,11 @@ import { NO_EMAIL_URL, REJECT_URL, SITE_URL } from "../site/ports.mjs"
 const PRODUCTION_DOMAIN = "wizecode.com.br"
 const PRODUCTION_HOSTS = [PRODUCTION_DOMAIN, `www.${PRODUCTION_DOMAIN}`]
 
+export function isProduction(url: string) {
+    // A trailing dot is the same DNS name.
+    return PRODUCTION_HOSTS.includes(new URL(url).hostname.replace(/\.$/, ""))
+}
+
 /**
  * Why forms may not be submitted to `url`, or `null` when they may.
  *
@@ -15,11 +20,9 @@ export function submissionBlock(
     url: string,
     allowed = process.env.E2E_ALLOW_SUBMIT_HOSTS ?? ""
 ): string | null {
-    const { origin, host, hostname } = new URL(url)
-    // A trailing dot is the same DNS name.
-    const name = hostname.replace(/\.$/, "")
+    const { origin, host } = new URL(url)
 
-    if (PRODUCTION_HOSTS.includes(name))
+    if (isProduction(url))
         return `${host} é produção: envio de formulário proibido.`
     if ([SITE_URL, REJECT_URL, NO_EMAIL_URL].includes(origin)) return null
 

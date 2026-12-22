@@ -41,9 +41,11 @@ O e-mail sai por `lib/email/`. Para trocar de fornecedor, escreva outro adaptado
 
 **Falha fechada:** se faltar qualquer item, a rota responde "Serviço indisponível." com o WhatsApp e não envia nada a ninguém. O Preview só aceita um webhook com `staging` no endereço, e a produção recusa um que tenha. Assim, um valor colado no ambiente errado não vaza nem perde Leads em silêncio.
 
-### Produção (#100)
+### Produção
 
-Os três segredos são cadastrados no painel do Worker, e a `TURNSTILE_SITE_KEY` nas variáveis de build do Workers Builds. A ordem, os testes e a troca da credencial estão em [`CUTOVER.md`](CUTOVER.md).
+Os três segredos são cadastrados no painel do Worker, e a `TURNSTILE_SITE_KEY` nas variáveis de build do Workers Builds. Um segredo salvo no painel vale na hora e continua nos deploys seguintes.
+
+**Trocar a credencial dos webhooks:** gere um valor (`openssl rand -hex 32`), salve na credencial do n8n e, logo em seguida, em `N8N_WEBHOOK_SECRET` no Worker. Não despublique nem edite o fluxo. Enquanto os dois lados divergirem, os envios chegam pelo e-mail de backup. Confira com um contato e uma Candidatura de teste e apague os dois. Para desfazer, não volte ao valor antigo; gere outro.
 
 ### Staging
 

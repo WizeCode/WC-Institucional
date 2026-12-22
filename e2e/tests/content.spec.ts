@@ -1,6 +1,8 @@
 import { differences, expected } from "../contract/differences"
 import { notFoundPage, pages } from "../contract/pages"
-import { open, restoreConsent, settle } from "../support/page"
+import { baseURL } from "../support/env"
+import { open, passTurnstile, restoreConsent, settle } from "../support/page"
+import { isProduction } from "../support/submission-guard"
 import { expect, test } from "../support/test"
 
 function restore(lines: string[], shown: string, original: string) {
@@ -14,6 +16,7 @@ function restore(lines: string[], shown: string, original: string) {
  */
 for (const contract of [...pages, notFoundPage]) {
     test(`${contract.path} mantém os textos`, async ({ page }) => {
+        if (isProduction(baseURL)) await passTurnstile(page)
         await open(page, contract.path)
         await settle(page, contract)
         if (contract.path === "/trabalhe-conosco") await restoreConsent(page)

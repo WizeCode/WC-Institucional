@@ -52,6 +52,38 @@ export const open = (page: Page, path: string) =>
 
 export const reload = (page: Page) => ready(page, () => page.reload())
 
+/**
+ * Answers the security check in place of Cloudflare. Production has a real key,
+ * which asks an automated browser for a click; its warnings would then be part
+ * of the text of the page. The token is false and no server accepts it.
+ */
+export async function passTurnstile(page: Page) {
+    await page.route(
+        "https://challenges.cloudflare.com/turnstile/v0/api.js*",
+        (route) => {
+            const onload = new URL(route.request().url()).searchParams.get(
+                "onload"
+            )
+            return route.fulfill({
+                contentType: "text/javascript",
+                body: `
+                    window.turnstile = {
+                        render(container, options) {
+                            setTimeout(() => options.callback("teste"))
+                            return "teste"
+                        },
+                        ready: (callback) => callback(),
+                        execute() {}, remove() {}, reset() {},
+                        getResponse: () => "teste",
+                        isExpired: () => false,
+                    }
+                    window[${JSON.stringify(onload)}]?.()
+                `,
+            })
+        }
+    )
+}
+
 /** Theme the visitor sees, read from the painted background colour. */
 export function visibleTheme(page: Page): Promise<"dark" | "light"> {
     return page.evaluate(() => {
