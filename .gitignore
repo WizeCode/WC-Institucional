@@ -17,6 +17,11 @@
 /.next/
 /out/
 
+# astro
+/.astro/
+/.cloudflare/
+/dist/
+
 # production
 /build
 
@@ -33,6 +38,7 @@ pnpm-debug.log*
 # env files
 .env
 .env*.local
+.dev.vars*
 !.env.example
 
 # typescript

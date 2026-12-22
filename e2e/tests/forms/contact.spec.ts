@@ -1,4 +1,5 @@
 import { expected } from "../../contract/differences"
+import { requires } from "../../contract/migration"
 import {
     backups,
     deliveries,
@@ -22,6 +23,8 @@ import {
 } from "../../support/forms"
 import { open } from "../../support/page"
 import { expect, test } from "../../support/test"
+
+test.beforeEach(() => requires("/contato"))
 
 const { submit, success } = contactForm
 const WEBHOOK = "/contato"

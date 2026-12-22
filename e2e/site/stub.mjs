@@ -3,6 +3,7 @@
 import { createHash } from "node:crypto"
 import { createServer } from "node:http"
 
+let servedTarget
 const records = []
 const scenarios = new Map()
 
@@ -55,7 +56,8 @@ async function handle(request, response) {
     const contentType = request.headers["content-type"] ?? ""
 
     if (request.method === "OPTIONS") return reply(response, 204)
-    if (pathname === "/control/health") return reply(response, 200)
+    if (pathname === "/control/health")
+        return reply(response, 200, { target: servedTarget })
     if (pathname === "/control/records")
         return reply(
             response,
@@ -105,7 +107,9 @@ async function handle(request, response) {
     reply(response, 404)
 }
 
-export function startStub(url) {
+/** `target` is the site running beside the stub: `current` or `new`. */
+export function startStub(url, target) {
+    servedTarget = target
     const { hostname, port } = new URL(url)
     const server = createServer((request, response) => {
         handle(request, response).catch((error) => {

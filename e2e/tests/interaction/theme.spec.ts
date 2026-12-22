@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test"
+import { requires } from "../../contract/migration"
 import {
     expectTheme,
     open,
@@ -16,12 +17,13 @@ for (const colorScheme of ["light", "dark"] as const) {
         page,
     }) => {
         await page.emulateMedia({ colorScheme })
-        await page.goto("/contato")
+        await page.goto("/cases")
         await expectTheme(page, "dark")
     })
 }
 
 test("o botão alterna o tema e a escolha é lembrada", async ({ page }) => {
+    requires("theme toggle", "/contato", "/sobre")
     await open(page, "/contato")
     await expectTheme(page, "dark")
     await toggle(page).click()
@@ -41,6 +43,7 @@ test("o botão alterna o tema e a escolha é lembrada", async ({ page }) => {
 test("a tecla D alterna o tema, menos durante a digitação", async ({
     page,
 }) => {
+    requires("theme toggle", "/contato")
     await open(page, "/contato")
     await page.keyboard.press("d")
     await expectTheme(page, "light")
@@ -76,7 +79,7 @@ for (const theme of ["light", "dark"] as const) {
             }
             record()
         })
-        await open(page, "/sobre")
+        await open(page, "/cases")
         expect(await visibleTheme(page)).toBe(theme)
         const flashes = await page.evaluate(() => {
             const [paint] = performance.getEntriesByName(
@@ -99,7 +102,7 @@ for (const theme of ["light", "dark"] as const) {
                 ? route.abort()
                 : route.fallback()
         )
-        await page.goto("/sobre")
+        await page.goto("/cases")
         expect(await visibleTheme(page)).toBe(theme)
     })
 }

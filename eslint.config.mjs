@@ -1,6 +1,7 @@
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
+import astro from "eslint-plugin-astro";
 
 const eslintConfig = defineConfig([
     ...nextVitals,
@@ -34,6 +35,35 @@ const eslintConfig = defineConfig([
             }],
         },
     },
+    ...astro.configs["flat/recommended"],
+    // Site novo (Astro). As regras do Next não valem aqui.
+    {
+        files: ["site/**/*.{ts,tsx,astro}"],
+        rules: {
+            "@next/next/no-html-link-for-pages": "off",
+            "@next/next/no-img-element": "off",
+            "@next/next/no-head-element": "off",
+            "no-restricted-imports": ["error", {
+                patterns: [
+                    {
+                        group: ["next", "next/*", "next-themes", "@vercel/*"],
+                        message:
+                            "O Next sai no #99. Use o equivalente do Astro. Ver AGENTS.md.",
+                    },
+                    {
+                        group: ["posthog-js", "posthog-js/*"],
+                        message:
+                            "Use track() de @/lib/analytics. Ver docs/CONVENTIONS.md §11.",
+                    },
+                    {
+                        regex: "^@/app/(?!globals\\.css$|.*\\.data$)",
+                        message:
+                            "Do site atual, reaproveite só conteúdo (.data.ts) e estilos.",
+                    },
+                ],
+            }],
+        },
+    },
     // Override default ignores of eslint-config-next.
     globalIgnores([
         // Default ignores of eslint-config-next:
@@ -43,6 +73,9 @@ const eslintConfig = defineConfig([
         "next-env.d.ts",
         "playwright-report/**",
         "test-results/**",
+        ".astro/**",
+        ".cloudflare/**",
+        "dist/**",
     ]),
 ]);
 

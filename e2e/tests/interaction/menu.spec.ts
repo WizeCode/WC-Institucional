@@ -1,6 +1,9 @@
 import type { Page } from "@playwright/test"
+import { requires } from "../../contract/migration"
 import { open } from "../../support/page"
 import { expect, test } from "../../support/test"
+
+test.beforeEach(() => requires("menu"))
 
 const services = [
     { name: "Website Institucional", path: "/servicos/institucional" },

@@ -1,7 +1,5 @@
 import React from "react"
-
-/** `*destaque*` → text-accent; `_ênfase_` → <em>. */
-const MARKERS = /(\*[^*]+\*|_[^_]+_)/g
+import { parseRich } from "@/lib/rich"
 
 /**
  * Converte os marcadores de uma string em elementos:
@@ -22,17 +20,15 @@ const MARKERS = /(\*[^*]+\*|_[^_]+_)/g
  * // → Soluções escaláveis – <em>com a clareza de quem domina o processo.</em>
  */
 export function rich(text: string): React.ReactNode {
-    return text.split(MARKERS).map((part, i) => {
-        if (part.startsWith("*") && part.endsWith("*")) {
+    return parseRich(text).map(({ text: part, mark }, i) => {
+        if (mark === "accent") {
             return (
                 <span key={i} className="text-accent">
-                    {part.slice(1, -1)}
+                    {part}
                 </span>
             )
         }
-        if (part.startsWith("_") && part.endsWith("_")) {
-            return <em key={i}>{part.slice(1, -1)}</em>
-        }
+        if (mark === "em") return <em key={i}>{part}</em>
         return part
     })
 }

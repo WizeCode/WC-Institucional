@@ -1,10 +1,12 @@
-// Builds and serves the current site in production mode with fake destinations.
+// Builds and serves one of the sites in production mode with fake destinations.
 // Real values in .env.local never win: the process environment has priority.
+// E2E_TARGET picks the site: `current` is Next (default), `new` is Astro.
 //
 //   npm run e2e:site                  build and serve
 //   npm run e2e:site -- --skip-build  reuse the last build made by this script
 import { spawn } from "node:child_process"
 import { access, rm, writeFile } from "node:fs/promises"
+import { preview } from "astro"
 import { FAKE_SECRET, REJECT_URL, SITE_URL, STUB_URL } from "./ports.mjs"
 import { startStub } from "./stub.mjs"
 
@@ -16,6 +18,7 @@ const TURNSTILE = {
 }
 const NEXT = "node_modules/next/dist/bin/next"
 const MARKER = ".next/e2e-build"
+const ASTRO_OUTPUT = ".cloudflare/output/v1/config.json"
 
 const env = {
     ...process.env,
@@ -27,6 +30,10 @@ const env = {
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: TURNSTILE.siteKeyPasses,
     TURNSTILE_SECRET_KEY: TURNSTILE.secretPasses,
 }
+
+const target = process.env.E2E_TARGET ?? "current"
+const skipBuild =
+    process.argv.includes("--skip-build") || !!process.env.E2E_SKIP_BUILD
 
 const children = []
 function next(args, extraEnv = {}) {
@@ -70,11 +77,33 @@ async function waitFor(url) {
     throw new Error(`${url} não respondeu`)
 }
 
-await startStub(STUB_URL)
-if (process.argv.includes("--skip-build")) await access(MARKER)
-else await build()
-serve(SITE_URL)
-serve(REJECT_URL, { TURNSTILE_SECRET_KEY: TURNSTILE.secretFails })
-await Promise.all([waitFor(SITE_URL), waitFor(REJECT_URL)])
+async function startCurrent() {
+    if (skipBuild) await access(MARKER)
+    else await build()
+    serve(SITE_URL)
+    serve(REJECT_URL, { TURNSTILE_SECRET_KEY: TURNSTILE.secretFails })
+    await Promise.all([waitFor(SITE_URL), waitFor(REJECT_URL)])
+}
+
+/** The staging build, in the Workers runtime: the same files CI publishes. */
+async function startNew() {
+    if (skipBuild) await access(ASTRO_OUTPUT)
+    else {
+        const child = spawn(
+            process.execPath,
+            ["node_modules/astro/bin/astro.mjs", "build", "--mode", "staging"],
+            { env, stdio: ["ignore", "inherit", "inherit"] }
+        )
+        children.push(child)
+        if ((await new Promise((done) => child.on("exit", done))) !== 0) stop(1)
+    }
+    // Not the CLI: it moves to the background when an AI agent runs it.
+    const { hostname, port } = new URL(SITE_URL)
+    await preview({ server: { host: hostname, port: Number(port) } })
+    await waitFor(`${SITE_URL}/cases`)
+}
+
+await startStub(STUB_URL, target)
+await (target === "new" ? startNew() : startCurrent())
 console.log(`[e2e] pronto: site ${SITE_URL}, simulador ${STUB_URL}`)
 process.send?.("ready")
