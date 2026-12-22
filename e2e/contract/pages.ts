@@ -16,8 +16,8 @@ export interface PageContract {
     settledText?: string
     /** The page has a form: wait for it before comparing. */
     submit?: string
-    /** Its text is meant to change in the new site. */
-    legal?: boolean
+    /** Its text changes in the new site: see `privacyPolicySnapshots`. */
+    ownText?: boolean
 }
 
 const CONTACT_SUBMIT = "Enviar mensagem"
@@ -120,7 +120,7 @@ export const pages: PageContract[] = [
         description: DEFAULT_DESCRIPTION,
         heading: "Política de Privacidade — Wize Inovações e Tecnologia LTDA",
         indexable: true,
-        legal: true,
+        ownText: true,
     },
     {
         path: "/termos-de-uso",
@@ -129,7 +129,6 @@ export const pages: PageContract[] = [
         description: DEFAULT_DESCRIPTION,
         heading: "Termos de Uso — Wize Inovações e Tecnologia LTDA",
         indexable: true,
-        legal: true,
     },
 ]
 

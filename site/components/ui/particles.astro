@@ -1,0 +1,50 @@
+---
+import type { HTMLAttributes } from "astro/types"
+import { cn } from "@/lib/utils"
+
+/**
+ * Drifting dots that lean towards the mouse, as a background. The parent must
+ * be positioned. It only runs while on screen, and stands still for visitors
+ * who prefer less motion.
+ *
+ * ```astro
+ * <Particles slot="backdrop" color="#94a3b8" class="absolute inset-0 z-0" />
+ * ```
+ */
+interface Props extends HTMLAttributes<"div"> {
+    /** Hexadecimal, as in `#94a3b8`. */
+    color: string
+    quantity?: number
+    /** The higher, the slower the dots follow the mouse. */
+    ease?: number
+}
+
+const {
+    color,
+    quantity = 100,
+    ease = 80,
+    class: className,
+    ...props
+} = Astro.props
+---
+
+<div
+    class={cn("pointer-events-none", className)}
+    aria-hidden="true"
+    data-particles
+    data-color={color}
+    data-quantity={quantity}
+    data-ease={ease}
+    {...props}
+>
+    <canvas class="size-full"></canvas>
+</div>
+
+<script>
+    import { startParticles } from "@/site/lib/particles"
+
+    for (const element of document.querySelectorAll<HTMLElement>(
+        "[data-particles]"
+    ))
+        startParticles(element)
+</script>
