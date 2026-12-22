@@ -8,7 +8,7 @@ import {
     sharing,
     structuredData,
 } from "../contract/pages"
-import { baseURL } from "../support/env"
+import { baseURL, target } from "../support/env"
 import { expect, test } from "../support/test"
 
 const meta = (page: Page, name: string) =>
@@ -199,4 +199,25 @@ test("o manifesto e os ícones do site carregam", async ({ page, request }) => {
         const response = await request.get(local(new URL(icon, baseURL).href))
         expect.soft(response.status(), icon).toBe(200)
     }
+})
+
+// Production is checked by building it: the suite only serves the Preview.
+test("o Preview do site novo fica fora das buscas", async ({ request }) => {
+    test.skip(target !== "new", "Cabeçalho do Preview do site novo")
+    for (const path of ["/", "/robots.txt", "/sitemap.xml"]) {
+        const response = await request.get(path)
+        expect(response.headers()["x-robots-tag"], path).toBe(
+            "noindex, nofollow"
+        )
+    }
+})
+
+test("o site novo não carrega PostHog nem Speed Insights", async ({ page }) => {
+    test.skip(target !== "new", "O site atual usa os dois")
+    const requested: string[] = []
+    page.on("request", (request) => requested.push(request.url()))
+    await page.goto("/", { waitUntil: "networkidle" })
+    expect(
+        requested.filter((url) => /posthog|_vercel|speed-insights/i.test(url))
+    ).toEqual([])
 })
