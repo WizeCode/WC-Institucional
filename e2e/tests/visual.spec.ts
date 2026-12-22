@@ -28,9 +28,11 @@ for (const [device, viewport] of Object.entries(viewports)) {
                     await page.addStyleTag({
                         content: "canvas { visibility: hidden !important }",
                     })
-                    const suffix = contract.ownText
-                        ? expected("privacyPolicySnapshots")
-                        : ""
+                    let suffix = ""
+                    if (contract.ownText)
+                        suffix = expected("privacyPolicySnapshots")
+                    else if (contract.path === "/")
+                        suffix = expected("homeSnapshots")
                     const name = [
                         device,
                         `${contract.slug}-${theme}${suffix}.png`,

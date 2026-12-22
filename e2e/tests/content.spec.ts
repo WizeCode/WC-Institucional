@@ -33,12 +33,16 @@ for (const contract of [...pages, notFoundPage]) {
         ]
         // The references are of the old site: these lines must have the value
         // expected here, and are then compared as the original ones.
-        if (contract.path === "/")
+        if (contract.path === "/") {
             restore(
                 lines,
                 expected("stackTitle"),
                 differences.stackTitle.before
             )
+            const question = expected("regionQuestion")
+            expect(lines).toContain(question)
+            lines.splice(lines.indexOf(question), 1)
+        }
         if (contract.carousel) {
             const names = expected("carouselNames")
             restore(

@@ -1,4 +1,5 @@
 ---
+import { faqSchema, serviceSchema } from "@/lib/structured-data"
 import ServicePage from "@/site/components/templates/service-page.astro"
 import { landingPage } from "@/site/data/service-pages.data"
 import BaseLayout from "@/site/layouts/base-layout.astro"
@@ -8,6 +9,14 @@ import BaseLayout from "@/site/layouts/base-layout.astro"
     {...landingPage.metadata}
     canonical="/servicos/landing-page"
     robots="index, follow"
+    schema={[
+        serviceSchema({
+            name: landingPage.metadata.title,
+            description: landingPage.metadata.description,
+            path: "/servicos/landing-page",
+        }),
+        faqSchema(landingPage.content.faq.items),
+    ]}
 >
     <ServicePage data={landingPage.content} />
 </BaseLayout>
