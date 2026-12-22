@@ -1,7 +1,10 @@
 // Checks what only exists at the real address: the zone and the published
 // files. Behavior is covered by the suite. Reads pages only.
 //
-//   node e2e/scripts/check-staging.mjs https://staging.wizecode.com.br
+// Run by hand after Workers Builds publishes, on the commit it published: the
+// local build is what the address is compared with.
+//
+//   npm run site:check-staging
 import { readFile } from "node:fs/promises"
 
 const [base, build = ".cloudflare/output/v1/workers/default/assets"] =

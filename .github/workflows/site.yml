@@ -1,8 +1,10 @@
-# Tests both sites on every pull request and publishes the new one in staging.
+# Tests both sites on every pull request. Publishes nothing and uses no secrets:
+# this repository is public, and forks run this too.
 #
-# This repository is public. Pull requests, forks included, run without secrets
-# and never publish. The Cloudflare token lives in the `staging` environment,
-# which GitHub only opens to the branch below. Nothing here targets production.
+# Workers Builds publishes each push to `feature/migracao-astro` in staging,
+# without waiting for this workflow. The protection is before the merge: a rule
+# on that branch requires the three jobs below, by name. Renaming a job blocks
+# every merge until the rule is updated.
 name: Site
 
 on:
@@ -34,7 +36,7 @@ jobs:
                   persist-credentials: false
             - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
               with:
-                  node-version: 24
+                  node-version-file: .nvmrc
                   cache: npm
             - run: npm ci
             - name: Tipos do site atual
@@ -54,7 +56,7 @@ jobs:
                   persist-credentials: false
             - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
               with:
-                  node-version: 24
+                  node-version-file: .nvmrc
                   cache: npm
             - run: npm ci
             - run: npx playwright install --with-deps chromium
@@ -81,7 +83,7 @@ jobs:
                   persist-credentials: false
             - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
               with:
-                  node-version: 24
+                  node-version-file: .nvmrc
                   cache: npm
             - run: npm ci
             - run: npx playwright install --with-deps chromium
@@ -89,22 +91,15 @@ jobs:
               run: npm run site:build
             - name: Build de staging
               run: npm run site:build -- --mode staging
-            # Same files that the next job publishes.
             - name: Suíte
               run: npm run test:e2e
               env:
                   E2E_TARGET: new
                   E2E_SKIP_BUILD: "1"
                   E2E_WORKERS: "2"
+            # A broken Worker configuration must fail here, before the merge.
             - name: Simular a publicação
               run: npx cf deploy --prebuilt --mode staging --dry-run
-            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-              with:
-                  name: staging
-                  path: .cloudflare/output/
-                  include-hidden-files: true
-                  if-no-files-found: error
-                  retention-days: 7
             - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               if: failure()
               with:
@@ -113,33 +108,3 @@ jobs:
                       playwright-report/
                       test-results/
                   retention-days: 7
-
-    staging:
-        name: Publicar em staging
-        needs: [static, current, new]
-        if: github.event_name == 'push' && github.ref == 'refs/heads/feature/migracao-astro'
-        runs-on: ubuntu-24.04
-        timeout-minutes: 10
-        environment:
-            name: staging
-            url: https://staging.wizecode.com.br
-        steps:
-            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-              with:
-                  persist-credentials: false
-            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-              with:
-                  node-version: 24
-            - run: npm ci --ignore-scripts
-            - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-              with:
-                  name: staging
-                  path: .cloudflare/output/
-            # The build records its mode: a production build is refused here.
-            - name: Publicar
-              run: npx cf deploy --prebuilt --mode staging
-              env:
-                  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-                  CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-            - name: Conferir o endereço publicado
-              run: node e2e/scripts/check-staging.mjs https://staging.wizecode.com.br

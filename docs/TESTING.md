@@ -30,7 +30,7 @@ Argumentos do Playwright vão depois de `-- --`: `npm run test:e2e:forms -- -- -
 | --- | --- |
 | `E2E_BASE_URL` | Endereço do site. Sem ela, a suíte sobe o site local em `http://127.0.0.1:3100` |
 | `E2E_TARGET` | `current` (padrão) ou `new`: qual lado das diferenças declaradas vale |
-| `E2E_SKIP_BUILD` | Reaproveita o último build, como no CI, que testa os arquivos que publica |
+| `E2E_SKIP_BUILD` | Reaproveita o último build, como no CI |
 | `E2E_ALLOW_SUBMIT_HOSTS` | Hosts, com porta, que podem receber formulários, separados por vírgula |
 | `E2E_STUB_URL` | Controle do n8n simulado usado por esse site. Sem ela, os testes de envio são pulados |
 | `E2E_REJECT_URL` | Mesmo site com a chave do Turnstile que sempre reprova |
@@ -65,7 +65,19 @@ Até o #91, o cabeçalho e o rodapé são provisórios (`chrome`, nas diferença
 
 ## CI e staging
 
-[`site.yml`](../.github/workflows/site.yml) roda tipos, lint, builds e a suíte dos dois sites em cada PR. Um push em `feature/migracao-astro` publica em `https://staging.wizecode.com.br`, só se tudo passar. Depois, [`check-staging.mjs`](../e2e/scripts/check-staging.mjs) confere o endereço real.
+[`site.yml`](../.github/workflows/site.yml) roda tipos, lint, builds e a suíte dos dois sites em cada PR. Não usa segredos nem publica.
+
+Quem publica é o Workers Builds, da Cloudflare: cada push em `feature/migracao-astro` vai para `https://staging.wizecode.com.br`. Ele **não espera o CI**, então a proteção fica no merge: a branch só aceita PR com os checks `Tipos e lint`, `Site atual (Next)` e `Site novo (Astro)` verdes. Outras branches e PRs não geram build nem endereço público.
+
+| Configuração do Workers Builds | Valor |
+| --- | --- |
+| Worker | `wizecode-site-staging` |
+| Branch de produção (do Worker de staging) | `feature/migracao-astro` |
+| Build | `npm run site:build -- --mode staging` |
+| Deploy | `npx cf deploy --prebuilt --mode staging` |
+| Builds de prévia | desligados |
+
+O Node vem do `.nvmrc`, o mesmo do CI. Depois da publicação, no mesmo commit, rode `npm run site:check-staging`: ele confere o endereço real, incluindo `noindex` e se a versão no ar é a deste build.
 
 ## Referências de tela e de texto
 

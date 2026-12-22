@@ -34,10 +34,11 @@ referência e continua no ar; o **Astro** (`site/`) é o novo. Decisão em
 - **Comandos:** `npm run site:dev`, `site:build`, `site:preview` e
   `site:typecheck`. Valide os dois lados.
 - **Git:** PRs da migração nascem de `feature/migracao-astro` e voltam para ela.
-  Cada push ali publica em staging. `main` só recebe hotfix.
+  O merge exige PR e os três checks do CI verdes. Cada push ali publica em
+  staging, **sem esperar o CI**. `main` só recebe hotfix.
 - **Ambientes:** `cloudflare.config.ts`. O padrão do build é produção; staging é
-  `--mode staging`. Só o GitHub Actions publica. Domínio não entra nesse
-  arquivo: o deploy sobrescreveria DNS existente.
+  `--mode staging`. Só o Workers Builds publica; não rode `cf deploy` na mão.
+  Domínio não entra nesse arquivo: o deploy sobrescreveria DNS existente.
 
 ## Testes
 

@@ -111,7 +111,7 @@ async function startCurrent() {
     await warmImages()
 }
 
-/** The staging build, in the Workers runtime: the same files CI publishes. */
+/** The staging build, in the Workers runtime: built as Workers Builds does. */
 async function startNew() {
     if (skipBuild) await access(ASTRO_OUTPUT)
     else {

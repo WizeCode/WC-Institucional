@@ -13,6 +13,7 @@
         "site:dev": "astro dev",
         "site:build": "astro build",
         "site:preview": "astro preview",
+        "site:check-staging": "npm run site:build -- --mode staging && node e2e/scripts/check-staging.mjs https://staging.wizecode.com.br",
         "site:typecheck": "astro check --tsconfig site/tsconfig.json",
         "e2e:site": "node e2e/site/start.mjs",
         "test:e2e": "node e2e/scripts/run.mjs",
