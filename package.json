@@ -14,7 +14,7 @@
         "site:build": "astro build",
         "site:build:preview": "CLOUDFLARE_PREVIEW_BUILD=true astro build",
         "site:preview": "astro preview",
-        "site:check-staging": "npm run site:build:preview && node e2e/scripts/check-staging.mjs",
+        "site:check-staging": "npm run site:build:preview && node e2e/scripts/check-staging.mjs https://staging.site.wizecode.com.br",
         "site:typecheck": "astro check --tsconfig site/tsconfig.json",
         "e2e:site": "node e2e/site/start.mjs",
         "test:e2e": "node e2e/scripts/run.mjs",
