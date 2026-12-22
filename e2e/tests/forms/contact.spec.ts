@@ -16,6 +16,7 @@ import {
     FAILURE,
     field,
     fillContact,
+    fillContactText,
     lead,
     openForm,
     submitButton,
@@ -177,10 +178,24 @@ test.describe("envio do contato", () => {
         { path: "/servicos/sistemas", service: "Sistemas" },
         { path: "/servicos/automacoes", service: "Automações" },
     ]) {
-        test(`${path} já traz o Serviço selecionado`, async ({ page }) => {
+        test(`${path} já traz o Serviço selecionado e o entrega`, async ({
+            page,
+            baseURL,
+        }) => {
             requires(path)
+            requireSubmission(baseURL)
+            const data = {
+                ...lead(uniqueEmail()),
+                servico: path.replace("/servicos/", ""),
+            }
             await openForm(page, path, submit)
             await expect(field(page, "Tipo de serviço")).toHaveText(service)
+            // Everything but the Serviço, which must arrive as the page set it.
+            await fillContactText(page, data)
+            await submitButton(page, submit).click()
+            await expect(page.getByText(success)).toBeVisible()
+            const [received] = await deliveries(data.email, WEBHOOK)
+            expect(received.fields).toEqual(payload(data))
         })
     }
 

@@ -29,15 +29,16 @@ for (const contract of [...pages, notFoundPage]) {
                     .filter(Boolean)
             ),
         ]
-        if (contract.path === "/") {
-            // The reference is the current site: these lines must have the
-            // value expected here, and are then compared as the original ones.
-            const names = expected("carouselNames")
+        // The reference is the current site: these lines must have the value
+        // expected here, and are then compared as the original ones.
+        if (contract.path === "/")
             restore(
                 lines,
                 expected("stackTitle"),
                 differences.stackTitle.current
             )
+        if (contract.carousel) {
+            const names = expected("carouselNames")
             restore(
                 lines,
                 names.previous,
