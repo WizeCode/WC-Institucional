@@ -2,6 +2,7 @@ import cloudflare from "@astrojs/cloudflare"
 import react from "@astrojs/react"
 import { defineConfig, fontProviders } from "astro/config"
 import { edgeRules } from "./site/integrations/edge-rules"
+import { publishCheck } from "./site/integrations/publish-check"
 
 /** The Astro site lives in `site/` until #99 removes Next. See AGENTS.md. */
 export default defineConfig({
@@ -20,7 +21,7 @@ export default defineConfig({
     adapter: cloudflare({ imageService: "compile" }),
     // Not used; without this the adapter creates a KV namespace on deploy.
     session: false,
-    integrations: [react(), edgeRules()],
+    integrations: [react(), edgeRules(), publishCheck()],
     fonts: [
         {
             provider: fontProviders.google(),

@@ -120,6 +120,7 @@ export async function settle(
         await document.fonts.ready
     })
     // The footer shows the current year; references must survive New Year.
+    // The policy only gets its review date on the day it is published (#100).
     await page.evaluate(() => {
         const walker = document.createTreeWalker(
             document.body,
@@ -127,7 +128,12 @@ export async function settle(
         )
         while (walker.nextNode()) {
             const node = walker.currentNode
-            node.nodeValue = node.nodeValue!.replace(/© \d{4}/, "© 2026")
+            node.nodeValue = node
+                .nodeValue!.replace(/© \d{4}/, "© 2026")
+                .replace(
+                    /Última revisão: .+/,
+                    "Última revisão: 1 de janeiro de 2026"
+                )
         }
     })
     await expect
