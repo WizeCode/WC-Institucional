@@ -97,7 +97,7 @@ As regras de trabalho estão em [`AGENTS.md`](AGENTS.md) e
 ## Deploy
 
 Quem publica é o **Workers Builds**, da Cloudflare. Durante a migração, cada push
-em `feature/migracao-astro` vira o staging,
+em `development` vira o staging,
 `https://staging.site.wizecode.com.br`. Os detalhes estão em
 [`docs/TESTING.md`](docs/TESTING.md#ci-e-staging).
 

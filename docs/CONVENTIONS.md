@@ -508,7 +508,7 @@ contam em dobro. Não há eventos personalizados.
 ## 12. Fluxo de Git
 
 Duas branches permanentes: **`main`** (produção) e **`development`** (integração;
-é a que o Coolify observa como homologação).
+é dela que o Workers Builds publica o staging).
 
 | Merge | Como | Por quê |
 | --- | --- | --- |
