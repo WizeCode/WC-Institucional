@@ -2,7 +2,6 @@ export const ENV_OBRIGATORIAS = [
     "N8N_WEBHOOK_URL",
     "N8N_WEBHOOK_SECRET",
     "TURNSTILE_SECRET_KEY",
-    "OPENROUTER_API_KEY",
 ] as const
 
 export type EnvObrigatoria = (typeof ENV_OBRIGATORIAS)[number]

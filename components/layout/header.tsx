@@ -32,7 +32,6 @@ import Image from "next/image"
 import Link from "next/link"
 import { useState, useEffect } from "react"
 import { track } from "@/lib/analytics"
-import { ShineBorder } from "@/components/ui/shine-border"
 
 interface MenuItem {
     title: string
@@ -60,7 +59,6 @@ interface NavbarProps {
         className?: string
     }
     menu?: MenuItem[]
-    ctaWiz?: CtaButton
     ctaContact?: CtaButton
 }
 
@@ -109,7 +107,6 @@ const Header = ({
             url: "/trabalhe-conosco",
         },
     ],
-    ctaWiz = { title: "Converse com Wizard", url: "/chat" },
     ctaContact = { title: "Entre em contato", url: "/contato" },
     className,
 }: NavbarProps) => {
@@ -165,25 +162,6 @@ const Header = ({
                     </div>
 
                     <div className="flex items-center gap-2">
-                        <div className="group relative rounded-lg">
-                            <ShineBorder
-                                className="opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-                                shineColor={["#A07CFE", "#FE8FB5", "#FFBE7B"]}
-                            />
-                            <Button
-                                asChild
-                                size="lg"
-                                variant="outline"
-                                onClick={() =>
-                                    track("cta_wiz_clicked", {
-                                        source: "header",
-                                    })
-                                }
-                            >
-                                <Link href={ctaWiz.url}>{ctaWiz.title}</Link>
-                            </Button>
-                        </div>
-
                         <Button
                             asChild
                             size="lg"
@@ -277,36 +255,6 @@ const Header = ({
                                         </Accordion>
 
                                         <div className="flex flex-col gap-2">
-                                            <div className="group relative rounded-lg">
-                                                <ShineBorder
-                                                    className="opacity-100 transition-opacity duration-200"
-                                                    shineColor={[
-                                                        "#A07CFE",
-                                                        "#FE8FB5",
-                                                        "#FFBE7B",
-                                                    ]}
-                                                />
-                                                <Button
-                                                    className="w-full"
-                                                    asChild
-                                                    size="lg"
-                                                    variant="outline"
-                                                    onClick={() => {
-                                                        track(
-                                                            "cta_wiz_clicked",
-                                                            {
-                                                                source: "header_mobile",
-                                                            }
-                                                        )
-                                                        setIsOpen(false)
-                                                    }}
-                                                >
-                                                    <Link href={ctaWiz.url}>
-                                                        {ctaWiz.title}
-                                                    </Link>
-                                                </Button>
-                                            </div>
-
                                             <Button
                                                 asChild
                                                 size="lg"
