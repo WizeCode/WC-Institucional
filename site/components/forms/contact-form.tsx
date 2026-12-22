@@ -255,15 +255,15 @@ export function ContactForm({
                                 data-private
                             >
                                 {/* Radix leaves an initial value blank in
-                                    HTML that came from the server. */}
+                                    HTML that came from the server. Never
+                                    `undefined`: Radix would then write the
+                                    label too, and erase it. */}
                                 <SelectValue
                                     placeholder={fields.service.placeholder}
                                 >
-                                    {
-                                        servicoOptions.find(
-                                            ({ value }) => value === field.value
-                                        )?.label
-                                    }
+                                    {servicoOptions.find(
+                                        ({ value }) => value === field.value
+                                    )?.label ?? null}
                                 </SelectValue>
                             </SelectTrigger>
                             <SelectContent>
