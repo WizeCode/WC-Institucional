@@ -125,7 +125,7 @@ Não há reserva planejada na Vercel. A volta abaixo só existe enquanto a últi
 
 | Momento | Volta possível |
 | --- | --- |
-| Até o passo 11 | Total. Nenhum visitante foi afetado |
+| Até o passo 11 | Total. O site antigo continua no ar; só o passo 10 o altera, ao desligar Rocket Loader e ofuscação de e-mail |
 | Do 12 ao 16 | O site antigo volta ao apagar a rota e restaurar os registros. Os formulários dele ainda funcionam |
 | Depois do 17 | As páginas antigas ainda voltam, mas **os formulários delas deixam de chegar ao n8n**. Prefira corrigir para a frente |
 | Depois do #101 | Nenhuma volta ao site antigo |
