@@ -16,9 +16,10 @@ export default defineConfig({
     worker: {
         name: "wizecode-institucional",
         compatibilityDate: "2026-12-17",
-        // Production has no copy outside its domain; Previews live there.
+        // No public copies in workers.dev. Previews answer in subdomains of
+        // `site.wizecode.com.br`, connected to this Worker outside this file.
         workersDev: false,
-        previewUrls: true,
+        previewUrls: false,
         assets: {
             htmlHandling: "drop-trailing-slash",
             notFoundHandling: "404-page",

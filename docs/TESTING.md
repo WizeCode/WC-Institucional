@@ -45,7 +45,7 @@ O site testado precisa apontar o n8n para `<stub>/webhook` com o segredo falso d
 - Em endereço não liberado, toda escrita feita pelo navegador é cortada na rede, em qualquer teste.
 - O navegador só alcança o site, o simulador e o Turnstile. Nenhum evento chega ao PostHog real.
 
-Rotas e SEO podem rodar contra a produção, só leitura. Lá, quatro testes falham hoje por configuração da zona na Cloudflare, não do site: o `Strict-Transport-Security` é substituído por um mais curto (três testes) e o `robots.txt` ganha regras gerenciadas para robôs de IA. O staging fica em `workers.dev`, fora da zona, e não mostra essas interferências.
+Rotas e SEO podem rodar contra a produção, só leitura. Lá, quatro testes falham hoje por configuração da zona na Cloudflare, não do site: o `Strict-Transport-Security` é substituído por um mais curto (três testes) e o `robots.txt` ganha regras gerenciadas para robôs de IA. O staging está na mesma zona e herda as duas configurações.
 
 ## Destinos simulados
 
@@ -67,7 +67,7 @@ Até o #91, o cabeçalho e o rodapé são provisórios (`chrome`, nas diferença
 
 [`site.yml`](../.github/workflows/site.yml) roda tipos, lint, builds e a suíte dos dois sites em cada PR. Não usa segredos nem publica.
 
-Quem publica é o Workers Builds, da Cloudflare: cada push em `feature/migracao-astro` vai para o staging, um Preview do Worker `wizecode-institucional` com endereço fixo em `workers.dev`. Ele **não espera o CI**, então a proteção fica no merge: a branch só aceita PR com os checks `Tipos e lint`, `Site atual (Next)` e `Site novo (Astro)` verdes. Outras branches e PRs não geram build nem endereço público.
+Quem publica é o Workers Builds, da Cloudflare: cada push em `feature/migracao-astro` vai para `https://staging.site.wizecode.com.br`, um Preview do Worker `wizecode-institucional`. Ele **não espera o CI**, então a proteção fica no merge: a branch só aceita PR com os checks `Tipos e lint`, `Site atual (Next)` e `Site novo (Astro)` verdes. Outras branches e PRs não geram build nem endereço público.
 
 | Configuração do Workers Builds | Valor |
 | --- | --- |
@@ -81,7 +81,9 @@ Quem publica é o Workers Builds, da Cloudflare: cada push em `feature/migracao-
 
 O `cf` recusa publicar um build de Preview em produção e o contrário; o CI confere essa trava. O Preview não herda variáveis nem segredos da produção.
 
-O Node vem do `.nvmrc`, o mesmo do CI. Depois da publicação, no mesmo commit, rode `npm run site:check-staging -- <endereço>`: ele confere o endereço real, incluindo `noindex` e se a versão no ar é a deste build. O endereço aparece no painel da Cloudflare, em **Previews**.
+O Node vem do `.nvmrc`, o mesmo do CI. Depois da publicação, no mesmo commit, rode `npm run site:check-staging`: ele confere o endereço real, incluindo `noindex` e se a versão no ar é a deste build.
+
+O domínio `site.wizecode.com.br` serve só Previews e foi ligado ao Worker pela API, fora do `cloudflare.config.ts`. Ele cria o curinga `*.site.wizecode.com.br` no DNS e o certificado. Uma regra da zona desliga Rocket Loader e ofuscação de e-mail nesses endereços. O `workers.dev` fica desligado.
 
 ## Referências de tela e de texto
 
@@ -97,7 +99,7 @@ Ficam em `e2e/snapshots`: 48 telas (12 páginas, celular e desktop, dois temas) 
 [`e2e/lighthouse/reference-next.json`](../e2e/lighthouse/reference-next.json) guarda a medição do site público antes da migração: celular, mediana de três execuções por página. O novo site não pode ficar pior em nenhuma página.
 
 ```bash
-npm run lighthouse -- --base https://endereco-do-staging --out test-results/lighthouse/new.json
+npm run lighthouse -- --base https://staging.site.wizecode.com.br --out test-results/lighthouse/new.json
 ```
 
 As medições são em sequência e levam cerca de 10 minutos. Deixe a máquina ociosa e compare o `benchmarkIndex` com o da referência: se for muito diferente, a CPU influenciou o resultado. A medição só lê páginas e bloqueia o registro de eventos.
