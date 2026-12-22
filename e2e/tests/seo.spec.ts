@@ -52,9 +52,49 @@ for (const contract of pages) {
         const blocks = await page
             .locator('script[type="application/ld+json"]')
             .allTextContents()
-        expect(blocks.flatMap((block) => JSON.parse(block))).toEqual(
-            structuredData
+        const [company, website, ...others] = blocks.flatMap((block) =>
+            JSON.parse(block)
         )
+        const [originalCompany, originalWebsite] = structuredData
+        const { types, city, areas } = expected("company")
+        expect(company).toMatchObject({
+            ...originalCompany,
+            "@type": types,
+            address: { addressLocality: city, addressRegion: "MG" },
+            areaServed: areas.map((name) => ({ name })),
+        })
+        expect(website).toEqual(originalWebsite)
+
+        // What is declared must be what the visitor reads on the page.
+        const questions = await page
+            .locator("details[name=faq] summary")
+            .allInnerTexts()
+        const isService = contract.path.startsWith("/servicos/")
+        expect(others.map((item) => item["@type"])).toEqual([
+            ...(isService ? ["Service"] : []),
+            ...(questions.length ? ["FAQPage"] : []),
+        ])
+        const faq = others.find((item) => item["@type"] === "FAQPage")
+        if (faq) {
+            const declared: {
+                name: string
+                acceptedAnswer: { text: string }
+            }[] = faq.mainEntity
+            expect(declared.map(({ name }) => name)).toEqual(
+                questions.map((question) => question.trim())
+            )
+            const shown = await page
+                .locator("details[name=faq] > p")
+                .allTextContents()
+            expect(
+                declared.map(({ acceptedAnswer }) => acceptedAnswer.text)
+            ).toEqual(shown.map((answer) => answer.trim()))
+        }
+        const service = others.find((item) => item["@type"] === "Service")
+        if (service) {
+            expect(service.url).toBe(canonical(contract.path))
+            expect(service.provider["@id"]).toBe(company["@id"])
+        }
     })
 
     test(`${contract.path} tem os dados de compartilhamento`, async ({
@@ -156,6 +196,28 @@ test("sitemap.xml lista as páginas esperadas", async ({ request }) => {
         expected("sitemapPaths").map(canonical).sort()
     )
 })
+
+for (const path of ["/llms.txt", "/llms-full.txt"])
+    test(`${path} apresenta a empresa às IAs`, async ({ request }) => {
+        const response = await request.get(path)
+        expect(response.status()).toBe(200)
+        expect(response.headers()["content-type"]).toMatch(
+            /^text\/plain; ?charset=utf-8$/i
+        )
+        const text = await response.text()
+        expect(text).toMatch(/^# WizeCode\n\n> .+\n/)
+        for (const fact of ["Ituiutaba", "Triângulo Mineiro", "98439-2633"])
+            expect(text).toContain(fact)
+
+        const own = [...text.matchAll(/\]\((https:[^)]+)\)/g)]
+            .map(([, url]) => new URL(url))
+            .filter(({ origin }) => origin === CANONICAL_ORIGIN)
+        expect(own.length).toBeGreaterThan(0)
+        for (const { href } of own) {
+            const page = await request.get(local(href))
+            expect.soft(page.status(), href).toBe(200)
+        }
+    })
 
 test("o manifesto e os ícones do site carregam", async ({ page, request }) => {
     await page.goto("/")

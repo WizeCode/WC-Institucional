@@ -64,11 +64,12 @@ O site sobe em três portas: a normal, a do Turnstile que reprova e a sem e-mail
 
 O contrato e as referências foram tirados do site antigo. O que o site faz diferente **de propósito** fica em [`e2e/contract/differences.ts`](../e2e/contract/differences.ts): o motivo, o valor antigo (`before`) e o esperado (`after`), que é o que os testes verificam. O que não estiver ali é regressão. Cada execução lista as diferenças que usou.
 
-A política de privacidade é o único texto com referências próprias, com o sufixo `-new`. As antigas continuam em `e2e/snapshots` como registro.
+A política de privacidade tem referências próprias de texto e de tela, e a home tem de tela, com o sufixo `-new`. As antigas continuam em `e2e/snapshots` como registro.
 
 ## Busca, compartilhamento e medição
 
 - **Sitemap:** página nova indexável entra em [`site/data/sitemap.data.ts`](../site/data/sitemap.data.ts) e em `sitemapPaths`, nas diferenças.
+- **Assistentes de IA:** `/llms.txt` e `/llms-full.txt` são gerados no build a partir dos dados das páginas e de [`site/data/llms.data.ts`](../site/data/llms.data.ts). Cidade e região atendida ficam em [`lib/structured-data.ts`](../lib/structured-data.ts), nesse arquivo e nas perguntas da home: ao mudar uma, mude as três.
 - **Imagem de compartilhamento:** desenhada no build por [`site/lib/sharing-image.ts`](../site/lib/sharing-image.ts), com a fonte baixada do Google Fonts. Não existe no `astro dev`.
 - **Indexação:** só o Preview envia `X-Robots-Tag: noindex, nofollow`. A produção não envia.
 - **Web Analytics:** a zona `wizecode.com.br` tem a instalação automática da Cloudflare ligada, e ela injeta o script em todo HTML que passa pelo proxy, inclusive no staging. **Não instale o script no código:** as visitas seriam contadas em dobro. O site não envia eventos personalizados.
