@@ -42,6 +42,8 @@ export function isTyping(target: EventTarget | null) {
     return (
         target instanceof HTMLElement &&
         (target.isContentEditable ||
-            ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
+            ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) ||
+            // The Select of the forms, which jumps to the letter typed.
+            target.closest("[role=combobox], [role=listbox]") !== null)
     )
 }

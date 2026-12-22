@@ -1,7 +1,9 @@
-// Simulated destinations of the forms: n8n and the current backup (PostHog).
+// Simulated destinations of the forms: n8n and the backup (PostHog
+// in the current site, e-mail in the new one).
 // Behaviour is chosen per e-mail address, so parallel tests never interfere.
 import { createHash } from "node:crypto"
 import { createServer } from "node:http"
+import { readMailbox } from "./mailbox.mjs"
 
 let servedTarget
 const records = []
@@ -58,12 +60,13 @@ async function handle(request, response) {
     if (request.method === "OPTIONS") return reply(response, 204)
     if (pathname === "/control/health")
         return reply(response, 200, { target: servedTarget })
-    if (pathname === "/control/records")
-        return reply(
-            response,
-            200,
-            records.filter((item) => item.email === searchParams.get("email"))
-        )
+    if (pathname === "/control/records") {
+        const email = searchParams.get("email")
+        return reply(response, 200, [
+            ...records.filter((item) => item.email === email),
+            ...(servedTarget === "new" ? await readMailbox(email) : []),
+        ])
+    }
 
     const body = await readBody(request)
 
@@ -80,7 +83,8 @@ async function handle(request, response) {
         const scenario = scenarios.get(fields.email) ?? {}
         records.push({
             destination: "n8n",
-            path: pathname.replace("/webhook", ""),
+            // The new site only accepts a staging webhook while it is a Preview.
+            path: pathname.replace(/^\/webhook(\/staging)?/, ""),
             email: fields.email,
             secret: request.headers["x-webhook-secret"],
             contentType,

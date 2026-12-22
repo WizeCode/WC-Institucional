@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test"
-import { requires } from "../../contract/migration"
+import { expected } from "../../contract/differences"
+import { contactForm, openForm } from "../../support/forms"
 import {
     expectTheme,
     open,
@@ -65,8 +66,7 @@ test("a tecla D alterna o tema em qualquer página, menos ao digitar", async ({
 })
 
 test("a tecla D não alterna o tema nos campos do contato", async ({ page }) => {
-    requires("/contato")
-    await open(page, "/contato")
+    await openForm(page, "/contato", contactForm.submit)
     await page.keyboard.press("d")
     await expectTheme(page, "light")
     await page.keyboard.press("d")
@@ -77,6 +77,15 @@ test("a tecla D não alterna o tema nos campos do contato", async ({ page }) => 
     await expect(name).toHaveValue("Dado")
     await page.getByLabel("Descrição da demanda").pressSequentially("dd")
     expect(await visibleTheme(page)).toBe("dark")
+
+    const service = page.locator("form").getByLabel("Tipo de serviço")
+    const inSelect = expected("themeShortcutInSelect") ? "light" : "dark"
+    await service.press("d")
+    await expectTheme(page, inSelect)
+    await service.press("Enter")
+    await expect(page.getByRole("listbox")).toBeVisible()
+    await page.keyboard.press("d")
+    await expectTheme(page, "dark")
 })
 
 for (const theme of ["light", "dark"] as const) {

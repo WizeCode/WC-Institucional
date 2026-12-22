@@ -1,4 +1,4 @@
-import { REJECT_URL, SITE_URL } from "../site/ports.mjs"
+import { NO_EMAIL_URL, REJECT_URL, SITE_URL } from "../site/ports.mjs"
 
 const PRODUCTION_DOMAIN = "wizecode.com.br"
 const PRODUCTION_HOSTS = [PRODUCTION_DOMAIN, `www.${PRODUCTION_DOMAIN}`]
@@ -21,7 +21,7 @@ export function submissionBlock(
 
     if (PRODUCTION_HOSTS.includes(name))
         return `${host} é produção: envio de formulário proibido.`
-    if (origin === SITE_URL || origin === REJECT_URL) return null
+    if ([SITE_URL, REJECT_URL, NO_EMAIL_URL].includes(origin)) return null
 
     const hosts = allowed.split(",").map((item) => item.trim())
     if (hosts.includes(host)) return null
