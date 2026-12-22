@@ -4,6 +4,7 @@ import { sendToN8n } from "./n8n"
 import type { Submission, Webhook } from "./types"
 
 const EMAIL_TIMEOUT_MS = 10_000
+const ATTACHMENT_EMAIL_TIMEOUT_MS = 20_000
 
 export interface Destinations {
     webhook: Webhook
@@ -19,12 +20,12 @@ function errorCode(error: unknown) {
     return typeof code === "string" ? code : error.name
 }
 
-function withTimeout(work: Promise<void>) {
+function withTimeout(work: Promise<void>, timeoutMs: number) {
     let timer: ReturnType<typeof setTimeout>
     const limit = new Promise<never>((_, reject) => {
         timer = setTimeout(
             () => reject(new DOMException("", "TimeoutError")),
-            EMAIL_TIMEOUT_MS
+            timeoutMs
         )
     })
     return Promise.race([work, limit]).finally(() => clearTimeout(timer))
@@ -45,7 +46,12 @@ export async function deliver(
     log("n8n_failed", { form, reason })
 
     try {
-        await withTimeout(backupEmail(submission).then(email.send))
+        await withTimeout(
+            backupEmail(submission).then(email.send),
+            submission.attachment
+                ? ATTACHMENT_EMAIL_TIMEOUT_MS
+                : EMAIL_TIMEOUT_MS
+        )
         log("backup_sent", { form })
         return true
     } catch (error) {

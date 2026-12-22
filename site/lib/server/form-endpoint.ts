@@ -88,7 +88,7 @@ export function formEndpoint<Schema extends z.ZodType>({
         const input = await read(
             new Response(body, { headers: { "Content-Type": type } })
         ).catch(() => null)
-        const parsed = schema.safeParse(input?.data)
+        const parsed = await schema.safeParseAsync(input?.data)
         if (!input || !parsed.success) return refuse("invalid")
 
         const config = readFormsConfig()
