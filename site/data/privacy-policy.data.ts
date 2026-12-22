@@ -2,8 +2,14 @@ import type { LegalPageData } from "@/site/components/templates/legal-page.astro
 
 export const metadata = { title: "Política de Privacidade" }
 
-export const content: LegalPageData = {
+export const content = {
     title: "Política de Privacidade — Wize Inovações e Tecnologia LTDA",
+    // Day this text goes live. The production build fails without it (#100).
+    review: {
+        label: "Última revisão",
+        date: null,
+        pending: "a data será definida na publicação",
+    },
     blocks: [
         {
             paragraph:
@@ -62,8 +68,8 @@ export const content: LegalPageData = {
             list: [
                 "**Finalidade:** responder à sua solicitação e conectar você com nossa equipe comercial.",
                 "**Base legal:** execução de procedimentos preliminares relacionados a um possível contrato, a seu pedido (art. 7º, V, LGPD).",
-                "**Compartilhamento:** os dados são enviados para nossa própria infraestrutura de automação interna (n8n), que os registra em planilhas da empresa no Google Workspace e avisa nossa equipe comercial. Se essa automação estiver indisponível, o conteúdo do formulário é enviado por e-mail à nossa equipe (contato@wizecode.com.br), para que sua solicitação não se perca.",
-                "**Retenção:** até 24 meses após o último contato, caso não se converta em um projeto contratado. Dados de contatos que avançam para um contrato seguem prazos próprios, vinculados às obrigações fiscais e contratuais aplicáveis.",
+                "**Compartilhamento:** os dados são enviados para nossa própria infraestrutura de automação interna (n8n), que os registra em planilhas da empresa no Google Workspace e avisa nossa equipe em um grupo interno do WhatsApp, com seu nome e sua empresa. Se essa automação estiver indisponível, o conteúdo do formulário é enviado por e-mail à nossa equipe (contato@wizecode.com.br), para que sua solicitação não se perca.",
+                "**Retenção:** 24 meses após o último contato, caso não se converta em um projeto contratado, com eliminação na revisão seguinte da nossa equipe — ver seção 9. Dados de contatos que avançam para um contrato seguem prazos próprios, vinculados às obrigações fiscais e contratuais aplicáveis.",
             ],
         },
         { subheading: "2.4 Formulário de candidatura (Trabalhe Conosco)" },
@@ -75,7 +81,8 @@ export const content: LegalPageData = {
             list: [
                 "**Finalidade:** analisar seu perfil e manter você em nosso banco de talentos, para contato quando surgir uma oportunidade compatível.",
                 "**Base legal:** seu consentimento, dado no próprio formulário (art. 7º, I, LGPD). Você pode revogá-lo a qualquer momento — ver seção 6.",
-                "**Compartilhamento:** os dados são enviados para nossa própria infraestrutura de automação interna (n8n), que os registra em uma planilha e salva o currículo em uma pasta da empresa, ambas no Google Workspace. Se essa automação estiver indisponível, o conteúdo do formulário e o currículo são enviados por e-mail à nossa equipe (contato@wizecode.com.br).",
+                "**Compartilhamento:** os dados são enviados para nossa própria infraestrutura de automação interna (n8n), que os registra em uma planilha e salva o currículo em uma pasta da empresa, ambas no Google Workspace, e avisa nossa equipe em um grupo interno do WhatsApp, com seu nome, links do GitHub e do LinkedIn e apresentação. Se essa automação estiver indisponível, o conteúdo do formulário e o currículo são enviados por e-mail à nossa equipe (contato@wizecode.com.br).",
+                "**Retenção:** 24 meses a partir do envio, com eliminação na revisão seguinte da nossa equipe — ver seção 9.",
             ],
         },
         { subheading: "2.5 Hospedagem" },
@@ -108,6 +115,7 @@ export const content: LegalPageData = {
             list: [
                 "**Fornecedores que nos auxiliam na operação do website**, atuando em nosso nome e sob nossas instruções: Cloudflare (hospedagem, proteção contra bots, análise de navegação e envio do e-mail de backup dos formulários), Google (Google Workspace, onde ficam as planilhas e os currículos) e nosso provedor de e-mail;",
                 "**Nossa própria infraestrutura de automação (n8n)**, que registra os dados coletados no Google Workspace e avisa nossa equipe;",
+                "**WhatsApp (Meta)**, usado para avisar nossa equipe em um grupo interno, com os dados indicados nas seções 2.3 e 2.4;",
                 "Quando exigido por lei, ordem judicial ou para proteger nossos direitos e a segurança de nossos usuários;",
                 "Em caso de reestruturação societária, fusão ou venda, desde que a entidade receptora se comprometa a respeitar uma política equivalente a esta.",
             ],
@@ -116,7 +124,7 @@ export const content: LegalPageData = {
         { subheading: "4.1 Envio de dados para fora do Brasil" },
         {
             paragraph:
-                "A Cloudflare e o Google mantêm servidores em vários países. Por isso, os dados descritos nesta política podem ser processados e armazenados fora do Brasil, inclusive nos Estados Unidos.",
+                "A Cloudflare, o Google e a Meta mantêm servidores em vários países. Por isso, os dados descritos nesta política podem ser processados e armazenados fora do Brasil, inclusive nos Estados Unidos.",
         },
         { heading: "5. Links para Outros Websites" },
         {
@@ -156,7 +164,15 @@ export const content: LegalPageData = {
         { heading: "9. Retenção de Dados" },
         {
             paragraph:
-                "Dados coletados pelo formulário de contato que não resultem em um projeto contratado são mantidos por até **24 meses** após o último contato, e então eliminados. Os registros de execução mantidos em nossa infraestrutura interna de automação (n8n) são eliminados automaticamente ao fim desse prazo; os registros mantidos em nossas planilhas no Google Workspace são removidos mediante solicitação do titular ou revisão periódica da nossa equipe. Dados de clientes com contrato ativo seguem prazos próprios, vinculados a obrigações fiscais, contratuais e civis aplicáveis.",
+                "Dados do formulário de contato que não resultem em um projeto contratado têm prazo de guarda de **24 meses** após o último contato. Candidaturas, incluindo o currículo, têm prazo de guarda de **24 meses** a partir do envio. Esses prazos valem para as planilhas e os currículos guardados no Google Workspace e para os e-mails de backup dos formulários.",
+        },
+        {
+            paragraph:
+                "A eliminação não é automática: nossa equipe revisa os registros **a cada seis meses** e elimina os que passaram do prazo. Por isso, um dado pode continuar guardado por algum tempo depois dos 24 meses, até a revisão seguinte. Você pode pedir a eliminação antes disso pelo canal indicado na seção 6.",
+        },
+        {
+            paragraph:
+                "Os registros de execução mantidos em nossa infraestrutura interna de automação (n8n) são eliminados automaticamente após cerca de duas semanas. Dados de clientes com contrato ativo seguem prazos próprios, vinculados a obrigações fiscais, contratuais e civis aplicáveis.",
         },
         { heading: "10. Alterações nesta Política" },
         {
@@ -169,4 +185,4 @@ export const content: LegalPageData = {
                 "Dúvidas ou solicitações relacionadas a esta política podem ser enviadas para contato@wizecode.com.br.",
         },
     ],
-}
+} satisfies LegalPageData

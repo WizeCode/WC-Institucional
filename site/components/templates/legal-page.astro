@@ -15,8 +15,16 @@ export type LegalBlock =
     | { paragraph: string }
     | { list: string[] }
 
+export interface LegalReview {
+    label: string
+    /** `AAAA-MM-DD`. While it is null, `pending` shows in its place. */
+    date: string | null
+    pending: string
+}
+
 export interface LegalPageData {
     title: string
+    review?: LegalReview
     blocks: LegalBlock[]
 }
 
@@ -24,7 +32,15 @@ interface Props {
     data: LegalPageData
 }
 
-const { title, blocks } = Astro.props.data
+const { title, review, blocks } = Astro.props.data
+
+const longDate = new Intl.DateTimeFormat("pt-BR", {
+    dateStyle: "long",
+    timeZone: "UTC",
+})
+const reviewedOn = review?.date
+    ? longDate.format(new Date(review.date))
+    : review?.pending
 ---
 
 <section class="px-6 sm:px-8">
@@ -34,6 +50,13 @@ const { title, blocks } = Astro.props.data
         >
             {title}
         </h1>
+        {
+            review && (
+                <p class="mt-4 text-sm text-muted-foreground">
+                    {`${review.label}: ${reviewedOn}`}
+                </p>
+            )
+        }
         <div
             class:list={[
                 "mt-8 text-base leading-relaxed text-muted-foreground",
