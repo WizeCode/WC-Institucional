@@ -65,13 +65,18 @@ const serviceLabels: Record<string, string> = {
     outro: "Outro",
 }
 
-export async function fillContact(page: Page, data: Lead) {
+/** Every field but the Serviço, which some pages bring selected. */
+export async function fillContactText(page: Page, data: Lead) {
     await field(page, "Nome completo").fill(data.nome)
     await field(page, "Empresa").fill(data.empresa)
     await field(page, "E-mail").fill(data.email)
     await field(page, "Telefone / WhatsApp").fill(data.telefone)
-    await choose(page, "Tipo de serviço", serviceLabels[data.servico])
     await field(page, "Descrição da demanda").fill(data.descricao)
+}
+
+export async function fillContact(page: Page, data: Lead) {
+    await fillContactText(page, data)
+    await choose(page, "Tipo de serviço", serviceLabels[data.servico])
 }
 
 export async function expectContactValues(page: Page, data: Lead) {
