@@ -56,6 +56,29 @@ export const differences = {
         current: false,
         new: true,
     }),
+    consentText: define({
+        reason: "O aceite da Candidatura passa a dizer a finalidade e os prazos, em texto aprovado pelo Pedro (#96).",
+        current: { before: "Li e concordo com a ", after: "." },
+        new: {
+            before: "Autorizo a WizeCode a guardar meus dados e meu currículo no banco de talentos, pelos prazos da ",
+            after: " (24 meses após o último contato, com revisão semestral), para falar comigo sobre oportunidades.",
+        },
+    }),
+    consentError: define({
+        reason: "A mensagem de quem não marca o aceite acompanha o texto novo (#96).",
+        current: "É necessário aceitar a política de privacidade",
+        new: "É necessário autorizar o uso dos seus dados",
+    }),
+    areaAfterSuccess: define({
+        reason: "Depois do envio, os seletores da Candidatura ficavam vazios, mas ainda mostravam a última escolha. O site novo volta ao texto inicial (#96).",
+        current: "Design",
+        new: "Selecione uma área",
+    }),
+    fakePdfRefused: define({
+        reason: "O site novo confere o conteúdo do currículo. O atual confia no tipo declarado (#96).",
+        current: false,
+        new: true,
+    }),
     themeShortcutInSelect: define({
         reason: "No campo Tipo de serviço, a tecla D pula para a opção com essa letra e, no site atual, também troca o tema. O site novo não troca o tema em nenhum campo (#91, #94).",
         current: true,

@@ -1,22 +1,16 @@
-import { useState, type ReactNode } from "react"
+import { useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Controller, useForm } from "react-hook-form"
+import { useForm } from "react-hook-form"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import {
     contatoSchema,
     servicoOptions,
     type ContatoFormData,
 } from "@/lib/contato/schema"
+import { Field } from "@/site/components/forms/fields/field"
+import { SelectControl } from "@/site/components/forms/fields/select-control"
 import {
     FormError,
     type FormErrorData,
@@ -80,38 +74,6 @@ function readTypedValues() {
             typed[name] = field.value
     }
     return typed
-}
-
-function Field({
-    id,
-    label,
-    hint,
-    error,
-    className,
-    children,
-}: {
-    id: string
-    label: string
-    hint?: string
-    error?: string
-    className?: string
-    children: ReactNode
-}) {
-    return (
-        <div className={className ?? "space-y-2.5"}>
-            <Label htmlFor={id}>
-                {label}
-                {hint && (
-                    <>
-                        {" "}
-                        <span className="text-muted-foreground">{hint}</span>
-                    </>
-                )}
-            </Label>
-            {children}
-            {error && <p className="text-xs text-destructive">{error}</p>}
-        </div>
-    )
 }
 
 const ROW = "flex flex-col gap-6 xl:flex-row"
@@ -239,45 +201,14 @@ export function ContactForm({
                     errors.servico &&
                     (errors.servico.message ?? fields.service.error)
                 }
+                className="space-y-2.5"
             >
-                <Controller
+                <SelectControl
                     name="servico"
                     control={control}
-                    render={({ field }) => (
-                        <Select
-                            onValueChange={field.onChange}
-                            value={field.value}
-                        >
-                            <SelectTrigger
-                                id="servico"
-                                className="w-full"
-                                aria-invalid={!!errors.servico}
-                                data-private
-                            >
-                                {/* Radix leaves an initial value blank in
-                                    HTML that came from the server. Never
-                                    `undefined`: Radix would then write the
-                                    label too, and erase it. */}
-                                <SelectValue
-                                    placeholder={fields.service.placeholder}
-                                >
-                                    {servicoOptions.find(
-                                        ({ value }) => value === field.value
-                                    )?.label ?? null}
-                                </SelectValue>
-                            </SelectTrigger>
-                            <SelectContent>
-                                {servicoOptions.map((option) => (
-                                    <SelectItem
-                                        key={option.value}
-                                        value={option.value}
-                                    >
-                                        {option.label}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                    )}
+                    options={servicoOptions}
+                    placeholder={fields.service.placeholder}
+                    invalid={!!errors.servico}
                 />
             </Field>
 
@@ -285,6 +216,7 @@ export function ContactForm({
                 id="descricao"
                 label={fields.description.label}
                 error={errors.descricao?.message}
+                className="space-y-2.5"
             >
                 <Textarea
                     id="descricao"

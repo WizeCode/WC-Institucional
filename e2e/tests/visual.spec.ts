@@ -1,7 +1,7 @@
 import { expected } from "../contract/differences"
 import { requires } from "../contract/migration"
 import { notFoundPage, pages } from "../contract/pages"
-import { open, saveTheme, settle } from "../support/page"
+import { open, restoreConsent, saveTheme, settle } from "../support/page"
 import { expect, test } from "../support/test"
 
 const viewports = {
@@ -20,6 +20,8 @@ for (const [device, viewport] of Object.entries(viewports)) {
                     await saveTheme(page, theme)
                     await open(page, contract.path)
                     await settle(page, contract)
+                    if (contract.path === "/trabalhe-conosco")
+                        await restoreConsent(page)
                     // The background particles are random.
                     await page.addStyleTag({
                         content: "canvas { visibility: hidden !important }",

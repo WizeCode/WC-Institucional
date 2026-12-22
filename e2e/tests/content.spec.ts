@@ -1,7 +1,7 @@
 import { differences, expected } from "../contract/differences"
 import { requires } from "../contract/migration"
 import { notFoundPage, pages } from "../contract/pages"
-import { open, settle } from "../support/page"
+import { open, restoreConsent, settle } from "../support/page"
 import { expect, test } from "../support/test"
 
 function restore(lines: string[], shown: string, original: string) {
@@ -18,6 +18,7 @@ for (const contract of [...pages, notFoundPage]) {
         requires(contract.path)
         await open(page, contract.path)
         await settle(page, contract)
+        if (contract.path === "/trabalhe-conosco") await restoreConsent(page)
         const text = await page.locator("body").innerText()
         // Repeated lines come from the looping logo strip.
         const lines = [

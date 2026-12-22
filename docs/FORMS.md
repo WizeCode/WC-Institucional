@@ -7,7 +7,7 @@ Como um envio sai do site em Astro e o que precisa estar configurado em cada amb
 1. A página é estática. O formulário é a única parte em React e só carrega, com o Turnstile, quando o visitante chega perto dele.
 2. O navegador envia para uma rota do Worker em `site/pages/api/`, criada com `formEndpoint()`.
 3. A rota confere método, origem, tipo e tamanho do pedido, valida os dados de novo e só então confere o Turnstile.
-4. `deliver()`, em `lib/delivery/`, manda ao n8n e espera até 8 segundos.
+4. `deliver()`, em `lib/delivery/`, manda ao n8n e espera até 8 segundos, ou 20 quando há anexo.
 5. Se o n8n recusar, demorar ou estiver fora, a equipe recebe um e-mail com todos os campos e o anexo. Para o visitante, é sucesso.
 6. Se o e-mail também falhar, ele vê o erro com o link do WhatsApp e os campos continuam preenchidos.
 
@@ -17,9 +17,17 @@ Como um envio sai do site em Astro e o que precisa estar configurado em cada amb
 
 ## Adicionar um formulário
 
-Crie a rota com `formEndpoint()`: nome do webhook, tipo do corpo, tamanho máximo, leitura, schema e os campos a enviar. Com `attachment`, o envio ao n8n vira `multipart/form-data` e o arquivo vai também no e-mail. Use `<SecurityCheck>` e `<FormError>` no formulário, com os textos de `site/data/form-feedback.data.ts`.
+Crie a rota com `formEndpoint()`: nome do webhook, tipo do corpo, tamanho máximo, leitura, schema e os campos a enviar. Com `attachment`, o envio ao n8n vira `multipart/form-data` e o arquivo vai também no e-mail. Leia o arquivo só depois de validado no schema da rota. Use `<SecurityCheck>` e `<FormError>` no formulário, com os textos de `site/data/form-feedback.data.ts`.
 
 O e-mail sai por `lib/email/`. Para trocar de fornecedor, escreva outro adaptador e mude `lib/email/index.ts`.
+
+## Currículo da Candidatura
+
+- **Só PDF de até 5 MB.** O navegador e a rota conferem o tipo declarado, o tamanho e o começo do conteúdo (`%PDF-`). O pedido inteiro pode ter 5 MB mais 64 KB de campos.
+- **Nome do arquivo:** perde caracteres de controle e de caminho, e sempre termina em `.pdf`. O n8n não usa esse nome: o arquivo no Drive leva o nome do candidato.
+- **E-mail:** o Cloudflare Email Sending aceita mensagens de [até 25 MiB](https://developers.cloudflare.com/email-service/platform/limits/). Um PDF de 5 MB ocupa cerca de 7 MiB em base64.
+- **Espera no navegador:** até 3 minutos, contando o envio do arquivo em uma rede lenta.
+- **Texto do aceite:** texto, link e mensagem de erro ficam em `consent`, em `site/data/application-form.data.ts`. A finalidade e os prazos precisam bater com a política de privacidade. Ao mudar, atualize também `e2e/contract/differences.ts`.
 
 ## Configuração
 
@@ -52,6 +60,14 @@ O Turnstile usa as chaves oficiais de teste. Os segredos são gravados na últim
 2. Rode `npm run site:check-staging`.
 3. Em `/contato`, envie com o nome `TESTE Staging`, dados fictícios e uma UTM na URL. Esperado: sucesso, sem e-mail e sem linha nas planilhas.
 4. Envie com o nome `TESTE BACKUP Staging`. Esperado: sucesso, e um e-mail de "Site WizeCode (staging)" com todos os campos na caixa da equipe.
+5. Em `/trabalhe-conosco`, envie com o nome `TESTE Staging`, dados fictícios e um PDF fictício de 5 MB. Esperado: sucesso, sem e-mail, sem linha na planilha e sem arquivo no Drive.
+6. Envie com o nome `TESTE BACKUP Staging` e o mesmo PDF. Esperado: sucesso, e um e-mail com todos os campos e o PDF anexado. Baixe o anexo e compare o SHA-256 com o do original.
+
+Um PDF fictício de exatamente 5 MB, com o SHA-256 dele:
+
+```bash
+{ printf '%%PDF-1.4\n'; head -c 5242871 /dev/urandom; } > teste-5mb.pdf && sha256sum teste-5mb.pdf
+```
 
 ### Local
 

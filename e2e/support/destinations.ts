@@ -77,6 +77,23 @@ export async function deliveries(email: string, path: string) {
     return received
 }
 
+/**
+ * The only backup of this visitor, whole. The simulated mailbox writes the text
+ * and the attachment one after the other, even after the site has answered.
+ */
+export async function backupWithFile(email: string) {
+    await expect
+        .poll(async () => (await backups(email))[0]?.files?.curriculo.size)
+        .toBeGreaterThan(0)
+    return onlyBackup(email)
+}
+
+export async function onlyBackup(email: string) {
+    const kept = await backups(email)
+    expect(kept).toHaveLength(1)
+    return kept[0]
+}
+
 /** What the backup kept from this visitor: an event or an e-mail. */
 export async function backups(email: string) {
     return (await records(email)).filter(

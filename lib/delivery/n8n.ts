@@ -1,6 +1,8 @@
 import type { Submission, Webhook } from "./types"
 
 const TIMEOUT_MS = 8_000
+/** The file has to travel, and be read, before n8n answers. */
+const ATTACHMENT_TIMEOUT_MS = 20_000
 
 /** Resolves with why n8n did not accept the submission, or `null` if it did. */
 export async function sendToN8n(
@@ -26,7 +28,9 @@ export async function sendToN8n(
             body,
             // Following a redirect would hand the data to another address.
             redirect: "manual",
-            signal: AbortSignal.timeout(TIMEOUT_MS),
+            signal: AbortSignal.timeout(
+                attachment ? ATTACHMENT_TIMEOUT_MS : TIMEOUT_MS
+            ),
         })
         // The body may repeat the visitor's data: read nothing, log nothing.
         await response.body?.cancel()

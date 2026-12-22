@@ -1,4 +1,5 @@
 import type { Locator, Page, Request } from "@playwright/test"
+import { differences, expected } from "../contract/differences"
 import { expect } from "./test"
 
 /** How long the site must stay quiet before the page counts as ready. */
@@ -148,6 +149,20 @@ export async function settle(
             )
         )
         .toBe(0)
+}
+
+/**
+ * Checks the text of the consent, then shows the current site's: the page can
+ * be compared with the references, whose text is shorter.
+ */
+export async function restoreConsent(page: Page) {
+    const { before, after } = expected("consentText")
+    const label = page.locator("label[for=consentimento]")
+    await expect(label).toHaveText(`${before}política de privacidade${after}`)
+    await label.evaluate((element, original) => {
+        const link = element.querySelector("a")!
+        element.replaceChildren(original.before, link, original.after)
+    }, differences.consentText.current)
 }
 
 /** Whether any part of the element is inside the given container. */
