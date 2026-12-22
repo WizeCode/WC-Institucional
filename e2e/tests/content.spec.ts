@@ -21,7 +21,9 @@ for (const contract of [...pages, notFoundPage]) {
                 .map((line) => line.replace(/\s+/g, " ").trim())
                 .filter(Boolean)
         )
-        const suffix = contract.legal ? expected("legalSnapshots") : ""
+        const suffix = contract.ownText
+            ? expected("privacyPolicySnapshots")
+            : ""
         expect(`${[...lines].join("\n")}\n`).toMatchSnapshot([
             "text",
             `${contract.slug}${suffix}.txt`,
