@@ -7,10 +7,12 @@ import Header from "@/site/components/layout/header.astro"
 import JsonLd from "@/site/components/seo/json-ld.astro"
 import PageMetadata from "@/site/components/seo/page-metadata.astro"
 import ThemeScript from "@/site/components/seo/theme-script.astro"
+import { footer, header } from "@/site/data/layout.data"
 import { siteMetadata } from "@/site/data/site.data"
 
 /**
- * Document shared by every page: `<head>`, theme, header and footer.
+ * Document shared by every page: `<head>`, theme, UTM capture, header
+ * and footer.
  *
  * ```astro
  * <BaseLayout title={metadata.title} canonical="/cases" robots="noindex, follow">
@@ -48,9 +50,20 @@ const {
         />
     </head>
     <body>
-        <Header />
+        <Header data={header} />
         <main><slot /></main>
-        <Footer />
+        <Footer data={footer} />
         <JsonLd schema={[organizationSchema, websiteSchema]} />
+        <script>
+            import { captureUtm } from "@/lib/attribution/utm"
+
+            // Keeps the first UTM of the session; forms read it with
+            // `getStoredUtm()`. Throws when the browser blocks storage.
+            try {
+                captureUtm(new URLSearchParams(location.search))
+            } catch {
+                // Nowhere to keep it: the visit goes on without attribution.
+            }
+        </script>
     </body>
 </html>

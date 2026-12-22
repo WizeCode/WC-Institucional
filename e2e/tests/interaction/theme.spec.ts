@@ -23,7 +23,6 @@ for (const colorScheme of ["light", "dark"] as const) {
 }
 
 test("o botão alterna o tema e a escolha é lembrada", async ({ page }) => {
-    requires("theme toggle", "/contato", "/sobre")
     await open(page, "/contato")
     await expectTheme(page, "dark")
     await toggle(page).click()
@@ -40,10 +39,33 @@ test("o botão alterna o tema e a escolha é lembrada", async ({ page }) => {
     expect(await visibleTheme(page)).toBe("dark")
 })
 
-test("a tecla D alterna o tema, menos durante a digitação", async ({
+test("a tecla D alterna o tema em qualquer página, menos ao digitar", async ({
     page,
 }) => {
-    requires("theme toggle", "/contato")
+    await open(page, "/cases")
+    await page.keyboard.press("d")
+    await expectTheme(page, "light")
+    await page.keyboard.press("Control+d")
+    await expectTheme(page, "light")
+
+    // This page has no form: any field a page may have must be respected.
+    await page.locator("main").evaluate((main) => {
+        const editable = document.createElement("div")
+        editable.contentEditable = "true"
+        const fields = ["input", "textarea", "select"].map((tag) =>
+            document.createElement(tag)
+        )
+        main.prepend(...fields, editable)
+    })
+    for (const field of ["input", "textarea", "select", "[contenteditable]"]) {
+        await page.locator("main").locator(field).focus()
+        await page.keyboard.press("d")
+        expect(await visibleTheme(page)).toBe("light")
+    }
+})
+
+test("a tecla D não alterna o tema nos campos do contato", async ({ page }) => {
+    requires("/contato")
     await open(page, "/contato")
     await page.keyboard.press("d")
     await expectTheme(page, "light")

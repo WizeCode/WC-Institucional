@@ -61,8 +61,6 @@ Toda diferença permitida entre os dois sites fica em [`e2e/contract/differences
 
 [`e2e/contract/migration.ts`](../e2e/contract/migration.ts) lista o que o site novo ainda não tem e o ticket que entrega cada parte. Os testes que dependem dela são pulados, com o motivo no relatório, só com `E2E_TARGET=new`. Quem entrega apaga a entrada. A migração termina com a lista vazia.
 
-Até o #91, o cabeçalho e o rodapé são provisórios (`chrome`, nas diferenças). Texto e tela são comparados só no conteúdo principal, contra as mesmas referências, inclusive na posição e no tamanho.
-
 ## CI e staging
 
 [`site.yml`](../.github/workflows/site.yml) roda tipos, lint, builds e a suíte dos dois sites em cada PR. Não usa segredos nem publica.

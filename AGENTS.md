@@ -21,6 +21,11 @@ referência e continua no ar; o **Astro** (`site/`) é o novo. Decisão em
   e `site/components/`, com as mesmas subpastas descritas abaixo.
 - **`.astro` por padrão.** React só no menu, no carrossel e nos formulários.
   Navegação normal, sem `ClientRouter`.
+- **Tema e UTM** são módulos simples, sem provider: `site/lib/theme.ts` e
+  `lib/attribution/utm.ts` (formulários leem com `getStoredUtm()`). Cabeçalho e
+  rodapé recebem o conteúdo de `site/data/layout.data.ts`.
+- **Ilha React enxuta:** logo, ícones e blocos estáticos entram prontos por
+  slots do Astro, não por import dentro do `.tsx`.
 - **Do Next, reaproveite** `lib/`, `app/globals.css` e `app/**/*.data.ts` pelo
   alias `@/`. O que `site/` importa não pode depender de `next/*`; o ESLint barra
   o import direto.

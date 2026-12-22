@@ -26,14 +26,3 @@ export const siteMetadata = {
         },
     },
 }
-
-/** Provisional: #91 brings the complete header and footer content. */
-export const chrome = {
-    logo: {
-        href: "/",
-        srcLight: "/logos/logo_dark.svg",
-        srcDark: "/logos/logo_light.svg",
-        alt: "Logo WizeCode",
-    },
-    copyright: "WizeCode. Todos os direitos reservados.",
-}
