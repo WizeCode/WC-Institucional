@@ -8,6 +8,7 @@ import {
     structuredData,
 } from "../contract/pages"
 import { baseURL } from "../support/env"
+import { isProduction } from "../support/submission-guard"
 import { expect, test } from "../support/test"
 
 const meta = (page: Page, name: string) =>
@@ -192,8 +193,9 @@ test("o manifesto e os ícones do site carregam", async ({ page, request }) => {
     }
 })
 
-// Production is checked by building it: the suite only serves the Preview.
+// `npm run check:production` checks that production does not send the header.
 test("o Preview do site novo fica fora das buscas", async ({ request }) => {
+    test.skip(isProduction(baseURL), "só o Preview fica fora das buscas")
     for (const path of ["/", "/robots.txt", "/sitemap.xml"]) {
         const response = await request.get(path)
         expect(response.headers()["x-robots-tag"], path).toBe(

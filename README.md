@@ -62,8 +62,8 @@ Nunca commite segredos: o repositório é público.
 | `npm run check:staging` | confere se o staging está com o build deste commit |
 | `npm run check:production` | o mesmo, no site público; precisa de `TURNSTILE_SITE_KEY` no ambiente |
 
-`site:build` e `site:build:preview` são os mesmos builds; o Workers Builds chama o
-segundo pelo nome.
+`site:build` e `site:build:preview` são os mesmos builds; o Workers Builds os
+chama por esses nomes.
 
 ## Estrutura
 
@@ -97,10 +97,11 @@ As regras de trabalho estão em [`AGENTS.md`](AGENTS.md) e
 
 ## Deploy
 
-Quem publica é o **Workers Builds**, da Cloudflare. Durante a migração, cada push
-em `development` vira o staging,
-`https://staging.site.wizecode.com.br`. Os detalhes estão em
-[`docs/TESTING.md`](docs/TESTING.md#ci-e-staging).
+Quem publica é o **Workers Builds**, da Cloudflare. Cada push na `main`
+publica `https://www.wizecode.com.br`, e cada push na `development` publica o
+staging, `https://staging.site.wizecode.com.br`. Os detalhes estão em
+[`docs/TESTING.md`](docs/TESTING.md#ci-staging-e-produção), e a operação do site
+no ar, em [`docs/OPERATIONS.md`](docs/OPERATIONS.md).
 
 ---
 

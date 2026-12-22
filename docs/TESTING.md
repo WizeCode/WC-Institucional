@@ -1,6 +1,6 @@
 # Testes
 
-O projeto tem um único ponto de teste: o site rodando, acessado por HTTP e navegador com Playwright. Não há testes unitários. A mesma suíte valida o build local e o staging. Ela nasceu contra o site antigo, em Next.js, e as referências continuam sendo a prova de paridade da migração (issue #86).
+O projeto tem um único ponto de teste: o site rodando, acessado por HTTP e navegador com Playwright. Não há testes unitários. A mesma suíte valida o build local, o staging e, só leitura, a produção. Ela nasceu contra o site antigo, em Next.js, e as referências continuam sendo a prova de paridade da migração (issue #86).
 
 Um teste verifica o que o visitante vê ou o que chega ao destino externo. Nunca nomes de componentes, classes, estado interno ou qual framework gerou a página.
 
@@ -42,7 +42,13 @@ O site testado precisa apontar o n8n para `<stub>/webhook/staging` com o segredo
 - Em endereço não liberado, toda escrita feita pelo navegador é cortada na rede, em qualquer teste.
 - O navegador só alcança o site, o simulador e o Turnstile.
 
-Depois da virada (#100), rotas e SEO podem rodar contra a produção, só leitura; antes dela, a produção ainda é o site antigo. Alguns testes falham lá por configuração da zona na Cloudflare, não do site: o `Strict-Transport-Security` é substituído por um mais curto e o `robots.txt` ganha regras gerenciadas para robôs de IA. O staging está na mesma zona e herda as duas configurações.
+Contra a produção, rode só o grupo de rotas, SEO e textos, que não envia nada:
+
+```bash
+E2E_BASE_URL=https://www.wizecode.com.br npm run test:e2e:routes
+```
+
+Lá, o teste do `noindex` é pulado e os de texto respondem no lugar do Turnstile, que com a chave real pede um clique ao navegador automatizado. O Turnstile real só é conferido à mão. Alguns testes falham por configuração da zona na Cloudflare, não do site: o `Strict-Transport-Security` é substituído por um mais curto e o `robots.txt` ganha regras gerenciadas para robôs de IA. O staging está na mesma zona e herda as duas configurações.
 
 ## Destinos simulados
 
@@ -65,27 +71,30 @@ A política de privacidade é o único texto com referências próprias, com o s
 - **Indexação:** só o Preview envia `X-Robots-Tag: noindex, nofollow`. A produção não envia.
 - **Web Analytics:** a zona `wizecode.com.br` tem a instalação automática da Cloudflare ligada, e ela injeta o script em todo HTML que passa pelo proxy, inclusive no staging. **Não instale o script no código:** as visitas seriam contadas em dobro. O site não envia eventos personalizados.
 
-## CI e staging
+## CI, staging e produção
 
 [`site.yml`](../.github/workflows/site.yml) roda tipos, lint, builds e a suíte em cada PR. Não usa segredos nem publica.
 
-Quem publica é o Workers Builds, da Cloudflare: cada push em `development` vai para `https://staging.site.wizecode.com.br`, um Preview do Worker `wizecode-institucional`. Ele **não espera o CI**, então a proteção fica no merge: `development` só aceita PR com os checks `Tipos e lint` e `Site novo (Astro)` verdes. Outras branches e PRs não geram build nem endereço público.
+Quem publica é o Workers Builds, da Cloudflare, no Worker `wizecode-institucional`:
 
-| Configuração do Workers Builds | Valor |
-| --- | --- |
-| Worker | `wizecode-institucional` |
-| Branch de produção | `development`, até o #100 |
-| Build | `npm run site:build:preview` |
-| Deploy | `npx cf previews deploy --prebuilt --preview-name staging` |
-| Builds de prévia | desligados |
+| | Produção | Staging |
+| --- | --- | --- |
+| Endereço | `https://www.wizecode.com.br` | `https://staging.site.wizecode.com.br`, um Preview |
+| Quando | push na `main` | push na `development` |
+| No painel | configuração de produção | builds de prévia (Previews Base) |
+| Build | `npm run site:build` | `[ "$WORKERS_CI_BRANCH" != development ] \|\| npm run site:build:preview` |
+| Deploy | `npx cf deploy --prebuilt` | `[ "$WORKERS_CI_BRANCH" != development ] \|\| npx cf previews deploy --prebuilt --preview-name staging` |
+| Variável de build | `TURNSTILE_SITE_KEY` | nenhuma |
 
-"Branch de produção" é só o nome do campo: o comando de deploy cria um Preview, e nada vai para produção. Ligar os builds de prévia não serve, porque eles valem para todas as branches, sem filtro. A `main` não é acompanhada até a virada.
+Os builds de prévia valem para todas as branches, sem filtro. Por isso a trava fica no próprio comando: em outra branch, o build termina com sucesso sem publicar nada. **Não a remova:** qualquer branch passaria a sobrescrever o staging.
+
+O Workers Builds **não espera o CI**, então a proteção fica no merge: `development` e `main` só aceitam PR com os checks `Tipos e lint` e `Site novo (Astro)` verdes, e a `main` só aceita merge normal.
 
 O `cf` recusa publicar um build de Preview em produção e o contrário; o CI confere essa trava. O Preview não herda variáveis nem segredos da produção; o que ele precisa está em [`FORMS.md`](FORMS.md).
 
-O Node vem do `.nvmrc`, o mesmo do CI. Depois da publicação, no mesmo commit, rode `npm run check:staging`. Ele faz o build de Preview e compara com o endereço real: cada página e cada arquivo publicado, os cabeçalhos, os redirecionamentos e o `noindex`. Antes de comparar, descarta o que a zona acrescenta (regras para robôs de IA no `robots.txt`, o link-armadilha e a detecção de JavaScript no HTML, o script do Web Analytics) e a data do sitemap. O HSTS não é comparado, porque a zona o substitui. Um arquivo que existe no ar e saiu do build não é detectado.
+O Node vem do `.nvmrc`, o mesmo do CI. Depois da publicação, no mesmo commit, rode `npm run check:staging` ou, para a produção, `npm run check:production` com `TURNSTILE_SITE_KEY` no ambiente. Ele faz o build e compara com o endereço real: cada página e cada arquivo publicado, os cabeçalhos, os redirecionamentos e o `noindex`. Antes de comparar, descarta o que a zona acrescenta (regras para robôs de IA no `robots.txt`, o link-armadilha e a detecção de JavaScript no HTML, o script do Web Analytics) e a data do sitemap. O HSTS não é comparado, porque a zona o substitui. Um arquivo que existe no ar e saiu do build não é detectado.
 
-O domínio `site.wizecode.com.br` serve só Previews e foi ligado ao Worker pela API, fora do `cloudflare.config.ts`. Ele cria o curinga `*.site.wizecode.com.br` no DNS e o certificado. Uma regra da zona desliga Rocket Loader e ofuscação de e-mail nesses endereços. O `workers.dev` fica desligado.
+O domínio `site.wizecode.com.br` serve só Previews e foi ligado ao Worker pela API, fora do `cloudflare.config.ts`. Ele cria o curinga `*.site.wizecode.com.br` no DNS e o certificado. Uma regra da zona desliga Rocket Loader e ofuscação de e-mail nesses endereços e no `www`. O `workers.dev` fica desligado. O endereço público, a volta de versão e o teste com fork estão em [`OPERATIONS.md`](OPERATIONS.md).
 
 ## Referências de tela e de texto
 
@@ -94,7 +103,7 @@ Ficam em `e2e/snapshots`: 48 telas (12 páginas, celular e desktop, dois temas) 
 - **Ambiente:** fontes e suavização mudam entre sistemas. As telas são gravadas e comparadas só no contêiner oficial do Playwright, na versão instalada. Não regrave fora dele. No CI, use a mesma imagem.
 - **Estabilidade:** animações paradas, digitação do terminal concluída, partículas ocultas e ano do rodapé fixo.
 - **Peso:** cerca de 12 MB. A atualização recomprime os PNGs sem perda. Cada regravação soma ao histórico do Git, então regrave só o que mudou.
-- **Atualizar:** rode `npm run test:e2e:update`, confira cada imagem no diff e explique a mudança no PR. Até a virada (#100), a referência é o site antigo: não a regrave para fazer um teste passar. Subir a versão do Playwright troca o navegador e pode exigir regravação; faça isso em PR próprio.
+- **Atualizar:** rode `npm run test:e2e:update`, confira cada imagem no diff e explique a mudança no PR. Não regrave só para fazer um teste passar. Subir a versão do Playwright troca o navegador e pode exigir regravação; faça isso em PR próprio.
 
 ## Lighthouse
 
