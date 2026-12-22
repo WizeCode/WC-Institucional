@@ -95,3 +95,17 @@ rode `npm run format`; não ordene classe na mão.
 - Versão se marca com **tag**. Não usamos `release/*` neste projeto.
 - **Nunca** `reset --hard` ou `push --force` na `development`.
 - Não commite sem o Pedro pedir explicitamente.
+
+## Agent skills
+
+### Issue tracker
+
+Specs e tickets vivem no GitHub Issues de `WizeCode/WC-Institucional` (repositório público). Ver `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Vocabulário padrão: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. Ver `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `CONTEXT.md` e `docs/adr/` na raiz. Ver `docs/agents/domain.md`.
