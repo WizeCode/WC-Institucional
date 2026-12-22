@@ -9,7 +9,7 @@ import { isPreview, log, readFormsConfig } from "./config"
 interface FormEndpoint<Schema extends z.ZodType> {
     form: Submission["form"]
     contentType: "application/json" | "multipart/form-data"
-    /** Larger requests are refused without being read to the end. */
+    /** Larger requests are refused; see `readBody`. */
     maxBytes: number
     /** Splits the body into the Turnstile token and the data to validate. */
     read: (body: Response) => Promise<{ token: unknown; data: unknown }>
@@ -39,9 +39,15 @@ function answer(result: FormResult, status: number, extra?: HeadersInit) {
 const refuse = (reason: FormFailure, status = STATUS[reason]) =>
     answer({ success: false, reason }, status)
 
-/** The size declared by the client is not trusted: counts what arrives. */
+/**
+ * `null` when the request is too large. The size declared by the client is not
+ * trusted: counts what arrives. A request up to twice the limit is received to
+ * the end, without being kept: answering in the middle of an upload breaks the
+ * connection, and the sender may never see the answer.
+ */
 async function readBody(request: Request, maxBytes: number) {
-    if (Number(request.headers.get("content-length")) > maxBytes) return null
+    const cutAt = maxBytes * 2
+    if (Number(request.headers.get("content-length")) > cutAt) return null
     if (!request.body) return new Blob()
     const chunks: Uint8Array<ArrayBuffer>[] = []
     let size = 0
@@ -49,10 +55,11 @@ async function readBody(request: Request, maxBytes: number) {
         Uint8Array<ArrayBuffer>
     >) {
         size += chunk.byteLength
-        if (size > maxBytes) return null
-        chunks.push(chunk)
+        if (size > cutAt) return null
+        if (size > maxBytes) chunks.length = 0
+        else chunks.push(chunk)
     }
-    return new Blob(chunks)
+    return size > maxBytes ? null : new Blob(chunks)
 }
 
 /**
