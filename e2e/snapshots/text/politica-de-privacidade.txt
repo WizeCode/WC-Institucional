@@ -1,0 +1,78 @@
+WizeCode
+A Wize
+Serviços
+Cases
+Trabalhe Conosco
+Entre em contato
+Alternar tema
+Política de Privacidade — Wize Inovações e Tecnologia LTDA
+Bem-vindo à Wize Inovações e Tecnologia LTDA ("WizeCode"), inscrita no CNPJ 65.184.059/0001-22, com sede na Av. Quinze, N° 950, Apto 302, Bairro Centro, Ituiutaba-MG, CEP 38.300-134. Esta Política de Privacidade aplica-se a todas as interações realizadas em nosso website www.wizecode.com.br e nos serviços digitais nele disponibilizados: navegação geral e formulário de contato.
+Ao acessar e utilizar nosso website, você reconhece e concorda com as práticas descritas nesta política.
+1. Definições
+Dados Pessoais: informações que identificam ou podem identificar uma pessoa natural.
+Tratamento de Dados Pessoais: qualquer operação com Dados Pessoais, como coleta, registro, armazenamento, uso, compartilhamento ou eliminação.
+Operador/Suboperador: terceiro que trata dados pessoais em nome da WizeCode.
+LGPD: Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018).
+2. Como coletamos seus dados e por quê
+Diferente de um modelo genérico, detalhamos abaixo cada fluxo real de dados do nosso website.
+2.1 Navegação no website (análise de uso)
+Utilizamos a ferramenta PostHog para entender como o website é usado: páginas visitadas, cliques e interações de navegação. Essa análise é feita com um identificador de sessão temporário, armazenado apenas na memória do seu navegador (não persiste entre sessões nem é salvo como cookie de longo prazo), e sem coleta do seu endereço IP. Também utilizamos gravação de sessão com mascaramento automático de todos os campos preenchidos (como formulários), de modo que o conteúdo digitado não é capturado.
+Finalidade: entender o uso do website, identificar problemas de navegação e melhorar a experiência.
+Base legal: legítimo interesse da WizeCode em manter e aprimorar seu website (art. 7º, IX, LGPD). Você pode se opor a esse tratamento a qualquer momento — ver seção 6.
+Retenção: conforme a configuração de retenção de dados do próprio PostHog, ajustável no painel da ferramenta.
+2.2 Proteção contra bots e abuso (Cloudflare Turnstile)
+Utilizamos o serviço Cloudflare Turnstile para distinguir acessos humanos de automatizados (bots) em nosso formulário de contato, processando sinais técnicos do seu navegador e dispositivo.
+Finalidade: prevenir spam, fraude e uso abusivo dos nossos formulários.
+Base legal: legítimo interesse e cumprimento de medidas de segurança da informação (art. 7º, IX, LGPD).
+2.3 Formulário de contato
+Ao preencher o formulário de contato, coletamos: nome, empresa (opcional), e-mail, telefone/WhatsApp, tipo de serviço de interesse e descrição da sua demanda.
+Finalidade: responder à sua solicitação e conectar você com nossa equipe comercial.
+Base legal: execução de procedimentos preliminares relacionados a um possível contrato, a seu pedido (art. 7º, V, LGPD).
+Compartilhamento: os dados são enviados para nossa própria infraestrutura de automação interna (n8n), que os direciona à nossa equipe comercial.
+Retenção: até 24 meses após o último contato, caso não se converta em um projeto contratado. Dados de contatos que avançam para um contrato seguem prazos próprios, vinculados às obrigações fiscais e contratuais aplicáveis.
+2.4 Hospedagem e desempenho técnico
+Nosso website é hospedado na Vercel, que coleta métricas técnicas agregadas de desempenho (como tempo de carregamento das páginas).
+Finalidade: monitorar e melhorar o desempenho técnico do website.
+Base legal: legítimo interesse (art. 7º, IX, LGPD).
+3. Cookies
+Hoje, nosso website não utiliza cookies não essenciais. A ferramenta de análise de navegação (PostHog) está configurada para não gravar identificadores no seu dispositivo — os dados de uso ficam associados apenas a uma sessão temporária, mantida somente na memória do navegador. O único cookie técnico em uso é o do Cloudflare Turnstile, estritamente necessário para a proteção contra bots do formulário de contato.
+Ainda assim, como a análise de navegação é feita com base em legítimo interesse (seção 2.1), você pode se opor a esse tratamento a qualquer momento pelo canal indicado na seção 6 ("Direitos dos Titulares dos Dados").
+4. Compartilhamento de Dados Pessoais
+Compartilhamos dados pessoais apenas com:
+Fornecedores que nos auxiliam na operação do website, atuando em nosso nome e sob nossas instruções: PostHog (análise de navegação), Cloudflare (proteção contra bots) e Vercel (hospedagem);
+Nossa própria infraestrutura de automação (n8n), que direciona os dados coletados à nossa equipe comercial;
+Quando exigido por lei, ordem judicial ou para proteger nossos direitos e a segurança de nossos usuários;
+Em caso de reestruturação societária, fusão ou venda, desde que a entidade receptora se comprometa a respeitar uma política equivalente a esta.
+Não vendemos seus dados pessoais a terceiros.
+5. Links para Outros Websites
+Nosso website pode incluir links para websites externos. Ao clicar neles, você sairá do nosso domínio e passará a seguir as políticas de privacidade desses terceiros, pelas quais não somos responsáveis. Recomendamos a leitura atenta dessas políticas.
+6. Direitos dos Titulares dos Dados
+Você tem direito a:
+Confirmação da existência de tratamento e acesso aos seus dados;
+Correção de dados incompletos, inexatos ou desatualizados;
+Eliminação dos dados tratados com base no seu consentimento;
+Portabilidade dos dados a outro fornecedor de serviço;
+Informação sobre com quem compartilhamos seus dados;
+Revogação do consentimento, quando essa for a base legal do tratamento.
+Para exercer esses direitos, entre em contato pelo e-mail contato@wizecode.com.br. Responderemos sua solicitação em até 15 dias, conforme a natureza do pedido.
+7. Segurança dos Dados
+Implementamos medidas técnicas e organizacionais para proteger seus dados pessoais contra acesso não autorizado, alteração, divulgação ou destruição. Nenhum sistema é completamente seguro; nos comprometemos a notificar você e a ANPD sobre incidentes de segurança relevantes, conforme exigido pela legislação.
+8. Canal de Comunicação sobre Proteção de Dados
+A WizeCode se enquadra como agente de tratamento de pequeno porte, nos termos da Resolução CD/ANPD nº 2/2022, e por isso está dispensada da obrigação de indicar um Encarregado de Proteção de Dados (DPO) prevista no art. 41 da LGPD, conforme faculta o art. 11 dessa mesma resolução.
+Nesses casos, a legislação exige que disponibilizemos um canal de comunicação direto para que você possa exercer seus direitos como titular de dados pessoais e esclarecer dúvidas sobre este tratamento: contato@wizecode.com.br.
+9. Retenção de Dados
+Dados coletados pelo formulário de contato que não resultem em um projeto contratado são mantidos por até 24 meses após o último contato, e então eliminados. Os registros de execução mantidos em nossa infraestrutura interna de automação (n8n) são eliminados automaticamente ao fim desse prazo; os registros mantidos em nosso sistema comercial são removidos mediante solicitação do titular ou revisão periódica da nossa equipe. Dados de clientes com contrato ativo seguem prazos próprios, vinculados a obrigações fiscais, contratuais e civis aplicáveis.
+10. Alterações nesta Política
+Esta Política de Privacidade pode ser atualizada periodicamente. A versão mais atual será sempre publicada em nosso website, com a data da última revisão. Encorajamos você a revisá-la regularmente.
+11. Contato
+Dúvidas ou solicitações relacionadas a esta política podem ser enviadas para contato@wizecode.com.br.
+contato@wizecode.com.br
++55 (34) 98439-2633
+Website Institucional
+Landing Page
+Sistemas
+Automações
+Empresa
+© 2026 WizeCode. Todos os direitos reservados.
+Termos de Uso
+Política de Privacidade

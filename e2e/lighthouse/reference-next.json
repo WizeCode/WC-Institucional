@@ -1,0 +1,228 @@
+{
+    "base": "https://www.wizecode.com.br",
+    "measuredAt": "2026-12-22",
+    "tool": "lighthouse@13.9.1",
+    "profile": "mobile, simulated throttling, median by performance",
+    "pages": {
+        "/": {
+            "scores": {
+                "performance": 76,
+                "accessibility": 91,
+                "best-practices": 81,
+                "seo": 100
+            },
+            "benchmarkIndex": 1620,
+            "fcpMs": 1101,
+            "lcpMs": 1101,
+            "tbtMs": 871,
+            "cls": 0.016,
+            "speedIndexMs": 5242,
+            "transferKb": 6095,
+            "performanceRuns": [
+                76,
+                76,
+                77
+            ]
+        },
+        "/sobre": {
+            "scores": {
+                "performance": 82,
+                "accessibility": 91,
+                "best-practices": 81,
+                "seo": 100
+            },
+            "benchmarkIndex": 1855,
+            "fcpMs": 1106,
+            "lcpMs": 2067,
+            "tbtMs": 666,
+            "cls": 0.016,
+            "speedIndexMs": 1778,
+            "transferKb": 2449,
+            "performanceRuns": [
+                81,
+                82,
+                85
+            ]
+        },
+        "/servicos/institucional": {
+            "scores": {
+                "performance": 81,
+                "accessibility": 95,
+                "best-practices": 81,
+                "seo": 100
+            },
+            "benchmarkIndex": 1814,
+            "fcpMs": 1105,
+            "lcpMs": 1662,
+            "tbtMs": 758,
+            "cls": 0.016,
+            "speedIndexMs": 1751,
+            "transferKb": 2337,
+            "performanceRuns": [
+                78,
+                81,
+                82
+            ]
+        },
+        "/servicos/landing-page": {
+            "scores": {
+                "performance": 81,
+                "accessibility": 95,
+                "best-practices": 77,
+                "seo": 100
+            },
+            "benchmarkIndex": 1825,
+            "fcpMs": 1103,
+            "lcpMs": 2686,
+            "tbtMs": 618,
+            "cls": 0.016,
+            "speedIndexMs": 1585,
+            "transferKb": 2334,
+            "performanceRuns": [
+                80,
+                81,
+                82
+            ]
+        },
+        "/servicos/sistemas": {
+            "scores": {
+                "performance": 81,
+                "accessibility": 95,
+                "best-practices": 81,
+                "seo": 100
+            },
+            "benchmarkIndex": 1816,
+            "fcpMs": 1104,
+            "lcpMs": 1738,
+            "tbtMs": 783,
+            "cls": 0.016,
+            "speedIndexMs": 1751,
+            "transferKb": 2397,
+            "performanceRuns": [
+                74,
+                81,
+                82
+            ]
+        },
+        "/servicos/automacoes": {
+            "scores": {
+                "performance": 83,
+                "accessibility": 95,
+                "best-practices": 81,
+                "seo": 100
+            },
+            "benchmarkIndex": 1847,
+            "fcpMs": 1117,
+            "lcpMs": 1451,
+            "tbtMs": 694,
+            "cls": 0.019,
+            "speedIndexMs": 1598,
+            "transferKb": 2302,
+            "performanceRuns": [
+                83,
+                83,
+                84
+            ]
+        },
+        "/cases": {
+            "scores": {
+                "performance": 89,
+                "accessibility": 94,
+                "best-practices": 81,
+                "seo": 69
+            },
+            "benchmarkIndex": 1868,
+            "fcpMs": 984,
+            "lcpMs": 984,
+            "tbtMs": 433,
+            "cls": 0.03,
+            "speedIndexMs": 1340,
+            "transferKb": 836,
+            "performanceRuns": [
+                84,
+                89,
+                89
+            ]
+        },
+        "/contato": {
+            "scores": {
+                "performance": 84,
+                "accessibility": 95,
+                "best-practices": 81,
+                "seo": 100
+            },
+            "benchmarkIndex": 1831,
+            "fcpMs": 936,
+            "lcpMs": 936,
+            "tbtMs": 620,
+            "cls": 0.015,
+            "speedIndexMs": 1357,
+            "transferKb": 2246,
+            "performanceRuns": [
+                81,
+                84,
+                85
+            ]
+        },
+        "/trabalhe-conosco": {
+            "scores": {
+                "performance": 83,
+                "accessibility": 91,
+                "best-practices": 81,
+                "seo": 100
+            },
+            "benchmarkIndex": 1855,
+            "fcpMs": 1083,
+            "lcpMs": 1526,
+            "tbtMs": 672,
+            "cls": 0.016,
+            "speedIndexMs": 1685,
+            "transferKb": 2273,
+            "performanceRuns": [
+                79,
+                83,
+                83
+            ]
+        },
+        "/politica-de-privacidade": {
+            "scores": {
+                "performance": 89,
+                "accessibility": 94,
+                "best-practices": 77,
+                "seo": 100
+            },
+            "benchmarkIndex": 1852,
+            "fcpMs": 1123,
+            "lcpMs": 1123,
+            "tbtMs": 425,
+            "cls": 0.016,
+            "speedIndexMs": 1154,
+            "transferKb": 642,
+            "performanceRuns": [
+                87,
+                89,
+                89
+            ]
+        },
+        "/termos-de-uso": {
+            "scores": {
+                "performance": 88,
+                "accessibility": 91,
+                "best-practices": 81,
+                "seo": 100
+            },
+            "benchmarkIndex": 1846,
+            "fcpMs": 937,
+            "lcpMs": 937,
+            "tbtMs": 492,
+            "cls": 0.016,
+            "speedIndexMs": 1225,
+            "transferKb": 639,
+            "performanceRuns": [
+                83,
+                88,
+                89
+            ]
+        }
+    }
+}

@@ -9,7 +9,15 @@
         "start": "next start",
         "lint": "eslint",
         "format": "prettier --write \"**/*.{ts,tsx}\"",
-        "typecheck": "tsc --noEmit"
+        "typecheck": "tsc --noEmit",
+        "e2e:site": "node e2e/site/start.mjs",
+        "test:e2e": "node e2e/scripts/run.mjs",
+        "test:e2e:routes": "node e2e/scripts/run.mjs routes",
+        "test:e2e:interaction": "node e2e/scripts/run.mjs interaction",
+        "test:e2e:forms": "node e2e/scripts/run.mjs forms",
+        "test:e2e:visual": "node e2e/scripts/run.mjs visual",
+        "test:e2e:update": "node e2e/scripts/run.mjs routes visual -- --update-snapshots=changed",
+        "lighthouse": "node e2e/lighthouse/measure.mjs"
     },
     "dependencies": {
         "@hookform/resolvers": "^5.4.0",
@@ -36,6 +44,7 @@
     },
     "devDependencies": {
         "@eslint/eslintrc": "^3",
+        "@playwright/test": "1.66.1",
         "@tailwindcss/postcss": "^4.2.1",
         "@types/node": "^25.5.0",
         "@types/react": "^19.2.14",
@@ -45,6 +54,7 @@
         "postcss": "^8",
         "prettier": "^3.8.1",
         "prettier-plugin-tailwindcss": "^0.7.2",
+        "sharp": "0.34.5",
         "tailwindcss": "^4.2.1",
         "typescript": "^5.9.3"
     }

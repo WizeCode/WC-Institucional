@@ -1,0 +1,120 @@
+WizeCode
+A Wize
+Serviços
+Cases
+Trabalhe Conosco
+Entre em contato
+Alternar tema
+/ Automações
+Pare de fazer na mão o que um robô faz sozinho.
+Toda tarefa repetitiva é hora de gente boa indo embora. A gente automatiza o trabalho manual, coleta de dados, respostas, relatórios, integrações, para o seu time focar no que só ele faz.
+Fale com nossa equipe
+/ Problema
+Sua equipe ainda faz trabalho de robô?
+Se algum destes cenários soa familiar, você está pagando hora de gente para uma tarefa que roda sozinha.
+Alguém copia dado de um sistema para o outro, na mão, todo dia
+Uma planilha que só existe porque alguém a atualiza manualmente sem parar
+Lead ou cliente chega e demora horas para receber a primeira resposta
+O relatório da semana toma meio dia de alguém para ficar pronto
+Tem uma tarefa repetitiva que ninguém automatizou porque “nunca sobra tempo”
+A informação está espalhada em vários lugares e ninguém consegue consolidar
+/ O investimento
+O que você ganha com uma automação da WizeCode?
+Não é mais um software para alguém operar: é um processo que passa a rodar sozinho, do jeito que o seu negócio funciona.
+Trabalha enquanto você dorme
+A automação roda 24 horas por dia, no mesmo ritmo e sem o erro de quem faz na pressa.
+Integra o que você já usa
+WhatsApp, e-mail, planilhas e sistemas trabalhando juntos, sem digitar duas vezes.
+IA que lê e decide
+Modelos que interpretam texto, analisam e respondem, não só apertam botão.
+Números em tempo real
+Dashboards que se atualizam sozinhos: a decisão para de esperar o relatório.
+Começa pequeno e cresce
+Automatizamos uma dor primeiro, provamos o resultado e expandimos a partir dela.
+/ Como trabalhamos
+Da dor ao fluxo rodando, sem burocracia
+Um processo enxuto: você traz o problema e a gente vai construindo junto, ajustando no uso real.
+1
+Conversa & diagnóstico
+Você descreve a dor e a gente mapeia o processo manual, do começo ao fim.
+2
+Desenho do fluxo
+Definimos o que a automação faz e quais ferramentas ela vai conectar.
+3
+Construção
+Colocamos o fluxo para rodar: a primeira versão já é praticamente o produto.
+4
+Ajustes & monitoramento
+Refinamos no uso real e acompanhamos a automação rodando, corrigindo o que aparecer.
+/ O que automatizamos
+Automações que já colocamos para rodar
+Alguns dos fluxos que construímos para tirar o trabalho manual do caminho dos nossos clientes.
+Chatbots com IA
+Atendimento
+Atendimento e triagem automatizados, respondendo na hora pelo canal do cliente.
+Robô de coleta de dados
+Scraping
+Coleta automática de informação que alimenta o sistema de um cliente.
+Dashboards automáticos
+Dados & BI
+Indicadores no Looker Studio sempre atualizados, sem ninguém montar planilha.
+Análise financeira
+Análise com IA
+Avaliação automática de situação financeira a partir dos dados recebidos.
+Entrega de leads ao CRM
+Leads & CRM
+Cada lead das landing pages chega sozinho à planilha e aos CRMs, com nova tentativa automática quando um destino falha.
+Venda ligada ao anúncio
+Rastreamento
+Cada compra no checkout volta sozinha para o analytics, ligada à pessoa e à versão da página que ela viu.
+/ Tecnologia
+As ferramentas por trás das suas automações
+A mesma stack que usamos nas nossas próprias automações: orquestração, IA e integração com o que você já tem.
+ORQUESTRAÇÃO & IA
+n8n
+OpenRouter
+SCRAPING & SCRIPTS
+Python
+Selenium
+DADOS & BI
+Google Sheets
+PostgreSQL
+Looker Studio
+INTEGRAÇÕES & CANAIS
+WhatsApp
+Gmail
+Telegram
+/ FAQ
+Alguma dúvida?
+Estamos aqui para ajudar.
+Reunimos as perguntas mais comuns de quem quer automatizar um processo. Não achou a sua? Fale com a gente no WhatsApp.
+Como sei se o meu processo dá para automatizar?
+Preciso trocar os sistemas que já uso?
+Quanto tempo leva para uma automação ficar no ar?
+E se a automação der erro no meio do caminho?
+A parte de IA funciona de verdade ou é só enfeite?
+Depois de pronta, quem cuida da automação?
+/ Contato
+Qual processo você quer tirar das suas costas?
+Preencha o formulário e nossa equipe entrará em contato em até 24 horas úteis
++55 (34) 98439-2633
+E-mail
+contato@wizecode.com.br
+Instagram
+@wizecode
+LinkedIn
+Nome completo
+Empresa
+(opcional)
+Telefone / WhatsApp
+Tipo de serviço
+Automações
+Website Institucional
+Landing Page
+Sistemas
+Outro
+Descrição da demanda
+Enviar mensagem
+© 2026 WizeCode. Todos os direitos reservados.
+Termos de Uso
+Política de Privacidade

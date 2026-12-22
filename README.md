@@ -87,6 +87,7 @@ Crie um arquivo `.env.local` na raiz do projeto com as seguintes chaves:
 | `npm run lint`      | Executa o ESLint.                                      |
 | `npm run format`    | Formata o código com Prettier.                         |
 | `npm run typecheck` | Verifica os tipos com o TypeScript.                    |
+| `npm run test:e2e`  | Suíte Playwright (ver [`docs/TESTING.md`](docs/TESTING.md)). |
 
 ---
 
