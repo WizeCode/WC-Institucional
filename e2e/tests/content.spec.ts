@@ -1,9 +1,10 @@
 import { differences, expected } from "../contract/differences"
 import { notFoundPage, pages } from "../contract/pages"
 import { baseURL } from "../support/env"
-import { open, passTurnstile, restoreConsent, settle } from "../support/page"
+import { open, restoreConsent, settle } from "../support/page"
 import { isProduction } from "../support/submission-guard"
 import { expect, test } from "../support/test"
+import { passTurnstile } from "../support/turnstile"
 
 function restore(lines: string[], shown: string, original: string) {
     expect(lines).toContain(shown)

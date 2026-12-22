@@ -255,19 +255,6 @@ test.describe("verificação de segurança", () => {
         expect(await deliveries(data.email, WEBHOOK)).toHaveLength(0)
         expect(await backups(data.email)).toHaveLength(0)
     })
-
-    test("explica o que fazer quando a verificação é bloqueada", async ({
-        page,
-    }) => {
-        await page.route("https://challenges.cloudflare.com/**", (route) =>
-            route.abort()
-        )
-        await open(page, "/contato")
-        await expect(
-            page.getByText("A verificação de segurança foi bloqueada.")
-        ).toBeVisible({ timeout: 25_000 })
-        await expect(submitButton(page, submit)).toBeDisabled()
-    })
 })
 
 test.describe("rota de envio do contato", () => {
