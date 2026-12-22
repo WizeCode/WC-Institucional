@@ -1,0 +1,13 @@
+---
+import ServicePage from "@/site/components/templates/service-page.astro"
+import { landingPage } from "@/site/data/service-pages.data"
+import BaseLayout from "@/site/layouts/base-layout.astro"
+---
+
+<BaseLayout
+    {...landingPage.metadata}
+    canonical="/servicos/landing-page"
+    robots="index, follow"
+>
+    <ServicePage data={landingPage.content} />
+</BaseLayout>

@@ -1,0 +1,32 @@
+---
+import { X } from "lucide-react"
+import SectionHeading, {
+    type SectionHeadingData,
+} from "@/site/components/sections/section-heading.astro"
+
+/** Problems the visitor may recognise. Goes inside `<Section variant="accent">`. */
+export interface PainPointsData extends SectionHeadingData {
+    items: string[]
+}
+
+const { items, ...heading } = Astro.props as PainPointsData
+---
+
+<div class="flex flex-col gap-4">
+    <SectionHeading {...heading} badgeVariant="default" tone="inherit" />
+    <ul class="mx-auto flex w-full max-w-5xl flex-wrap gap-x-12 gap-y-4">
+        {
+            items.map((item) => (
+                <li class="flex grow basis-full items-center gap-3 md:basis-[45%]">
+                    <span
+                        aria-hidden="true"
+                        class="flex size-6 shrink-0 items-center justify-center rounded-full bg-white text-accent dark:text-background"
+                    >
+                        <X className="size-3.5" strokeWidth={3} />
+                    </span>
+                    <span>{item}</span>
+                </li>
+            ))
+        }
+    </ul>
+</div>

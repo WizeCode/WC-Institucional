@@ -1,5 +1,6 @@
 ---
 import type { BadgeVariant } from "@/components/ui/badge"
+import type { ContatoFormData } from "@/lib/contato/schema"
 import { icons, type IconName } from "@/lib/icons"
 import ContactForm from "@/site/components/forms/contact-form.astro"
 import Badge from "@/site/components/ui/badge.astro"
@@ -21,6 +22,8 @@ interface Props {
     title: string
     description: string
     infoCards: InfoCard[]
+    /** Serviço already selected when the page is about one. */
+    defaultService?: ContatoFormData["servico"]
 }
 
 const {
@@ -29,6 +32,7 @@ const {
     title,
     description,
     infoCards,
+    defaultService,
 } = Astro.props
 ---
 
@@ -74,6 +78,6 @@ const {
     <div
         class="relative z-20 flex-1 rounded-lg bg-background text-foreground shadow-lg"
     >
-        <ContactForm />
+        <ContactForm defaultService={defaultService} />
     </div>
 </div>

@@ -1,0 +1,54 @@
+---
+import { cn } from "@/lib/utils"
+import SectionHeading, {
+    type SectionHeadingData,
+} from "@/site/components/sections/section-heading.astro"
+import type { StackData } from "@/site/components/sections/stack.astro"
+
+/**
+ * Technologies in still columns, one per layer. The home has the moving
+ * version, `Stack`.
+ */
+export interface StackGroupsData extends SectionHeadingData {
+    groups: { name: string; items: StackData["rows"][number] }[]
+}
+
+const { groups, ...heading } = Astro.props as StackGroupsData
+---
+
+<div class="flex flex-col">
+    <SectionHeading {...heading} />
+    <div
+        class="mx-auto mt-6 flex w-full max-w-6xl flex-wrap justify-center gap-x-12 gap-y-10"
+    >
+        {
+            groups.map((group) => (
+                <div class="flex min-w-40 flex-1 basis-40 flex-col gap-6">
+                    <h3 class="border-b pb-3 text-sm font-semibold tracking-wide text-muted-foreground uppercase">
+                        {group.name}
+                    </h3>
+                    <div class="flex flex-col items-start gap-5">
+                        {group.items.map((tech) => (
+                            <div class="flex items-center gap-3">
+                                <img
+                                    src={tech.logo}
+                                    alt={tech.name}
+                                    width="24"
+                                    height="24"
+                                    loading="lazy"
+                                    decoding="async"
+                                    class={cn(
+                                        "size-6 shrink-0 object-contain",
+                                        tech.blackInLight &&
+                                            "brightness-0 dark:invert"
+                                    )}
+                                />
+                                <span class="font-medium">{tech.name}</span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            ))
+        }
+    </div>
+</div>

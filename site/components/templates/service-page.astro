@@ -1,0 +1,142 @@
+---
+import type { ImageMetadata } from "astro"
+import { Image } from "astro:assets"
+import type { ContatoFormData } from "@/lib/contato/schema"
+import Section from "@/site/components/layout/section.astro"
+import BentoGrid, {
+    type BentoGridData,
+} from "@/site/components/sections/bento-grid.astro"
+import Contact, {
+    type InfoCard,
+} from "@/site/components/sections/contact.astro"
+import Faq, { type FaqData } from "@/site/components/sections/faq.astro"
+import Hero from "@/site/components/sections/hero.astro"
+import PainPoints, {
+    type PainPointsData,
+} from "@/site/components/sections/pain-points.astro"
+import Portfolio, {
+    type PortfolioData,
+} from "@/site/components/sections/portfolio.astro"
+import Projects, {
+    type ProjectsData,
+} from "@/site/components/sections/projects.astro"
+import StackGroups, {
+    type StackGroupsData,
+} from "@/site/components/sections/stack-groups.astro"
+import Timeline, {
+    type TimelineData,
+} from "@/site/components/sections/timeline.astro"
+import Particles from "@/site/components/ui/particles.astro"
+
+/**
+ * Whole page of a Serviço. `portfolio`, `projects` and `stack` are left out of
+ * the page when the data has none.
+ *
+ * ```astro
+ * <ServicePage data={content} />
+ * ```
+ */
+export interface ServicePageData {
+    /** Already selected in the contact form. */
+    service: ContatoFormData["servico"]
+    hero: {
+        badge: string
+        /** Accepts `*accent*`. */
+        title: string
+        description: string
+        image: { src: ImageMetadata; alt: string }
+        cta: { text: string; url: string }
+    }
+    painPoints: PainPointsData
+    capabilities: BentoGridData
+    process: TimelineData
+    portfolio?: PortfolioData
+    projects?: ProjectsData
+    stack?: StackGroupsData
+    faq: FaqData
+    contact: {
+        badge: string
+        title: string
+        description: string
+        infoCards: InfoCard[]
+    }
+}
+
+interface Props {
+    data: ServicePageData
+}
+
+const { data } = Astro.props
+const { hero } = data
+---
+
+<Section class="my-0">
+    <Hero
+        badge={hero.badge}
+        title={hero.title}
+        description={hero.description}
+        cta={{ primary: hero.cta }}
+    >
+        {
+            /*
+             * `sizes` follows the hero: full width, then half the container.
+             * The ratio comes from the source: each variant rounds its height.
+             */
+        }
+        <Image
+            src={hero.image.src}
+            alt={hero.image.alt}
+            width={1200}
+            widths={[648, 828, 1080, 1440]}
+            sizes="(min-width: 1536px) 728px, (min-width: 1280px) 600px, (min-width: 1024px) 472px, calc(100vw - 64px)"
+            priority
+            class="rounded-lg"
+            style={`aspect-ratio:${hero.image.src.width}/${hero.image.src.height}`}
+        />
+    </Hero>
+</Section>
+
+<Section variant="accent">
+    <PainPoints {...data.painPoints} />
+</Section>
+
+<Section>
+    <BentoGrid {...data.capabilities} />
+</Section>
+
+<Section variant="soft">
+    <Timeline {...data.process} />
+</Section>
+
+{
+    data.portfolio && (
+        <Section class="sm:py-8">
+            <Portfolio {...data.portfolio} />
+        </Section>
+    )
+}
+
+{
+    data.projects && (
+        <Section class="sm:py-8">
+            <Projects {...data.projects} />
+        </Section>
+    )
+}
+
+{
+    data.stack && (
+        <Section>
+            <StackGroups {...data.stack} />
+        </Section>
+    )
+}
+
+<Section class="py-16">
+    <Faq {...data.faq} />
+</Section>
+
+<Section variant="accent" class="sm:py-8">
+    <Particles slot="backdrop" color="#94a3b8" class="absolute inset-0 z-0" />
+    <Contact {...data.contact} defaultService={data.service} />
+</Section>
