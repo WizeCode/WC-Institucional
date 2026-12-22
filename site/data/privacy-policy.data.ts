@@ -7,7 +7,7 @@ export const content = {
     // Day this text goes live. The production build fails without it (#100).
     review: {
         label: "Última revisão",
-        date: null,
+        date: "2026-12-22",
         pending: "a data será definida na publicação",
     },
     blocks: [
