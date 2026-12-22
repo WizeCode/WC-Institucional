@@ -42,13 +42,15 @@ O site testado precisa apontar o n8n para `<stub>/webhook/staging` com o segredo
 - Em endereço não liberado, toda escrita feita pelo navegador é cortada na rede, em qualquer teste.
 - O navegador só alcança o site, o simulador e o Turnstile.
 
-Contra a produção, rode só o grupo de rotas, SEO e textos, que não envia nada:
+Contra a produção, rode só os grupos que não enviam nada: rotas, SEO e textos, interação e visual.
 
 ```bash
 E2E_BASE_URL=https://www.wizecode.com.br npm run test:e2e:routes
+E2E_BASE_URL=https://www.wizecode.com.br npm run test:e2e:interaction
+E2E_BASE_URL=https://www.wizecode.com.br npm run test:e2e:visual
 ```
 
-Lá, o teste do `noindex` é pulado e os de texto respondem no lugar do Turnstile, que com a chave real pede um clique ao navegador automatizado. O Turnstile real só é conferido à mão. Alguns testes falham por configuração da zona na Cloudflare, não do site: o `Strict-Transport-Security` é substituído por um mais curto e o `robots.txt` ganha regras gerenciadas para robôs de IA. O staging está na mesma zona e herda as duas configurações.
+Lá, o teste do `noindex` é pulado, e os de texto, os de tela e o do atalho de tema no contato respondem no lugar do Turnstile, que com a chave real pede um clique ao navegador automatizado. O Turnstile real só é conferido à mão. Alguns testes falham por configuração da zona na Cloudflare, não do site: o `Strict-Transport-Security` é substituído por um mais curto e o `robots.txt` ganha regras gerenciadas para robôs de IA. O staging está na mesma zona e herda as duas configurações.
 
 ## Destinos simulados
 
