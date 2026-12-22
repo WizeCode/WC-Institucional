@@ -82,7 +82,7 @@ export const content = {
                 "**Finalidade:** analisar seu perfil e manter você em nosso banco de talentos, para contato quando surgir uma oportunidade compatível.",
                 "**Base legal:** seu consentimento, dado no próprio formulário (art. 7º, I, LGPD). Você pode revogá-lo a qualquer momento — ver seção 6.",
                 "**Compartilhamento:** os dados são enviados para nossa própria infraestrutura de automação interna (n8n), que os registra em uma planilha e salva o currículo em uma pasta da empresa, ambas no Google Workspace, e avisa nossa equipe em um grupo interno do WhatsApp, com seu nome, links do GitHub e do LinkedIn e apresentação. Se essa automação estiver indisponível, o conteúdo do formulário e o currículo são enviados por e-mail à nossa equipe (contato@wizecode.com.br).",
-                "**Retenção:** 24 meses a partir do envio, com eliminação na revisão seguinte da nossa equipe — ver seção 9.",
+                "**Retenção:** 24 meses após o último contato, com eliminação na revisão seguinte da nossa equipe — ver seção 9.",
             ],
         },
         { subheading: "2.5 Hospedagem" },
@@ -164,7 +164,7 @@ export const content = {
         { heading: "9. Retenção de Dados" },
         {
             paragraph:
-                "Dados do formulário de contato que não resultem em um projeto contratado têm prazo de guarda de **24 meses** após o último contato. Candidaturas, incluindo o currículo, têm prazo de guarda de **24 meses** a partir do envio. Esses prazos valem para as planilhas e os currículos guardados no Google Workspace e para os e-mails de backup dos formulários.",
+                "Dados do formulário de contato que não resultem em um projeto contratado têm prazo de guarda de **24 meses** após o último contato. Candidaturas, incluindo o currículo, têm prazo de guarda de **24 meses** após o último contato. Esses prazos valem para as planilhas e os currículos guardados no Google Workspace e para os e-mails de backup dos formulários. Eles não se aplicam às mensagens de aviso enviadas ao grupo interno do WhatsApp.",
         },
         {
             paragraph:
