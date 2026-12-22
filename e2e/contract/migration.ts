@@ -12,7 +12,6 @@ const pending = {
     "/servicos/landing-page": 95,
     "/servicos/sistemas": 95,
     "/servicos/automacoes": 95,
-    "/contato": 94,
     "/trabalhe-conosco": 96,
     "sharing image": 98,
     robots: 98,

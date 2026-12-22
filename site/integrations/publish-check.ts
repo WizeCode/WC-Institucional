@@ -2,7 +2,8 @@ import type { AstroIntegration } from "astro"
 import { content as privacyPolicy } from "../data/privacy-policy.data"
 
 /**
- * Stops the production build while the privacy policy has no valid review date.
+ * Stops the production build while the privacy policy has no valid review date,
+ * or without the Turnstile key: the forms would be published unable to send.
  *
  * GitHub Actions also builds for production, but only to test: publishing is
  * done by Workers Builds, where this check applies.
@@ -18,6 +19,10 @@ export function publishCheck(): AstroIntegration {
                 if (!isDate(privacyPolicy.review.date))
                     throw new Error(
                         "Falta a data da última revisão da política de privacidade. Preencha `review.date` em site/data/privacy-policy.data.ts, no formato AAAA-MM-DD."
+                    )
+                if (!process.env.TURNSTILE_SITE_KEY)
+                    throw new Error(
+                        "Falta a variável de build TURNSTILE_SITE_KEY, a chave pública do Turnstile de produção. Ver docs/FORMS.md."
                     )
             },
         },

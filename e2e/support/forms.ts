@@ -15,8 +15,12 @@ export const FAILURE = "Erro ao enviar. Tente novamente."
 export const submitButton = (page: Page, name: string) =>
     page.getByRole("button", { name })
 
-/** Submission is only possible after the security check answers. */
+/**
+ * Submission is only possible after the security check answers. Like a visitor,
+ * goes to the form first: it may only load when it is about to be seen.
+ */
 export async function waitUntilReady(page: Page, submit: string) {
+    await submitButton(page, submit).scrollIntoViewIfNeeded()
     await expect(submitButton(page, submit)).toBeEnabled({ timeout: 25_000 })
 }
 

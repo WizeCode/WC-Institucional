@@ -1,8 +1,15 @@
 import cloudflare from "@astrojs/cloudflare"
 import react from "@astrojs/react"
-import { defineConfig, fontProviders } from "astro/config"
+import { defineConfig, envField, fontProviders } from "astro/config"
 import { edgeRules } from "./site/integrations/edge-rules"
 import { publishCheck } from "./site/integrations/publish-check"
+
+// Production takes its key from the environment of the build. Everything else
+// uses the official test key, which goes with the test secret of the Preview.
+// https://developers.cloudflare.com/turnstile/troubleshooting/testing/
+const isProductionBuild =
+    process.argv.includes("build") &&
+    process.env.CLOUDFLARE_PREVIEW_BUILD !== "true"
 
 /** The Astro site lives in `site/` until #99 removes Next. See AGENTS.md. */
 export default defineConfig({
@@ -22,6 +29,15 @@ export default defineConfig({
     // Not used; without this the adapter creates a KV namespace on deploy.
     session: false,
     integrations: [react(), edgeRules(), publishCheck()],
+    env: {
+        schema: {
+            TURNSTILE_SITE_KEY: envField.string({
+                context: "client",
+                access: "public",
+                default: isProductionBuild ? "" : "1x00000000000000000000AA",
+            }),
+        },
+    },
     fonts: [
         {
             provider: fontProviders.google(),

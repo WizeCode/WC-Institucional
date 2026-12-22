@@ -56,6 +56,11 @@ export const differences = {
         current: false,
         new: true,
     }),
+    themeShortcutInSelect: define({
+        reason: "No campo Tipo de serviço, a tecla D pula para a opção com essa letra e, no site atual, também troca o tema. O site novo não troca o tema em nenhum campo (#91, #94).",
+        current: true,
+        new: false,
+    }),
     sitemapPaths: define({
         reason: "O sitemap passa a listar todas as páginas indexáveis (#86, SEO).",
         current: ["/", "/contato", "/trabalhe-conosco"],

@@ -1,9 +1,9 @@
 import { test as base, expect } from "@playwright/test"
-import { baseURL, rejectURL, stubURL } from "./env"
+import { baseURL, noEmailURL, rejectURL, stubURL } from "./env"
 import { submissionBlock } from "./submission-guard"
 
 const TURNSTILE = "https://challenges.cloudflare.com"
-const siteOrigins = [baseURL, rejectURL]
+const siteOrigins = [baseURL, rejectURL, noEmailURL]
     .filter((url) => url !== undefined)
     .map((url) => new URL(url).origin)
 const reachable = [

@@ -1,4 +1,6 @@
-export const contactForm = {
+import type { ContactFormData } from "@/site/components/forms/contact-form"
+
+export const contactForm: ContactFormData = {
     fields: {
         name: { label: "Nome completo", placeholder: "João da Silva" },
         company: {
@@ -14,6 +16,7 @@ export const contactForm = {
         service: {
             label: "Tipo de serviço",
             placeholder: "Selecione um serviço",
+            error: "Selecione um tipo de serviço",
         },
         description: {
             label: "Descrição da demanda",
@@ -21,12 +24,6 @@ export const contactForm = {
                 "Descreva o que você precisa, seu objetivo e qualquer detalhe relevante...",
         },
     },
-    submit: "Enviar mensagem",
-    unavailable: {
-        title: "Este formulário ainda não envia mensagens.",
-        description:
-            "Nada foi enviado. Enquanto isso, fale com a nossa equipe pelo WhatsApp.",
-        link: "Abrir o WhatsApp",
-        close: "Fechar",
-    },
+    submit: { idle: "Enviar mensagem", sending: "Enviando..." },
+    success: "Mensagem enviada com sucesso!",
 }

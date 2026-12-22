@@ -5,10 +5,15 @@
 //   npm run e2e:site                  build and serve
 //   npm run e2e:site -- --skip-build  reuse the last build made by this script
 import { spawn } from "node:child_process"
-import { access, rm, writeFile } from "node:fs/promises"
-import { preview } from "astro"
+import { access, readFile, rm, writeFile } from "node:fs/promises"
 import { pages } from "../contract/pages.ts"
-import { FAKE_SECRET, REJECT_URL, SITE_URL, STUB_URL } from "./ports.mjs"
+import {
+    FAKE_SECRET,
+    NO_EMAIL_URL,
+    REJECT_URL,
+    SITE_URL,
+    STUB_URL,
+} from "./ports.mjs"
 import { startStub } from "./stub.mjs"
 
 // https://developers.cloudflare.com/turnstile/troubleshooting/testing/
@@ -20,6 +25,7 @@ const TURNSTILE = {
 const NEXT = "node_modules/next/dist/bin/next"
 const MARKER = ".next/e2e-build"
 const ASTRO_OUTPUT = ".cloudflare/output/v1/config.json"
+const WORKER_CONFIG = ".cloudflare/output/v1/workers/default/worker.config.json"
 
 const env = {
     ...process.env,
@@ -111,6 +117,38 @@ async function startCurrent() {
     await warmImages()
 }
 
+/** One instance of the Worker, with its own secrets. */
+async function servePreview(url, extraEnv = {}) {
+    // A Preview refuses any webhook that is not of the staging flow.
+    const webhook = `${STUB_URL}/webhook/staging`
+    const child = spawn(process.execPath, ["e2e/site/preview.mjs", url], {
+        env: { ...env, N8N_WEBHOOK_URL: webhook, ...extraEnv },
+        stdio: ["ignore", "inherit", "inherit"],
+    })
+    children.push(child)
+    child.on("exit", () => {
+        console.error(`[e2e] o site em ${url} parou`)
+        stop(1)
+    })
+    await waitFor(`${url}/cases`)
+}
+
+/**
+ * An instance whose e-mail binding only accepts another recipient. The file is
+ * read when it starts, so the original goes back before the others.
+ */
+async function serveWithoutEmail(url) {
+    const original = await readFile(WORKER_CONFIG, "utf8")
+    const config = JSON.parse(original)
+    config.env.EMAIL.destinationAddress = "another-mailbox@example.com"
+    await writeFile(WORKER_CONFIG, JSON.stringify(config))
+    try {
+        await servePreview(url)
+    } finally {
+        await writeFile(WORKER_CONFIG, original)
+    }
+}
+
 /** The Preview build, in the Workers runtime: built as Workers Builds does. */
 async function startNew() {
     if (skipBuild) await access(ASTRO_OUTPUT)
@@ -126,10 +164,12 @@ async function startNew() {
         children.push(child)
         if ((await new Promise((done) => child.on("exit", done))) !== 0) stop(1)
     }
-    // Not the CLI: it moves to the background when an AI agent runs it.
-    const { hostname, port } = new URL(SITE_URL)
-    await preview({ server: { host: hostname, port: Number(port) } })
-    await waitFor(`${SITE_URL}/cases`)
+    await serveWithoutEmail(NO_EMAIL_URL)
+    await servePreview(REJECT_URL, {
+        TURNSTILE_SECRET_KEY: TURNSTILE.secretFails,
+    })
+    // Last: `run.mjs` takes this address answering as everything being ready.
+    await servePreview(SITE_URL)
 }
 
 await startStub(STUB_URL, target)

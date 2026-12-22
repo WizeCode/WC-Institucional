@@ -38,6 +38,14 @@ async function check() {
         if (!assets?.every((asset) => html.includes(asset)))
             problems.push(`${path}: não é a versão deste build`)
     }
+    // Answered by code, so its headers do not come from the published files.
+    const form = await get("/api/contato")
+    if (
+        form.status !== 405 ||
+        !form.headers.get("x-robots-tag")?.includes("noindex") ||
+        form.headers.get("x-frame-options") !== "DENY"
+    )
+        problems.push(`/api/contato: status ${form.status} ou cabeçalhos`)
     const chat = await get("/chat")
     if (
         chat.status !== 308 ||

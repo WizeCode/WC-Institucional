@@ -103,10 +103,12 @@ export async function settle(
             )
             .toBe(1)
     // The button is only enabled after the security check answers.
-    if (submit)
-        await expect(page.getByRole("button", { name: submit })).toBeEnabled({
-            timeout: 25_000,
-        })
+    // The form may only load when it is about to be seen.
+    if (submit) {
+        const button = page.getByRole("button", { name: submit })
+        await button.scrollIntoViewIfNeeded()
+        await expect(button).toBeEnabled({ timeout: 25_000 })
+    }
 
     // Walk the page so lazy images load, then return to the top.
     await page.evaluate(async () => {

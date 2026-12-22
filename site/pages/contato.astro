@@ -1,0 +1,23 @@
+---
+import { siteContact } from "@/lib/social"
+import ContactForm from "@/site/components/forms/contact-form.astro"
+import Section from "@/site/components/layout/section.astro"
+import ContactChannels from "@/site/components/sections/contact-channels.astro"
+import FormPage from "@/site/components/templates/form-page.astro"
+import { content, metadata } from "@/site/data/contact.data"
+import BaseLayout from "@/site/layouts/base-layout.astro"
+---
+
+<BaseLayout
+    title={metadata.title}
+    description={metadata.description}
+    canonical="/contato"
+    robots="index, follow"
+>
+    <Section class="py-12">
+        <FormPage data={content}>
+            <ContactChannels slot="aside" channels={siteContact.channels} />
+            <ContactForm />
+        </FormPage>
+    </Section>
+</BaseLayout>

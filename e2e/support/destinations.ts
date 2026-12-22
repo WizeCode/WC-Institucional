@@ -1,7 +1,6 @@
 import { createHash, randomUUID } from "node:crypto"
 import { FAKE_SECRET } from "../site/ports.mjs"
-import { expected } from "../contract/differences"
-import { rejectURL, stubURL } from "./env"
+import { noEmailURL, rejectURL, stubURL } from "./env"
 import { expect, test } from "./test"
 import { submissionBlock } from "./submission-guard"
 
@@ -9,14 +8,18 @@ type Behaviour = "ok" | "error" | "down"
 
 export interface Scenario {
     n8n?: Behaviour
-    /** Where a submission goes when n8n does not accept it. */
+    /**
+     * Where a submission goes when n8n does not accept it. Only the current
+     * site's: in the new one, open the page at `noEmailURL`.
+     */
     backup?: Behaviour
     delayMs?: number
 }
 
 interface ReceivedFile {
-    name: string
-    type: string
+    /** Name and type are not kept by the simulated mailbox. */
+    name?: string
+    type?: string
     size: number
     sha256: string
 }
@@ -46,7 +49,7 @@ export function requireSubmission(baseURL: string | undefined) {
     test.skip(!stubURL, "E2E_STUB_URL ausente: sem n8n simulado para conferir.")
 }
 
-export { rejectURL }
+export { noEmailURL, rejectURL }
 
 export async function setScenario(email: string, scenario: Scenario) {
     const response = await fetch(`${stubURL}/control/scenario`, {
@@ -74,14 +77,8 @@ export async function deliveries(email: string, path: string) {
     return received
 }
 
-/** What the backup kept from this visitor. */
+/** What the backup kept from this visitor: an event or an e-mail. */
 export async function backups(email: string) {
-    if (expected("backupChannel") === "email")
-        // Written together with the new delivery module, which defines how the
-        // simulated mailbox is read.
-        throw new Error(
-            "Leitura do e-mail de backup ainda não implementada na suíte."
-        )
     return (await records(email)).filter(
         ({ destination }) => destination === "backup"
     )
