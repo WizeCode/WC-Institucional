@@ -1,0 +1,51 @@
+---
+import { icons } from "@/lib/icons"
+import type { ServiceMeta } from "@/lib/services"
+
+/** Content of the Serviços submenu on desktop. */
+export interface ServicesPanelData {
+    title: string
+    description: string
+    services: ServiceMeta[]
+}
+
+interface Props {
+    data: ServicesPanelData
+}
+
+const { title, description, services } = Astro.props.data
+---
+
+<div class="w-190 p-4">
+    <div class="mb-4 flex flex-col gap-1">
+        <h3
+            class="text-[12px] font-semibold tracking-widest text-muted-foreground uppercase"
+        >
+            {title}
+        </h3>
+        <p class="text-[14px] text-muted-foreground">{description}</p>
+    </div>
+    <div class="grid grid-cols-3 gap-2">
+        {
+            services.map(({ label, shortDescription, href, icon }) => {
+                const Icon = icons[icon]
+                return (
+                    <a
+                        class="flex flex-col items-start gap-3 rounded-lg p-3 transition-colors outline-none select-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+                        href={href}
+                    >
+                        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                            <Icon className="size-6 shrink-0" />
+                        </div>
+                        <div>
+                            <div class="text-[14px] font-semibold">{label}</div>
+                            <p class="mt-0.5 text-[12px] text-muted-foreground">
+                                {shortDescription}
+                            </p>
+                        </div>
+                    </a>
+                )
+            })
+        }
+    </div>
+</div>

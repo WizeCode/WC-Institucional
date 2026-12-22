@@ -16,10 +16,10 @@ const define = <T>(difference: Difference<T>) => difference
  * asserted: `E2E_TARGET` picks which one applies.
  */
 export const differences = {
-    chrome: define<"complete" | "provisional">({
-        reason: "Temporária: cabeçalho e rodapé completos chegam no #91. Até lá, texto e tela são comparados só no conteúdo principal.",
-        current: "complete",
-        new: "provisional",
+    mobileMenuNames: define<{ open: string | null; close: string }>({
+        reason: "No celular, o ícone que abre o menu não tinha nome nem papel de botão, e o de fechar tinha nome em inglês. O site novo corrige os dois, sem mudar o visual (#91).",
+        current: { open: null, close: "Close" },
+        new: { open: "Abrir menu", close: "Fechar menu" },
     }),
     contactUtm: define({
         reason: "O contato passa a levar a UTM da sessão (#86, Formulários).",

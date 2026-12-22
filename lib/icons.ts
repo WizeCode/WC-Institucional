@@ -23,7 +23,13 @@ import {
     Wallet,
     Zap,
 } from "lucide-react"
-import { FaInstagram, FaLinkedin, FaWhatsapp } from "react-icons/fa"
+import {
+    FaFacebook,
+    FaGithub,
+    FaInstagram,
+    FaLinkedin,
+    FaWhatsapp,
+} from "react-icons/fa"
 
 /**
  * Registro central de ícones. O conteúdo (data/catálogos, e futuramente um CMS)
@@ -44,6 +50,8 @@ export const icons = {
     whatsapp: FaWhatsapp,
     instagram: FaInstagram,
     linkedin: FaLinkedin,
+    facebook: FaFacebook,
+    github: FaGithub,
     // Serviços
     layoutTemplate: LayoutTemplate,
     mousePointerClick: MousePointerClick,

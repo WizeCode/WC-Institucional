@@ -18,8 +18,6 @@ const pending = {
     "/trabalhe-conosco": 96,
     "/politica-de-privacidade": 92,
     "/termos-de-uso": 92,
-    menu: 91,
-    "theme toggle": 91,
     carousel: 93,
     faq: 93,
     "sharing image": 98,

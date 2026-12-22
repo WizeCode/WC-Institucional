@@ -1,7 +1,6 @@
 import { expected } from "../contract/differences"
 import { requires } from "../contract/migration"
 import { notFoundPage, pages } from "../contract/pages"
-import { screenshotOverReference } from "../support/chrome"
 import { open, saveTheme, settle } from "../support/page"
 import { expect, test } from "../support/test"
 
@@ -16,7 +15,7 @@ for (const [device, viewport] of Object.entries(viewports)) {
             test.use({ viewport })
 
             for (const contract of [...pages, notFoundPage]) {
-                test(contract.path, async ({ page }, info) => {
+                test(contract.path, async ({ page }) => {
                     requires(contract.path)
                     await saveTheme(page, theme)
                     await open(page, contract.path)
@@ -32,12 +31,6 @@ for (const [device, viewport] of Object.entries(viewports)) {
                         device,
                         `${contract.slug}-${theme}${suffix}.png`,
                     ]
-                    if (expected("chrome") === "provisional") {
-                        expect(
-                            await screenshotOverReference(page, info, name)
-                        ).toMatchSnapshot(name, { maxDiffPixelRatio: 0.001 })
-                        return
-                    }
                     await expect(page).toHaveScreenshot(name, {
                         fullPage: true,
                         animations: "disabled",

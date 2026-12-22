@@ -1,0 +1,30 @@
+---
+import { icons } from "@/lib/icons"
+import type { ServiceMeta } from "@/lib/services"
+
+/** Content of the Serviços submenu on mobile. */
+interface Props {
+    services: ServiceMeta[]
+}
+
+const { services } = Astro.props
+---
+
+<div class="flex flex-col gap-1">
+    {
+        services.map(({ label, href, icon }) => {
+            const Icon = icons[icon]
+            return (
+                <a
+                    href={href}
+                    class="flex items-center gap-3 rounded-lg p-2 no-underline! transition-colors hover:bg-muted"
+                >
+                    <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+                        <Icon className="size-6 shrink-0" />
+                    </div>
+                    <span class="text-[14px] font-medium">{label}</span>
+                </a>
+            )
+        })
+    }
+</div>
