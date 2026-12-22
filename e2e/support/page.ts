@@ -1,4 +1,5 @@
 import type { Locator, Page, Request } from "@playwright/test"
+import { differences, expected } from "../contract/differences"
 import { expect } from "./test"
 
 /** How long the site must stay quiet before the page counts as ready. */
@@ -68,7 +69,7 @@ export async function expectTheme(page: Page, theme: "dark" | "light") {
     await expect.poll(() => visibleTheme(page)).toBe(theme)
 }
 
-/** The choice saved by the current site; the new one must honour it. */
+/** The choice visitors already have saved; the site must honour it. */
 export async function saveTheme(page: Page, theme: "dark" | "light") {
     await page.addInitScript(
         (value) => window.localStorage.setItem("theme", value),
@@ -103,10 +104,12 @@ export async function settle(
             )
             .toBe(1)
     // The button is only enabled after the security check answers.
-    if (submit)
-        await expect(page.getByRole("button", { name: submit })).toBeEnabled({
-            timeout: 25_000,
-        })
+    // The form may only load when it is about to be seen.
+    if (submit) {
+        const button = page.getByRole("button", { name: submit })
+        await button.scrollIntoViewIfNeeded()
+        await expect(button).toBeEnabled({ timeout: 25_000 })
+    }
 
     // Walk the page so lazy images load, then return to the top.
     await page.evaluate(async () => {
@@ -120,6 +123,7 @@ export async function settle(
         await document.fonts.ready
     })
     // The footer shows the current year; references must survive New Year.
+    // The policy only gets its review date on the day it is published (#100).
     await page.evaluate(() => {
         const walker = document.createTreeWalker(
             document.body,
@@ -127,7 +131,12 @@ export async function settle(
         )
         while (walker.nextNode()) {
             const node = walker.currentNode
-            node.nodeValue = node.nodeValue!.replace(/© \d{4}/, "© 2026")
+            node.nodeValue = node
+                .nodeValue!.replace(/© \d{4}/, "© 2026")
+                .replace(
+                    /Última revisão: .+/,
+                    "Última revisão: 1 de janeiro de 2026"
+                )
         }
     })
     await expect
@@ -140,6 +149,20 @@ export async function settle(
             )
         )
         .toBe(0)
+}
+
+/**
+ * Checks the text of the consent, then shows the old site's: the page can be
+ * compared with the references, whose text is shorter.
+ */
+export async function restoreConsent(page: Page) {
+    const { before, after } = expected("consentText")
+    const label = page.locator("label[for=consentimento]")
+    await expect(label).toHaveText(`${before}política de privacidade${after}`)
+    await label.evaluate((element, original) => {
+        const link = element.querySelector("a")!
+        element.replaceChildren(original.before, link, original.after)
+    }, differences.consentText.before)
 }
 
 /** Whether any part of the element is inside the given container. */

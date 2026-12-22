@@ -1,0 +1,34 @@
+---
+import { icons } from "@/lib/icons"
+import type { ContactChannel } from "@/lib/social"
+
+/** List of contact channels: goes in the `aside` slot of `<FormPage>`. */
+interface Props {
+    channels: ContactChannel[]
+}
+
+const { channels } = Astro.props
+---
+
+<div class="flex-col justify-start gap-2 lg:flex">
+    {
+        channels.map(({ icon, value, href }) => {
+            const Icon = icons[icon]
+            return (
+                <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="block"
+                >
+                    <div class="flex items-center">
+                        <div class="flex h-10 w-10 shrink-0 items-center justify-center">
+                            <Icon className="h-5 w-5 text-foreground" />
+                        </div>
+                        <p class="font-light text-foreground">{value}</p>
+                    </div>
+                </a>
+            )
+        })
+    }
+</div>

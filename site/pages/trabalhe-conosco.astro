@@ -1,0 +1,60 @@
+---
+import { Image } from "astro:assets"
+import ApplicationForm from "@/site/components/forms/application-form.astro"
+import Section from "@/site/components/layout/section.astro"
+import BentoGrid from "@/site/components/sections/bento-grid.astro"
+import FeatureGrid from "@/site/components/sections/feature-grid.astro"
+import HeroImage from "@/site/components/sections/hero-image.astro"
+import StackGroups from "@/site/components/sections/stack-groups.astro"
+import Timeline from "@/site/components/sections/timeline.astro"
+import FormPage from "@/site/components/templates/form-page.astro"
+import * as page from "@/site/data/careers.data"
+import BaseLayout from "@/site/layouts/base-layout.astro"
+---
+
+<BaseLayout
+    {...page.metadata}
+    canonical="/trabalhe-conosco"
+    robots="index, follow"
+>
+    <Section class="my-0">
+        <HeroImage
+            badge={page.hero.badge}
+            title={page.hero.title}
+            description={page.hero.description}
+            cta={page.hero.cta}
+        >
+            <Image
+                src={page.hero.image.src}
+                alt={page.hero.image.alt}
+                width={1536}
+                widths={[640, 828, 1080, 1536, 1920]}
+                sizes="(min-width: 1536px) 1536px, calc(100vw - 64px)"
+                priority
+                class="absolute inset-0 h-full w-full object-cover"
+            />
+        </HeroImage>
+    </Section>
+
+    <Section>
+        <BentoGrid {...page.culture} />
+    </Section>
+
+    <Section variant="soft">
+        <FeatureGrid {...page.benefits} />
+    </Section>
+
+    <Section>
+        <StackGroups {...page.stack} />
+    </Section>
+
+    <Section id="processo" variant="soft">
+        <Timeline {...page.process} />
+    </Section>
+
+    <Section id="cadastro" class="scroll-mt-20 py-12">
+        <FormPage data={page.form} headingLevel="h2">
+            <ApplicationForm />
+        </FormPage>
+    </Section>
+</BaseLayout>

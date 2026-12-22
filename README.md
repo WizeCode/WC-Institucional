@@ -1,135 +1,105 @@
 # WizeCode — Site Institucional
 
-Site institucional da **WizeCode**, desenvolvido em Next.js. Apresenta os serviços,
-cases e diferenciais da empresa, além de formulários de contato integrados ao CRM.
+Site institucional da **WizeCode**, em Astro, publicado no Cloudflare Workers.
+Apresenta os serviços e os trabalhos da empresa e recebe contatos comerciais e
+candidaturas.
 
----
+## Stack
 
-## ✨ Funcionalidades
+| Camada | Tecnologias |
+| --- | --- |
+| Framework | [Astro](https://docs.astro.build/), páginas estáticas |
+| Interação | React, só no menu, no carrossel e nos formulários |
+| Linguagem | TypeScript |
+| Estilo | Tailwind CSS v4, `tw-animate-css`, shadcn/ui, lucide-react |
+| Hospedagem | Cloudflare Workers, com a CLI `cf` |
+| Formulários | React Hook Form + Zod, Turnstile, n8n, e-mail de backup |
+| Testes | Playwright |
 
-- **Home dinâmica** — Hero animado, seções de Serviços, Diferenciais, Portfólio,
-  Stack, Parceiros e FAQ.
-- **Formulários de contato** — proteção contra bots (Cloudflare Turnstile) e
-  integração com n8n e Frappe CRM.
-- **SEO completo** — metadata, Open Graph, `sitemap.xml`, `robots.txt` e dados
-  estruturados (JSON-LD).
-- **Analytics** — rastreamento de eventos com PostHog e Vercel Speed Insights.
-- **Tema claro/escuro** — alternância de tema com persistência.
-- **Design responsivo** — layout adaptado para mobile, tablet e desktop.
+## Como rodar localmente
 
----
-
-## 🛠️ Stack
-
-| Camada        | Tecnologias                                                        |
-| ------------- | ------------------------------------------------------------------ |
-| Framework     | [Next.js 16](https://nextjs.org/) (App Router) + React 19          |
-| Linguagem     | TypeScript                                                         |
-| Estilização   | Tailwind CSS v4, `tw-animate-css`                                  |
-| UI            | shadcn/ui, Radix UI, lucide-react                                  |
-| Animações     | Motion (Framer Motion)                                             |
-| Integrações   | n8n / Frappe CRM (webhooks), Cloudflare Turnstile                  |
-| Analytics     | PostHog, Vercel Speed Insights                                     |
-| Formulários   | React Hook Form + Zod                                              |
-
----
-
-## 🚀 Como rodar localmente
-
-### Pré-requisitos
-
-- Node.js 20+ (recomendado)
-- npm
-
-### Passos
+Requisitos: a versão do Node em [`.nvmrc`](.nvmrc) e npm.
 
 ```bash
-# 1. Instalar dependências
-npm install
+npm ci
+```
 
-# 2. Configurar variáveis de ambiente
-cp .env.example .env.local   # e preencha os valores (veja a seção abaixo)
+```bash
+cp .env.example .dev.vars
+```
 
-# 3. Iniciar o servidor de desenvolvimento
+```bash
 npm run dev
 ```
 
-O site ficará disponível em [http://localhost:3000](http://localhost:3000).
+O site fica em [http://localhost:4321](http://localhost:4321). O `.dev.vars` só é
+preciso para enviar formulários; preencha-o com valores de staging (veja
+[`docs/FORMS.md`](docs/FORMS.md)).
 
----
+## Variáveis
 
-## 🔑 Variáveis de ambiente
+| Nome | Uso | Onde fica |
+| --- | --- | --- |
+| `N8N_WEBHOOK_URL` | destino dos formulários | segredo (`.dev.vars` no local) |
+| `N8N_WEBHOOK_SECRET` | autentica as chamadas ao n8n | segredo |
+| `TURNSTILE_SECRET_KEY` | verificação de segurança no servidor | segredo |
+| `TURNSTILE_SITE_KEY` | chave pública do Turnstile | build de produção |
 
-Crie um arquivo `.env.local` na raiz do projeto com as seguintes chaves:
+Nunca commite segredos: o repositório é público.
 
-| Variável                          | Descrição                                              |
-| --------------------------------- | ------------------------------------------------------ |
-| `N8N_WEBHOOK_URL`                 | URL do webhook do n8n (formulários → CRM).             |
-| `N8N_WEBHOOK_SECRET`              | Segredo para autenticar as chamadas ao webhook.        |
-| `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` | Token público do projeto no PostHog.                 |
-| `NEXT_PUBLIC_POSTHOG_HOST`        | Host da instância do PostHog.                          |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`  | Site key do Cloudflare Turnstile (pública).            |
-| `TURNSTILE_SECRET_KEY`            | Secret key do Cloudflare Turnstile (privada).          |
+## Scripts
 
-> ⚠️ **Nunca commite segredos.** Use `.env.local` (ignorado pelo Git) para valores
-> reais. Variáveis com prefixo `NEXT_PUBLIC_` são expostas no cliente — não coloque
-> segredos nelas.
+| Comando | O que faz |
+| --- | --- |
+| `npm run dev` | servidor de desenvolvimento |
+| `npm run build` | build de produção. Falha sem a data de revisão da política de privacidade e sem `TURNSTILE_SITE_KEY` |
+| `npm run build:preview` | build do staging, com as chaves de teste |
+| `npm run preview` | serve o último build |
+| `npm run typecheck` | tipos do site, da suíte e de `lib/` |
+| `npm run lint` | ESLint, inclusive em `.astro` |
+| `npm run format` | Prettier |
+| `npm run test:e2e` | suíte Playwright ([`docs/TESTING.md`](docs/TESTING.md)) |
+| `npm run check:staging` | confere se o staging está com o build deste commit |
 
----
+`site:build` e `site:build:preview` são os mesmos builds; o Workers Builds chama o
+segundo pelo nome.
 
-## 📜 Scripts
-
-| Comando             | Descrição                                              |
-| ------------------- | ------------------------------------------------------ |
-| `npm run dev`       | Servidor de desenvolvimento (Turbopack).               |
-| `npm run build`     | Build de produção.                                     |
-| `npm run start`     | Sobe o build de produção.                              |
-| `npm run lint`      | Executa o ESLint.                                      |
-| `npm run format`    | Formata o código com Prettier.                         |
-| `npm run typecheck` | Verifica os tipos com o TypeScript.                    |
-| `npm run test:e2e`  | Suíte Playwright (ver [`docs/TESTING.md`](docs/TESTING.md)). |
-
----
-
-## 📁 Estrutura do projeto
+## Estrutura
 
 ```
-app/                 # Rotas (App Router): home, serviços, cases, contato, legais…
-  sitemap.ts         # Geração do sitemap
-  robots.ts          # Geração do robots.txt
-  manifest.ts        # Web manifest (PWA)
-components/
-  layout/            # Header, footer e seções da home
-  forms/             # Formulários de contato
-  ui/                # Componentes base (shadcn/ui)
-  seo/               # JSON-LD e helpers de SEO
-hooks/               # Hooks customizados
-lib/                 # Utilitários
-types/               # Tipos compartilhados
-public/              # Imagens, ícones e logos
+site/
+  pages/          rotas e, em api/, o recebimento dos formulários
+  layouts/        documento comum a toda página
+  data/           todo o conteúdo
+  components/     layout, sections, templates, forms, ui, seo
+  lib/            tema, formulários e código de servidor
+components/ui/    primitivos React do shadcn
+lib/              fontes de verdade, validação, entrega e adaptadores
+public/           arquivos servidos como estão
+e2e/              suíte, referências e destinos simulados
 ```
 
----
+As regras de trabalho estão em [`AGENTS.md`](AGENTS.md) e
+[`docs/CONVENTIONS.md`](docs/CONVENTIONS.md).
 
-## 🌐 Rotas principais
+## Rotas
 
-| Rota                        | Descrição                          |
-| --------------------------- | ---------------------------------- |
-| `/`                         | Home                               |
-| `/sobre`                    | Sobre a WizeCode                   |
-| `/servicos/*`               | Páginas de serviços                |
-| `/cases`                    | Cases / portfólio                  |
-| `/contato`                  | Formulário de contato              |
-| `/trabalhe-conosco`         | Trabalhe conosco                   |
-| `/termos-de-uso`            | Termos de Uso                      |
-| `/politica-de-privacidade`  | Política de Privacidade            |
+| Rota | Descrição |
+| --- | --- |
+| `/` | Home |
+| `/sobre` | Sobre a WizeCode |
+| `/servicos/institucional`, `/servicos/landing-page`, `/servicos/sistemas`, `/servicos/automacoes` | Serviços |
+| `/cases` | Em construção |
+| `/contato` | Formulário de contato |
+| `/trabalhe-conosco` | Candidatura |
+| `/termos-de-uso`, `/politica-de-privacidade` | Documentos legais |
 
----
+## Deploy
 
-## 📦 Deploy
-
-O projeto é otimizado para deploy na [Vercel](https://vercel.com/). Configure as
-variáveis de ambiente no painel do projeto antes do deploy de produção.
+Quem publica é o **Workers Builds**, da Cloudflare. Durante a migração, cada push
+em `development` vira o staging,
+`https://staging.site.wizecode.com.br`. Os detalhes estão em
+[`docs/TESTING.md`](docs/TESTING.md#ci-e-staging).
 
 ---
 

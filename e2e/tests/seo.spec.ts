@@ -191,3 +191,22 @@ test("o manifesto e os ícones do site carregam", async ({ page, request }) => {
         expect.soft(response.status(), icon).toBe(200)
     }
 })
+
+// Production is checked by building it: the suite only serves the Preview.
+test("o Preview do site novo fica fora das buscas", async ({ request }) => {
+    for (const path of ["/", "/robots.txt", "/sitemap.xml"]) {
+        const response = await request.get(path)
+        expect(response.headers()["x-robots-tag"], path).toBe(
+            "noindex, nofollow"
+        )
+    }
+})
+
+test("o site novo não carrega PostHog nem Speed Insights", async ({ page }) => {
+    const requested: string[] = []
+    page.on("request", (request) => requested.push(request.url()))
+    await page.goto("/", { waitUntil: "networkidle" })
+    expect(
+        requested.filter((url) => /posthog|_vercel|speed-insights/i.test(url))
+    ).toEqual([])
+})

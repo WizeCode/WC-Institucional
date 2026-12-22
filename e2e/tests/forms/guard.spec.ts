@@ -15,7 +15,7 @@ test("a trava recusa produção, mesmo se alguém a liberar", () => {
 
 test("a trava só libera o site da suíte e o que foi autorizado", () => {
     expect(submissionBlock("http://127.0.0.1:3100")).toBeNull()
-    // A `next dev` may be pointing to the real CRM.
+    // A dev server may be pointing to the real automation.
     expect(submissionBlock("http://localhost:3000", "")).not.toBeNull()
     expect(submissionBlock("https://staging.example.com", "")).not.toBeNull()
     expect(

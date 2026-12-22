@@ -1,0 +1,29 @@
+---
+import type { ContatoFormData } from "@/lib/contato/schema"
+import { ContactForm } from "@/site/components/forms/contact-form"
+import { contactForm } from "@/site/data/contact-form.data"
+import { formError, securityCheck } from "@/site/data/form-feedback.data"
+
+/**
+ * Contact form, the only React of the page's content. It loads with Turnstile
+ * when the visitor gets close to it.
+ *
+ * ```astro
+ * <ContactForm defaultService="sistemas" />
+ * ```
+ */
+interface Props {
+    /** Serviço already selected when the page is about one. */
+    defaultService?: ContatoFormData["servico"]
+}
+
+const { defaultService } = Astro.props
+---
+
+<ContactForm
+    client:visible={{ rootMargin: "600px" }}
+    data={contactForm}
+    securityCheck={securityCheck}
+    formError={formError}
+    defaultService={defaultService}
+/>

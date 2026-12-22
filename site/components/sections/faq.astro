@@ -1,0 +1,103 @@
+---
+import { ChevronDown, ChevronUp } from "lucide-react"
+import type { BadgeVariant } from "@/components/ui/badge"
+import { whatsappUrl } from "@/lib/social"
+import Badge from "@/site/components/ui/badge.astro"
+
+/**
+ * Frequently asked questions, one open at a time. Native `<details>`: works
+ * without JavaScript and the browser's search finds the closed answers.
+ */
+export interface FaqData {
+    badge: string
+    title: string
+    /** Second line of the title, in a lighter tone. */
+    subtitle?: string
+    description: string
+    /** Link that closes the description, and the message it starts. */
+    whatsappLabel: string
+    whatsappMessage: string
+    items: { id: string; question: string; answer: string }[]
+}
+
+interface Props extends FaqData {
+    badgeVariant?: BadgeVariant
+}
+
+const {
+    badge,
+    badgeVariant = "default",
+    title,
+    subtitle,
+    description,
+    whatsappLabel,
+    whatsappMessage,
+    items,
+} = Astro.props
+---
+
+<div class="flex flex-col lg:flex-row lg:gap-12">
+    <div class="flex-2">
+        <Badge class="mx-auto mb-4" variant={badgeVariant}>{badge}</Badge>
+        <h2 class="mb-4 text-2xl font-bold text-pretty lg:text-3xl xl:text-4xl">
+            {title}
+            {
+                subtitle && (
+                    <>
+                        <br />
+                        <span class="font-normal text-muted-foreground">
+                            {subtitle}
+                        </span>
+                    </>
+                )
+            }
+        </h2>
+        <p class="mb-8 max-w-xl font-light text-muted-foreground lg:text-xl">
+            {description}{" "}<a
+                href={whatsappUrl(whatsappMessage)}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="underline hover:text-primary">{whatsappLabel}</a
+            >
+        </p>
+    </div>
+    <div class="flex w-full flex-3 flex-col">
+        {
+            items.map(({ question, answer }) => (
+                <details name="faq" class="group not-last:border-b">
+                    <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg border border-transparent py-2.5 text-left text-[18px] font-medium transition-all outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+                        <h3>{question}</h3>
+                        <ChevronDown className="size-4 shrink-0 text-muted-foreground group-open:hidden" />
+                        <ChevronUp className="hidden size-4 shrink-0 text-muted-foreground group-open:inline" />
+                    </summary>
+                    <p class="mb-2 text-sm text-muted-foreground">{answer}</p>
+                </details>
+            ))
+        }
+    </div>
+</div>
+
+<style>
+    details {
+        interpolate-size: allow-keywords;
+    }
+
+    /* Browsers without this open and close at once. */
+    details::details-content {
+        height: 0;
+        overflow: hidden;
+        transition:
+            height 200ms ease-out,
+            content-visibility 200ms allow-discrete;
+    }
+
+    details[open]::details-content {
+        height: auto;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        details::details-content {
+            transition: none;
+        }
+    }
+</style>

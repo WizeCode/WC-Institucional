@@ -2,6 +2,7 @@ import { expected } from "../../contract/differences"
 import {
     backups,
     deliveries,
+    noEmailURL,
     rejectURL,
     requireSubmission,
     setScenario,
@@ -14,6 +15,7 @@ import {
     FAILURE,
     field,
     fillContact,
+    fillContactText,
     lead,
     openForm,
     submitButton,
@@ -99,8 +101,12 @@ test.describe("validação do contato", () => {
 test.describe("envio do contato", () => {
     test.beforeEach(({ baseURL }) => requireSubmission(baseURL))
 
-    async function send(page: Parameters<typeof openForm>[0], data: Lead) {
-        await openForm(page, "/contato", submit)
+    async function send(
+        page: Parameters<typeof openForm>[0],
+        data: Lead,
+        path = "/contato"
+    ) {
+        await openForm(page, path, submit)
         await fillContact(page, data)
         await submitButton(page, submit).click()
     }
@@ -117,6 +123,14 @@ test.describe("envio do contato", () => {
         expect(received[0].contentType).toContain("application/json")
         expect(received[0].fields).toEqual(payload(data))
         expect(await backups(data.email)).toHaveLength(0)
+    })
+
+    test("o formulário da home entrega como o da página", async ({ page }) => {
+        const data = lead(uniqueEmail())
+        await send(page, data, "/")
+        await expect(page.getByText(success)).toBeVisible()
+        const [received] = await deliveries(data.email, WEBHOOK)
+        expect(received.fields).toEqual(payload(data))
     })
 
     test("empresa é opcional", async ({ page }) => {
@@ -162,9 +176,23 @@ test.describe("envio do contato", () => {
         { path: "/servicos/sistemas", service: "Sistemas" },
         { path: "/servicos/automacoes", service: "Automações" },
     ]) {
-        test(`${path} já traz o Serviço selecionado`, async ({ page }) => {
+        test(`${path} já traz o Serviço selecionado e o entrega`, async ({
+            page,
+            baseURL,
+        }) => {
+            requireSubmission(baseURL)
+            const data = {
+                ...lead(uniqueEmail()),
+                servico: path.replace("/servicos/", ""),
+            }
             await openForm(page, path, submit)
             await expect(field(page, "Tipo de serviço")).toHaveText(service)
+            // Everything but the Serviço, which must arrive as the page set it.
+            await fillContactText(page, data)
+            await submitButton(page, submit).click()
+            await expect(page.getByText(success)).toBeVisible()
+            const [received] = await deliveries(data.email, WEBHOOK)
+            expect(received.fields).toEqual(payload(data))
         })
     }
 
@@ -190,8 +218,8 @@ test.describe("envio do contato", () => {
         page,
     }) => {
         const data = lead(uniqueEmail())
-        await setScenario(data.email, { n8n: "down", backup: "error" })
-        await send(page, data)
+        await setScenario(data.email, { n8n: "down" })
+        await send(page, data, `${noEmailURL ?? ""}/contato`)
         await expect(page.getByText(FAILURE)).toBeVisible()
         await expect(page.getByText(success)).toBeHidden()
         await expectContactValues(page, data)
@@ -239,5 +267,99 @@ test.describe("verificação de segurança", () => {
             page.getByText("A verificação de segurança foi bloqueada.")
         ).toBeVisible({ timeout: 25_000 })
         await expect(submitButton(page, submit)).toBeDisabled()
+    })
+})
+
+test.describe("rota de envio do contato", () => {
+    test.beforeEach(({ baseURL }) => requireSubmission(baseURL))
+
+    const ROUTE = "/api/contato"
+    // What the widget hands over with the test key.
+    const token = "XXXX.DUMMY.TOKEN.XXXX"
+    const body = (change = {}) => {
+        const data = { ...lead(uniqueEmail()), ...change }
+        return { email: data.email, json: JSON.stringify({ ...data, token }) }
+    }
+
+    test("aceita o envio e responde com os cabeçalhos do site", async ({
+        request,
+        baseURL,
+    }) => {
+        const { email, json } = body()
+        const response = await request.post(ROUTE, {
+            headers: { Origin: baseURL!, "Content-Type": "application/json" },
+            data: json,
+        })
+        expect(response.status()).toBe(200)
+        expect(response.headers()).toMatchObject({
+            "cache-control": "no-store",
+            "x-frame-options": "DENY",
+            "strict-transport-security": "max-age=63072000; includeSubDomains",
+            "cross-origin-opener-policy": "same-origin",
+            // The suite runs the Preview build.
+            "x-robots-tag": "noindex, nofollow",
+        })
+        expect(await deliveries(email, WEBHOOK)).toHaveLength(1)
+    })
+
+    for (const { name, status, change, headers } of [
+        {
+            name: "de outra origem",
+            status: 403,
+            headers: { Origin: "https://example.com" },
+        },
+        {
+            name: "que não é JSON",
+            status: 415,
+            headers: { "Content-Type": "text/plain" },
+        },
+        {
+            name: "grande demais",
+            status: 413,
+            change: { extra: "a".repeat(70_000) },
+        },
+        {
+            name: "com dados inválidos",
+            status: 400,
+            change: { telefone: "telefone 1234" },
+        },
+    ] as {
+        name: string
+        status: number
+        change?: object
+        headers?: Record<string, string>
+    }[]) {
+        test(`recusa pedido ${name}, sem entregar`, async ({
+            request,
+            baseURL,
+        }) => {
+            const { email, json } = body(change)
+            const response = await request.post(ROUTE, {
+                headers: {
+                    Origin: baseURL!,
+                    "Content-Type": "application/json",
+                    ...headers,
+                },
+                data: json,
+            })
+            expect(response.status()).toBe(status)
+            expect(response.headers()["x-frame-options"]).toBe("DENY")
+            expect(await deliveries(email, WEBHOOK)).toHaveLength(0)
+            expect(await backups(email)).toHaveLength(0)
+        })
+    }
+
+    test("corta uma UTM exagerada em vez de recusar o Lead", async ({
+        request,
+        baseURL,
+    }) => {
+        const { email, json } = body({ utm_source: "a".repeat(5000) })
+        const response = await request.post(ROUTE, {
+            headers: { Origin: baseURL!, "Content-Type": "application/json" },
+            data: json,
+        })
+        expect(response.status()).toBe(200)
+        const [received] = await deliveries(email, WEBHOOK)
+        expect(received.fields.utm_source).toBe("a".repeat(200))
     })
 })

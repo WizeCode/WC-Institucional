@@ -1,4 +1,6 @@
 import type { Page } from "@playwright/test"
+import { expected } from "../../contract/differences"
+import { contactForm, openForm } from "../../support/forms"
 import {
     expectTheme,
     open,
@@ -16,7 +18,7 @@ for (const colorScheme of ["light", "dark"] as const) {
         page,
     }) => {
         await page.emulateMedia({ colorScheme })
-        await page.goto("/contato")
+        await page.goto("/cases")
         await expectTheme(page, "dark")
     })
 }
@@ -38,10 +40,33 @@ test("o botão alterna o tema e a escolha é lembrada", async ({ page }) => {
     expect(await visibleTheme(page)).toBe("dark")
 })
 
-test("a tecla D alterna o tema, menos durante a digitação", async ({
+test("a tecla D alterna o tema em qualquer página, menos ao digitar", async ({
     page,
 }) => {
-    await open(page, "/contato")
+    await open(page, "/cases")
+    await page.keyboard.press("d")
+    await expectTheme(page, "light")
+    await page.keyboard.press("Control+d")
+    await expectTheme(page, "light")
+
+    // This page has no form: any field a page may have must be respected.
+    await page.locator("main").evaluate((main) => {
+        const editable = document.createElement("div")
+        editable.contentEditable = "true"
+        const fields = ["input", "textarea", "select"].map((tag) =>
+            document.createElement(tag)
+        )
+        main.prepend(...fields, editable)
+    })
+    for (const field of ["input", "textarea", "select", "[contenteditable]"]) {
+        await page.locator("main").locator(field).focus()
+        await page.keyboard.press("d")
+        expect(await visibleTheme(page)).toBe("light")
+    }
+})
+
+test("a tecla D não alterna o tema nos campos do contato", async ({ page }) => {
+    await openForm(page, "/contato", contactForm.submit)
     await page.keyboard.press("d")
     await expectTheme(page, "light")
     await page.keyboard.press("d")
@@ -52,6 +77,15 @@ test("a tecla D alterna o tema, menos durante a digitação", async ({
     await expect(name).toHaveValue("Dado")
     await page.getByLabel("Descrição da demanda").pressSequentially("dd")
     expect(await visibleTheme(page)).toBe("dark")
+
+    const service = page.locator("form").getByLabel("Tipo de serviço")
+    const inSelect = expected("themeShortcutInSelect") ? "light" : "dark"
+    await service.press("d")
+    await expectTheme(page, inSelect)
+    await service.press("Enter")
+    await expect(page.getByRole("listbox")).toBeVisible()
+    await page.keyboard.press("d")
+    await expectTheme(page, "dark")
 })
 
 for (const theme of ["light", "dark"] as const) {
@@ -76,7 +110,7 @@ for (const theme of ["light", "dark"] as const) {
             }
             record()
         })
-        await open(page, "/sobre")
+        await open(page, "/cases")
         expect(await visibleTheme(page)).toBe(theme)
         const flashes = await page.evaluate(() => {
             const [paint] = performance.getEntriesByName(
@@ -99,7 +133,7 @@ for (const theme of ["light", "dark"] as const) {
                 ? route.abort()
                 : route.fallback()
         )
-        await page.goto("/sobre")
+        await page.goto("/cases")
         expect(await visibleTheme(page)).toBe(theme)
     })
 }

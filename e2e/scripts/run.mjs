@@ -16,17 +16,16 @@ const unknown = own.filter((name) => !GROUPS.includes(name))
 if (unknown.length) throw new Error(`Grupo desconhecido: ${unknown.join(", ")}`)
 const groups = own.length ? own : GROUPS
 
-const isUp = (url) =>
-    fetch(url).then(
-        (response) => response.ok,
-        () => false
-    )
+/** Whether `npm run e2e:site` is already serving. */
+async function isRunning() {
+    const health = await fetch(`${STUB_URL}/control/health`).catch(() => null)
+    const site = await fetch(`${SITE_URL}/cases`).catch(() => null)
+    return health?.ok && site?.ok
+}
 
 /** Starts the local site unless `npm run e2e:site` is already serving it. */
 async function ensureSite() {
-    if (process.env.E2E_BASE_URL) return null
-    if ((await isUp(`${STUB_URL}/control/health`)) && (await isUp(SITE_URL)))
-        return null
+    if (process.env.E2E_BASE_URL || (await isRunning())) return null
     // The site logs every simulated failure; keep that out of the report.
     await mkdir("test-results", { recursive: true })
     const log = openSync(SITE_LOG, "w")

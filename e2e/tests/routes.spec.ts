@@ -79,7 +79,13 @@ test("os links internos chegam direto ao destino", async ({
     }
 })
 
-for (const path of ["/", "/contato", "/images/home/websites.webp"]) {
+for (const path of [
+    "/",
+    "/contato",
+    "/cases",
+    NOT_FOUND_PATH,
+    "/images/home/websites.webp",
+]) {
     test(`${path} responde com os cabeçalhos de segurança`, async ({
         request,
     }) => {

@@ -15,8 +15,12 @@ export const FAILURE = "Erro ao enviar. Tente novamente."
 export const submitButton = (page: Page, name: string) =>
     page.getByRole("button", { name })
 
-/** Submission is only possible after the security check answers. */
+/**
+ * Submission is only possible after the security check answers. Like a visitor,
+ * goes to the form first: it may only load when it is about to be seen.
+ */
 export async function waitUntilReady(page: Page, submit: string) {
+    await submitButton(page, submit).scrollIntoViewIfNeeded()
     await expect(submitButton(page, submit)).toBeEnabled({ timeout: 25_000 })
 }
 
@@ -61,13 +65,18 @@ const serviceLabels: Record<string, string> = {
     outro: "Outro",
 }
 
-export async function fillContact(page: Page, data: Lead) {
+/** Every field but the Serviço, which some pages bring selected. */
+export async function fillContactText(page: Page, data: Lead) {
     await field(page, "Nome completo").fill(data.nome)
     await field(page, "Empresa").fill(data.empresa)
     await field(page, "E-mail").fill(data.email)
     await field(page, "Telefone / WhatsApp").fill(data.telefone)
-    await choose(page, "Tipo de serviço", serviceLabels[data.servico])
     await field(page, "Descrição da demanda").fill(data.descricao)
+}
+
+export async function fillContact(page: Page, data: Lead) {
+    await fillContactText(page, data)
+    await choose(page, "Tipo de serviço", serviceLabels[data.servico])
 }
 
 export async function expectContactValues(page: Page, data: Lead) {

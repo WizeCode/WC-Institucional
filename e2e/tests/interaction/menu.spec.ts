@@ -1,6 +1,10 @@
 import type { Page } from "@playwright/test"
+import { expected } from "../../contract/differences"
 import { open } from "../../support/page"
 import { expect, test } from "../../support/test"
+
+// The header is the same on every page. An address the new site does not have
+// yet answers with its 404 page, and the link must still point to it.
 
 const services = [
     { name: "Website Institucional", path: "/servicos/institucional" },
@@ -88,15 +92,23 @@ test.describe("menu no celular", () => {
 
     const menu = (page: Page) => page.getByRole("dialog")
 
+    const header = (page: Page) => page.getByRole("banner")
+
+    /** Today an icon without a role or a name; in the new site, a button. */
+    function opener(page: Page) {
+        const { open: name } = expected("mobileMenuNames")
+        return name
+            ? header(page).getByRole("button", { name, exact: true })
+            : header(page).locator('[aria-haspopup="dialog"]')
+    }
+    const closer = (page: Page) =>
+        menu(page).getByRole("button", {
+            name: expected("mobileMenuNames").close,
+            exact: true,
+        })
+
     async function openMenu(page: Page) {
-        // Today the trigger is an icon without a role or a name; a proper
-        // button named "menu" is accepted too.
-        await page
-            .getByRole("banner")
-            .getByRole("button", { name: /menu/i })
-            .or(page.locator('header [aria-haspopup="dialog"]'))
-            .first()
-            .tap()
+        await opener(page).tap()
         await expect(menu(page)).toBeVisible()
     }
 
@@ -104,14 +116,56 @@ test.describe("menu no celular", () => {
         await open(page, "/contato")
         await expect(menu(page)).toBeHidden()
         await openMenu(page)
-        await menu(page)
-            .getByRole("button", { name: /close|fechar/i })
-            .tap()
+        await closer(page).tap()
         await expect(menu(page)).toBeHidden()
 
         await openMenu(page)
         await page.keyboard.press("Escape")
         await expect(menu(page)).toBeHidden()
+    })
+
+    test("funciona só com o teclado", async ({ page }) => {
+        test.skip(
+            expected("mobileMenuNames").open === null,
+            "No site atual, o menu do celular não abre pelo teclado"
+        )
+        await open(page, "/contato")
+        await header(page)
+            .getByRole("button", { name: "Alternar tema" })
+            .focus()
+        await page.keyboard.press("Tab")
+        await expect(opener(page)).toBeFocused()
+        await page.keyboard.press("Enter")
+        await expect(menu(page)).toBeVisible()
+
+        // Focus goes into the menu and does not leave it.
+        const inside = () =>
+            menu(page).evaluate((dialog) =>
+                dialog.contains(document.activeElement)
+            )
+        const services = menu(page).getByRole("button", { name: "Serviços" })
+        const steps = [
+            menu(page).getByRole("link", { name: "Logo WizeCode" }),
+            menu(page).getByRole("link", { name: "A Wize" }),
+            services,
+        ]
+        for (const step of steps) {
+            await page.keyboard.press("Tab")
+            await expect(step).toBeFocused()
+        }
+        await page.keyboard.press("Enter")
+        await page.keyboard.press("Tab")
+        await expect(
+            menu(page).getByRole("link", { name: "Website Institucional" })
+        ).toBeFocused()
+        for (let press = 0; press < 10; press++) {
+            await page.keyboard.press("Tab")
+            expect(await inside()).toBe(true)
+        }
+
+        await page.keyboard.press("Escape")
+        await expect(menu(page)).toBeHidden()
+        await expect(opener(page)).toBeFocused()
     })
 
     for (const { name, path } of links) {
@@ -140,6 +194,16 @@ test.describe("menu no celular", () => {
         await expect(service).toBeHidden()
 
         await trigger.tap()
+        await expect(service).toBeVisible()
+        // The list still moves while it opens, and the tap would hit its
+        // neighbour.
+        await menu(page).evaluate((element) =>
+            Promise.all(
+                element
+                    .getAnimations({ subtree: true })
+                    .map((animation) => animation.finished)
+            )
+        )
         await service.tap()
         await expect(page).toHaveURL("/servicos/sistemas")
     })
