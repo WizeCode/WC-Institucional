@@ -282,6 +282,11 @@ const home = {
                     "É possível integrar o projeto com ferramentas que já uso?",
                 answer: "Sim. Trabalhamos com integrações com sistemas de pagamento, WhatsApp, CRMs, ERPs, planilhas, redes sociais e muito mais. Se você já usa uma ferramenta e quer que o novo projeto se conecte a ela, é só nos contar no briefing.",
             },
+            {
+                id: "faq-7",
+                question: "Onde a WizeCode fica e quais regiões atende?",
+                answer: "Somos de Ituiutaba, em Minas Gerais, e atendemos empresas de todo o Triângulo Mineiro, incluindo Uberlândia. Como o trabalho pode ser feito a distância, do briefing à entrega, também atendemos clientes de todo o Brasil.",
+            },
         ],
     },
     contato: {

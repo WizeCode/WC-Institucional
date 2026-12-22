@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test"
 import { expected } from "../../contract/differences"
+import { baseURL } from "../../support/env"
 import { contactForm, openForm } from "../../support/forms"
 import {
     expectTheme,
@@ -8,7 +9,9 @@ import {
     saveTheme,
     visibleTheme,
 } from "../../support/page"
+import { isProduction } from "../../support/submission-guard"
 import { expect, test } from "../../support/test"
+import { passTurnstile } from "../../support/turnstile"
 
 const toggle = (page: Page) =>
     page.getByRole("button", { name: "Alternar tema" })
@@ -66,6 +69,7 @@ test("a tecla D alterna o tema em qualquer página, menos ao digitar", async ({
 })
 
 test("a tecla D não alterna o tema nos campos do contato", async ({ page }) => {
+    if (isProduction(baseURL)) await passTurnstile(page)
     await openForm(page, "/contato", contactForm.submit)
     await page.keyboard.press("d")
     await expectTheme(page, "light")

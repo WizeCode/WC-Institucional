@@ -1,4 +1,5 @@
 ---
+import { faqSchema, serviceSchema } from "@/lib/structured-data"
 import ServicePage from "@/site/components/templates/service-page.astro"
 import { systems } from "@/site/data/service-pages.data"
 import BaseLayout from "@/site/layouts/base-layout.astro"
@@ -8,6 +9,14 @@ import BaseLayout from "@/site/layouts/base-layout.astro"
     {...systems.metadata}
     canonical="/servicos/sistemas"
     robots="index, follow"
+    schema={[
+        serviceSchema({
+            name: systems.metadata.title,
+            description: systems.metadata.description,
+            path: "/servicos/sistemas",
+        }),
+        faqSchema(systems.content.faq.items),
+    ]}
 >
     <ServicePage data={systems.content} />
 </BaseLayout>

@@ -106,6 +106,25 @@ export const differences = {
             "/termos-de-uso",
         ],
     }),
+    company: define({
+        reason: "Os dados da empresa passam a dizer a cidade, a região atendida e os serviços, para buscadores e assistentes de IA.",
+        before: { types: ["Organization"], city: null, areas: [] as string[] },
+        after: {
+            types: ["Organization", "ProfessionalService"],
+            city: "Ituiutaba",
+            areas: ["Ituiutaba", "Uberlândia", "Triângulo Mineiro", "Brasil"],
+        },
+    }),
+    regionQuestion: define({
+        reason: "A home ganha uma pergunta sobre a cidade e a região atendida.",
+        before: "",
+        after: "Onde a WizeCode fica e quais regiões atende?",
+    }),
+    homeSnapshots: define({
+        reason: "A pergunta sobre a região deixa a home mais alta que a do site antigo.",
+        before: "",
+        after: "-new",
+    }),
     privacyPolicySnapshots: define({
         reason: "A política de privacidade passa a descrever as ferramentas e os dados do site novo (#86, Documentação; #92). Os termos de uso não mudam.",
         before: "",
