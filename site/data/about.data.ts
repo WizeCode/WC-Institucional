@@ -1,3 +1,5 @@
+import { siteContact } from "@/lib/social"
+import teamAtWork from "@/public/images/sobre/equipe.JPG"
 import pedro from "@/public/images/sobre/pedro.JPG"
 import gustavo from "@/public/images/sobre/gustavo.jpeg"
 import felipe from "@/public/images/sobre/felipe.jpeg"
@@ -5,12 +7,24 @@ import rafael from "@/public/images/sobre/rafa.JPG"
 import type { AboutData } from "@/site/components/sections/about.astro"
 import type { FeatureGridData } from "@/site/components/sections/feature-grid.astro"
 import type { FoundersNoteData } from "@/site/components/sections/founders-note.astro"
+import type { Value } from "@/site/components/sections/values.astro"
 import type { TeamData } from "@/site/components/sections/team.astro"
 
 export const metadata = {
     title: "A Wize",
     description:
         "Conheça a WizeCode: uma software house que domina todo o ciclo de vida do software e entrega produto pronto para crescer, não promessa. Nossa história, propósito, equipe e valores.",
+}
+
+export const hero = {
+    badge: "/ A Wize",
+    title: "Somos a Wize*Code*: tecnologia com intenção.",
+    description:
+        "Existimos para viabilizar o sucesso digital de pequenos, médios e grandes negócios, com soluções seguras, personalizadas e inteligentes, com a clareza de quem entende cada etapa.",
+    image: {
+        src: teamAtWork,
+        alt: "Equipe da WizeCode desenvolvendo um projeto",
+    },
 }
 
 export const about: AboutData = {
@@ -96,4 +110,49 @@ export const foundersNote: FoundersNoteData = {
         "Por trás de cada linha de código tem gente que escolheu estar aqui, lado a lado. É o nosso maior orgulho.",
     ],
     signature: "— Pedro, Gustavo, Felipe e Rafael",
+}
+
+export const values = {
+    badge: "/ Nossos valores",
+    title: "O que *guia* cada entrega.",
+    description:
+        "W-I-Z-E não é acaso: são os princípios que sustentam o nome e o trabalho da WizeCode.",
+    items: [
+        {
+            letter: "W",
+            title: "Wisdom",
+            icon: "brain",
+            description:
+                "Valorizamos o conhecimento, a adaptação e o aprimoramento permanente, mantendo métodos e estratégias sempre alinhados às transformações constantes do mundo digital.",
+        },
+        {
+            letter: "I",
+            title: "Intention",
+            icon: "layers",
+            description:
+                "Cada solução é fruto de escolhas conscientes e bem planejadas: trabalhamos com foco, propósito e clareza para alinhar tecnologia e estratégia aos objetivos do cliente.",
+        },
+        {
+            letter: "Z",
+            title: "Zeal",
+            icon: "sparkles",
+            description:
+                "Conduzimos cada projeto sob medida, com o máximo empenho, organização e atenção aos detalhes, nossos esforços só se encerram com o total contentamento do cliente.",
+        },
+        {
+            letter: "E",
+            title: "Empathy",
+            icon: "empathy",
+            description:
+                "Valorizamos relações transparentes e comunicações claras, tratando cada projeto como uma parceria construída com respeito e atenção.",
+        },
+    ] satisfies Value[],
+}
+
+export const contact = {
+    badge: "/ Contato",
+    title: "Bora trocar uma ideia?",
+    description:
+        "Conte o que você tem em mente. Quem lê e responde é a nossa equipe, em até 24 horas úteis.",
+    infoCards: siteContact.channels,
 }

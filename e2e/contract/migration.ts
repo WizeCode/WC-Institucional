@@ -9,7 +9,6 @@ import { target } from "../support/env"
  */
 const pending = {
     "/": 93,
-    "/sobre": 92,
     "/servicos/institucional": 95,
     "/servicos/landing-page": 95,
     "/servicos/sistemas": 95,
