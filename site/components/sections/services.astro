@@ -1,0 +1,127 @@
+---
+import type { ImageMetadata } from "astro"
+import { Image } from "astro:assets"
+import { ChevronRight } from "lucide-react"
+import type { BadgeVariant } from "@/components/ui/badge"
+import Badge from "@/site/components/ui/badge.astro"
+import RichText from "@/site/components/ui/rich-text.astro"
+
+/**
+ * Links to each Serviço beside a picture, which follows the one under the mouse
+ * or with keyboard focus. Small screens have no picture and download none.
+ */
+export interface ServicesData {
+    badge: string
+    /** Accepts `*accent*`. */
+    title: string
+    description: string
+    services: {
+        id: string
+        title: string
+        description: string
+        /** Background of the link. */
+        color: string
+        href: string
+        image: { src: ImageMetadata; alt: string }
+    }[]
+}
+
+interface Props extends ServicesData {
+    badgeVariant?: BadgeVariant
+}
+
+const {
+    badge,
+    badgeVariant = "default",
+    title,
+    description,
+    services,
+} = Astro.props
+
+const IMAGE_SIZES =
+    "(min-width: 102rem) 756px, (min-width: 96rem) 46vw, (min-width: 80rem) 628px, 44vw"
+---
+
+<div class="flex flex-col gap-6" data-services>
+    <div class="flex flex-col items-center gap-3 text-center">
+        <Badge class="mb-4" variant={badgeVariant}>{badge}</Badge>
+        <h2 class="text-2xl font-bold text-pretty lg:text-3xl xl:text-4xl">
+            <RichText text={title} />
+        </h2>
+        <p class="mb-4 max-w-xl text-muted-foreground lg:text-xl">
+            {description}
+        </p>
+    </div>
+    <div class="grid gap-4 lg:grid-cols-2 lg:gap-6">
+        <div
+            class="hidden justify-center overflow-hidden rounded-lg lg:flex"
+            data-services-images
+        >
+            {/* Lazy, so only the picture on display is downloaded. */}
+            {
+                services.map(({ image }, index) => (
+                    <Image
+                        src={image.src}
+                        alt={image.alt}
+                        width={1512}
+                        height={756}
+                        widths={[480, 640, 768, 1024, 1280, 1512]}
+                        sizes={IMAGE_SIZES}
+                        hidden={index > 0}
+                        class="aspect-2/1 w-full animate-in object-cover duration-300 fade-in motion-reduce:animate-none"
+                    />
+                ))
+            }
+        </div>
+        <div class="flex flex-col gap-3">
+            {
+                services.map(({ title, description, color, href }) => (
+                    <a
+                        href={href}
+                        data-services-link
+                        class="block flex-1 transition-transform duration-100 ease-in-out motion-safe:hover:-translate-y-1.5"
+                    >
+                        <div
+                            style={{ backgroundColor: color }}
+                            class="flex h-full w-full flex-wrap items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm text-white"
+                        >
+                            <div class="flex flex-1 flex-col gap-1">
+                                <div class="line-clamp-1 flex w-fit items-center gap-2 text-sm leading-snug font-medium lg:text-base">
+                                    {title}
+                                </div>
+                                <p class="line-clamp-2 text-left text-sm leading-normal font-normal">
+                                    {description}
+                                </p>
+                            </div>
+                            <span class="flex size-8 items-center justify-center rounded-full bg-white">
+                                <ChevronRight
+                                    className="size-4"
+                                    strokeWidth={3}
+                                    style={{ color }}
+                                />
+                            </span>
+                        </div>
+                    </a>
+                ))
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+    for (const section of document.querySelectorAll("[data-services]")) {
+        const images = section.querySelectorAll<HTMLImageElement>(
+            "[data-services-images] img"
+        )
+        section
+            .querySelectorAll("[data-services-link]")
+            .forEach((link, active) => {
+                const show = () =>
+                    images.forEach((image, index) => {
+                        image.hidden = index !== active
+                    })
+                link.addEventListener("mouseenter", show)
+                link.addEventListener("focus", show)
+            })
+    }
+</script>

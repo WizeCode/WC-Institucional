@@ -1,0 +1,67 @@
+---
+import { Image } from "astro:assets"
+import Section from "@/site/components/layout/section.astro"
+import About from "@/site/components/sections/about.astro"
+import Contact from "@/site/components/sections/contact.astro"
+import FeatureGrid from "@/site/components/sections/feature-grid.astro"
+import FoundersNote from "@/site/components/sections/founders-note.astro"
+import Hero from "@/site/components/sections/hero.astro"
+import Team from "@/site/components/sections/team.astro"
+import Values from "@/site/components/sections/values.astro"
+import Particles from "@/site/components/ui/particles.astro"
+import * as page from "@/site/data/about.data"
+import BaseLayout from "@/site/layouts/base-layout.astro"
+---
+
+<BaseLayout {...page.metadata} canonical="/sobre" robots="index, follow">
+    <Section class="my-0">
+        <Hero
+            badge={page.hero.badge}
+            title={page.hero.title}
+            description={page.hero.description}
+        >
+            {
+                /* `sizes` follows the hero: full width, then half the container. */
+            }
+            <Image
+                src={page.hero.image.src}
+                alt={page.hero.image.alt}
+                width={1200}
+                height={800}
+                widths={[648, 828, 1080, 1440]}
+                sizes="(min-width: 1536px) 728px, (min-width: 1280px) 600px, (min-width: 1024px) 472px, calc(100vw - 64px)"
+                priority
+                class="rounded-lg"
+            />
+        </Hero>
+    </Section>
+
+    <Section>
+        <About {...page.about} />
+    </Section>
+
+    <Section variant="soft">
+        <FeatureGrid {...page.purpose} columns="two" />
+    </Section>
+
+    <Section>
+        <Team {...page.team} />
+    </Section>
+
+    <Section variant="soft">
+        <Values {...page.values} />
+    </Section>
+
+    <Section>
+        <FoundersNote {...page.foundersNote} />
+    </Section>
+
+    <Section variant="accent" class="sm:py-8">
+        <Particles
+            slot="backdrop"
+            color="#7849cb"
+            class="absolute inset-0 z-0"
+        />
+        <Contact {...page.contact} />
+    </Section>
+</BaseLayout>

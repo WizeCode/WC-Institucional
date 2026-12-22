@@ -1,0 +1,17 @@
+---
+import { ApplicationForm } from "@/site/components/forms/application-form"
+import { applicationForm } from "@/site/data/application-form.data"
+import { formError, securityCheck } from "@/site/data/form-feedback.data"
+
+/**
+ * Form of the Candidatura, the only React of the page's content. It loads with
+ * Turnstile when the visitor gets close to it.
+ */
+---
+
+<ApplicationForm
+    client:visible={{ rootMargin: "600px" }}
+    data={applicationForm}
+    securityCheck={securityCheck}
+    formError={formError}
+/>

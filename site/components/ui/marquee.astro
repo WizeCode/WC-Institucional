@@ -1,0 +1,61 @@
+---
+/**
+ * Strip that loops forever, in CSS. The slot is rendered twice so the end meets
+ * the beginning, and it must be wider than the strip. It stops under the mouse;
+ * for visitors who prefer less motion it stands still and scrolls by hand.
+ */
+interface Props {
+    /** Time of one full turn. */
+    seconds: string
+    reverse?: boolean
+}
+
+const { seconds, reverse = false } = Astro.props
+
+const trackClass = "track flex shrink-0 items-center"
+---
+
+<div class="relative w-full overflow-hidden">
+    <div
+        class="strip flex overflow-x-hidden motion-reduce:overflow-x-auto"
+        style={`--duration: ${seconds}; --direction: ${reverse ? "reverse" : "normal"}`}
+    >
+        <div class={trackClass}><slot /></div>
+        <div
+            class:list={[trackClass, "motion-reduce:hidden"]}
+            aria-hidden="true"
+        >
+            <slot />
+        </div>
+    </div>
+    <div
+        class="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-linear-to-r from-background to-transparent"
+    >
+    </div>
+    <div
+        class="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-linear-to-l from-background to-transparent"
+    >
+    </div>
+</div>
+
+<style>
+    .track {
+        animation: scroll var(--duration) linear infinite var(--direction);
+    }
+
+    .strip:hover .track {
+        animation-play-state: paused;
+    }
+
+    @keyframes scroll {
+        to {
+            transform: translateX(-100%);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .track {
+            animation: none;
+        }
+    }
+</style>

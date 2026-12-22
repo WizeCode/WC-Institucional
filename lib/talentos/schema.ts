@@ -1,7 +1,7 @@
 import { z } from "zod"
 
-// Os `value` são EXATAMENTE os rótulos das opções do DocType no ERPNext
-// (o ERP rejeita valores de Select que não batam com as opções cadastradas).
+// Sent to the automation as they are: changing a `value` changes what reaches
+// the team's spreadsheet.
 export const areaOptions = [
     { value: "Desenvolvimento", label: "Desenvolvimento" },
     { value: "Marketing", label: "Marketing" },

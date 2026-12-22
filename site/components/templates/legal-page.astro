@@ -1,0 +1,100 @@
+---
+import LegalText from "@/site/components/ui/legal-text.astro"
+
+/**
+ * Whole page for a legal document, written as a sequence of blocks.
+ *
+ * ```astro
+ * <LegalPage data={content} />
+ * ```
+ */
+export type LegalBlock =
+    | { heading: string }
+    | { subheading: string }
+    /** Accepts `**bold**` and `[link](/path)`, as list items also do. */
+    | { paragraph: string }
+    | { list: string[] }
+
+export interface LegalReview {
+    label: string
+    /** `AAAA-MM-DD`. While it is null, `pending` shows in its place. */
+    date: string | null
+    pending: string
+}
+
+export interface LegalPageData {
+    title: string
+    review?: LegalReview
+    blocks: LegalBlock[]
+}
+
+interface Props {
+    data: LegalPageData
+}
+
+const { title, review, blocks } = Astro.props.data
+
+const longDate = new Intl.DateTimeFormat("pt-BR", {
+    dateStyle: "long",
+    timeZone: "UTC",
+})
+const reviewedOn = review?.date
+    ? longDate.format(new Date(review.date))
+    : review?.pending
+---
+
+<section class="px-6 sm:px-8">
+    <article class="container mx-auto max-w-3xl py-12 sm:py-16">
+        <h1
+            class="text-2xl font-bold tracking-tight text-pretty lg:text-3xl xl:text-4xl"
+        >
+            {title}
+        </h1>
+        {
+            review && (
+                <p class="mt-4 text-sm text-muted-foreground">
+                    {`${review.label}: ${reviewedOn}`}
+                </p>
+            )
+        }
+        <div
+            class:list={[
+                "mt-8 text-base leading-relaxed text-muted-foreground",
+                "[&_strong]:font-semibold [&_strong]:text-foreground",
+                "[&_a]:font-medium [&_a]:text-accent [&_a]:underline [&_a]:underline-offset-2 [&_a]:transition-colors hover:[&_a]:text-accent/80",
+            ]}
+        >
+            {
+                blocks.map((block) => {
+                    if ("heading" in block)
+                        return (
+                            <h2 class="mt-10 mb-4 scroll-mt-24 text-xl font-semibold tracking-tight text-foreground lg:text-2xl">
+                                {block.heading}
+                            </h2>
+                        )
+                    if ("subheading" in block)
+                        return (
+                            <h3 class="mt-8 mb-3 text-lg font-semibold text-foreground">
+                                {block.subheading}
+                            </h3>
+                        )
+                    if ("paragraph" in block)
+                        return (
+                            <p class="my-4 break-words">
+                                <LegalText text={block.paragraph} />
+                            </p>
+                        )
+                    return (
+                        <ul class="my-4 list-disc space-y-2 pl-6">
+                            {block.list.map((item) => (
+                                <li class="pl-1">
+                                    <LegalText text={item} />
+                                </li>
+                            ))}
+                        </ul>
+                    )
+                })
+            }
+        </div>
+    </article>
+</section>

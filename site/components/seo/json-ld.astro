@@ -1,0 +1,9 @@
+---
+interface Props {
+    schema: Record<string, unknown>[]
+}
+
+const json = JSON.stringify(Astro.props.schema).replace(/</g, "\\u003c")
+---
+
+<script is:inline type="application/ld+json" set:html={json} />

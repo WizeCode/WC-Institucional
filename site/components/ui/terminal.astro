@@ -1,0 +1,28 @@
+---
+import TerminalWindow from "@/site/components/ui/terminal-window.astro"
+
+/** Terminal with one command and its output. */
+interface Props {
+    command: string
+    lines: { text: string; tone?: "warning" | "muted" }[]
+    class?: string
+}
+
+const { command, lines, class: className } = Astro.props
+
+const toneClass = {
+    warning: "text-yellow-500",
+    muted: "text-muted-foreground",
+}
+---
+
+<TerminalWindow
+    class={className}
+    entries={[
+        { text: command, isCommand: true },
+        ...lines.map(({ text, tone }) => ({
+            text,
+            class: tone && toneClass[tone],
+        })),
+    ]}
+/>

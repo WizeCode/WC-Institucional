@@ -1,0 +1,114 @@
+---
+import type { ImageMetadata } from "astro"
+import { Image } from "astro:assets"
+import { icons, type IconName } from "@/lib/icons"
+import { cn } from "@/lib/utils"
+import SectionHeading, {
+    type SectionHeadingData,
+} from "@/site/components/sections/section-heading.astro"
+
+/**
+ * Grid of capability cards. A card with `image` shows it under the text, or
+ * beside it with `layout: "split"`; the others show the icon on top.
+ */
+export interface BentoGridData extends SectionHeadingData {
+    items: {
+        title: string
+        description: string
+        icon?: IconName
+        image?: { src: ImageMetadata; alt: string }
+        /** Position in the grid, as in `lg:col-span-2`. */
+        className?: string
+        layout?: "stacked" | "split"
+    }[]
+}
+
+const { items, ...heading } = Astro.props as BentoGridData
+
+const CARD =
+    "rounded-lg bg-muted p-8 shadow-md transition-transform duration-300 motion-safe:hover:-translate-y-3"
+const WIDTHS = [384, 640, 828, 1080, 1440]
+---
+
+<div class="flex flex-col gap-8 lg:gap-12">
+    <SectionHeading {...heading} />
+    <div class="mx-auto grid max-w-6xl gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {
+            items.map((item) => {
+                const Icon = item.icon && icons[item.icon]
+                const icon = Icon && (
+                    <Icon className="mb-6 h-auto w-11" aria-hidden="true" />
+                )
+                const text = (
+                    <>
+                        <h3 class="mb-1 text-2xl font-medium">{item.title}</h3>
+                        <p class="text-muted-foreground">{item.description}</p>
+                    </>
+                )
+
+                if (item.image && item.layout === "split")
+                    return (
+                        <div
+                            class={cn(
+                                "flex h-70 flex-col-reverse justify-between gap-2 md:gap-4 lg:grid lg:grid-cols-2",
+                                CARD,
+                                item.className
+                            )}
+                        >
+                            <div class="lg:self-end">{text}</div>
+                            {Icon && <div class="md:hidden">{icon}</div>}
+                            <div class="relative hidden h-full min-h-0 md:flex">
+                                <Image
+                                    src={item.image.src}
+                                    alt={item.image.alt}
+                                    width={800}
+                                    widths={WIDTHS}
+                                    sizes="(min-width: 1024px) 360px, 100vw"
+                                    class="absolute inset-0 h-full w-full rounded-lg object-cover object-top"
+                                />
+                            </div>
+                        </div>
+                    )
+
+                if (item.image)
+                    return (
+                        <div
+                            class={cn(
+                                "flex flex-col justify-between gap-6",
+                                CARD,
+                                item.className
+                            )}
+                        >
+                            <div>
+                                {icon}
+                                {text}
+                            </div>
+                            <div class="relative mx-auto aspect-video w-full lg:aspect-auto lg:h-full">
+                                <Image
+                                    src={item.image.src}
+                                    alt={item.image.alt}
+                                    width={800}
+                                    widths={WIDTHS}
+                                    sizes="(min-width: 1024px) 700px, calc(100vw - 96px)"
+                                    class="absolute inset-0 h-full w-full rounded-lg object-cover"
+                                />
+                            </div>
+                        </div>
+                    )
+
+                return (
+                    <div
+                        class={cn(
+                            "flex h-70 flex-col justify-between gap-2",
+                            CARD,
+                            item.className
+                        )}
+                    >
+                        {icon}
+                        <div>{text}</div>
+                    </div>
+                )
+            })
+        }
+    </div>
+</div>

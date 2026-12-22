@@ -1,0 +1,9 @@
+---
+import NotFound from "@/site/components/templates/not-found.astro"
+import BaseLayout from "@/site/layouts/base-layout.astro"
+import { content, metadata } from "@/site/data/not-found.data"
+---
+
+<BaseLayout title={metadata.title} robots="noindex, nofollow">
+    <NotFound data={content} />
+</BaseLayout>

@@ -1,0 +1,13 @@
+---
+import ServicePage from "@/site/components/templates/service-page.astro"
+import { institutional } from "@/site/data/service-pages.data"
+import BaseLayout from "@/site/layouts/base-layout.astro"
+---
+
+<BaseLayout
+    {...institutional.metadata}
+    canonical="/servicos/institucional"
+    robots="index, follow"
+>
+    <ServicePage data={institutional.content} />
+</BaseLayout>

@@ -1,0 +1,56 @@
+---
+import { cn } from "@/lib/utils"
+
+/**
+ * Logo linked to the start page, in the colour of the current theme.
+ * `nameClass` shows the name beside it and sets when it is visible.
+ */
+export interface LogoData {
+    name: string
+    href: string
+    srcLight: string
+    srcDark: string
+    alt: string
+}
+
+interface Props {
+    data: LogoData
+    class?: string
+    nameClass?: string
+}
+
+const { data, class: className, nameClass } = Astro.props
+const { name, href, srcLight, srcDark, alt } = data
+---
+
+<a href={href} class={cn("flex items-center gap-2", className)}>
+    {/* Lazy: the logo of the other theme is hidden and must not download. */}
+    <img
+        class="block dark:hidden"
+        src={srcLight}
+        alt={alt}
+        width="48"
+        height="48"
+        loading="lazy"
+    />
+    <img
+        class="hidden dark:block"
+        src={srcDark}
+        alt={alt}
+        width="48"
+        height="48"
+        loading="lazy"
+    />
+    {
+        nameClass && (
+            <span
+                class={cn(
+                    "text-[18px] font-semibold tracking-tighter",
+                    nameClass
+                )}
+            >
+                {name}
+            </span>
+        )
+    }
+</a>

@@ -1,0 +1,17 @@
+{
+    "extends": "astro/tsconfigs/strict",
+    "compilerOptions": {
+        "jsx": "react-jsx",
+        "jsxImportSource": "react",
+        "paths": {
+            "@/*": ["../*"]
+        }
+    },
+    "include": [
+        "./**/*",
+        "../.astro/types.d.ts",
+        "../.cloudflare/types",
+        "../astro.config.ts",
+        "../cloudflare.config.ts"
+    ]
+}

@@ -1,0 +1,82 @@
+# Tests the site on every pull request. Publishes nothing and uses no secrets:
+# this repository is public, and forks run this too.
+#
+# Workers Builds publishes each push to `development` as a Preview, without
+# waiting for this workflow. The protection is before the merge: a branch rule
+# requires the jobs below, by name. Renaming a job blocks every merge until the
+# rule is updated. `feature/migracao-astro` stays listed until it is deleted.
+name: Site
+
+on:
+    pull_request:
+        branches: [development, main, feature/migracao-astro]
+    push:
+        branches: [development]
+
+permissions:
+    contents: read
+
+concurrency:
+    group: site-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+    ASTRO_TELEMETRY_DISABLED: "1"
+    CF_SEND_TELEMETRY: "false"
+
+jobs:
+    static:
+        name: Tipos e lint
+        runs-on: ubuntu-24.04
+        timeout-minutes: 10
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version-file: .nvmrc
+                  cache: npm
+            - run: npm ci
+            - run: npm run typecheck
+            - name: Lint
+              run: npm run lint -- --max-warnings=0
+
+    new:
+        name: Site novo (Astro)
+        runs-on: ubuntu-24.04
+        timeout-minutes: 20
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version-file: .nvmrc
+                  cache: npm
+            - run: npm ci
+            - run: npx playwright install --with-deps chromium
+            # A broken Worker configuration must fail here, before the merge.
+            - name: Build de produção, com a publicação simulada
+              run: |
+                  npm run build
+                  npx cf deploy --prebuilt --dry-run
+            - name: Build do Preview
+              run: npm run build:preview
+            - name: Confirmar que a produção recusa o Preview
+              run: |
+                  if npx cf deploy --prebuilt --dry-run > refusal.log 2>&1; then exit 1; fi
+                  grep "for a Preview" refusal.log
+            - name: Suíte
+              run: npm run test:e2e
+              env:
+                  E2E_SKIP_BUILD: "1"
+                  E2E_WORKERS: "2"
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              if: failure()
+              with:
+                  name: report-new
+                  path: |
+                      playwright-report/
+                      test-results/
+                  retention-days: 7

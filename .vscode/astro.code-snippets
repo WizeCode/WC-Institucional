@@ -1,0 +1,36 @@
+{
+    "Astro Page": {
+        "scope": "astro",
+        "prefix": "wcpage",
+        "body": [
+            "---",
+            "import Section from \"@/site/components/layout/section.astro\"",
+            "import { metadata } from \"@/site/data/${1:route}.data\"",
+            "import BaseLayout from \"@/site/layouts/base-layout.astro\"",
+            "---",
+            "",
+            "<BaseLayout {...metadata} canonical=\"/${2:rota}\" robots=\"index, follow\">",
+            "    <Section>",
+            "        $0",
+            "    </Section>",
+            "</BaseLayout>"
+        ],
+        "description": "Página que só compõe: conteúdo no .data.ts"
+    },
+    "Astro Page — Em Construção": {
+        "scope": "astro",
+        "prefix": "wcpage-wip",
+        "body": [
+            "---",
+            "import UnderConstruction from \"@/site/components/templates/under-construction.astro\"",
+            "import { content, metadata } from \"@/site/data/${1:route}.data\"",
+            "import BaseLayout from \"@/site/layouts/base-layout.astro\"",
+            "---",
+            "",
+            "<BaseLayout title={metadata.title} canonical=\"/${2:rota}\" robots=\"noindex, follow\">",
+            "    <UnderConstruction data={content} />",
+            "</BaseLayout>"
+        ],
+        "description": "Página placeholder usando UnderConstruction"
+    }
+}

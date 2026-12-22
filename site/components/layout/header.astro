@@ -1,0 +1,84 @@
+---
+import { DesktopMenu } from "@/site/components/layout/desktop-menu"
+import { MobileMenu } from "@/site/components/layout/mobile-menu"
+import ServicesList from "@/site/components/layout/services-list.astro"
+import ServicesPanel, {
+    type ServicesPanelData,
+} from "@/site/components/layout/services-panel.astro"
+import ButtonLink from "@/site/components/ui/button-link.astro"
+import Logo, { type LogoData } from "@/site/components/ui/logo.astro"
+import ThemeToggle from "@/site/components/ui/theme-toggle.astro"
+
+/**
+ * Header of every page. Only the menus are React, and each one loads only on
+ * the screen size that shows it.
+ */
+export interface HeaderData {
+    logo: LogoData
+    /** At most one entry may have a submenu. */
+    menu: (
+        | { label: string; href: string }
+        | { label: string; submenu: ServicesPanelData }
+    )[]
+    contact: { label: string; href: string }
+    themeToggleLabel: string
+    openMenuLabel: string
+    closeMenuLabel: string
+}
+
+interface Props {
+    data: HeaderData
+}
+
+const { logo, menu, contact, ...labels } = Astro.props.data
+const submenu = menu.flatMap((item) =>
+    "submenu" in item ? [item.submenu] : []
+)[0]
+const items = menu.map((item) => ({
+    label: item.label,
+    ...("href" in item && { href: item.href }),
+}))
+---
+
+<header class="px-4 py-6 shadow-sm">
+    <div class="container mx-auto">
+        <nav class="hidden items-center justify-between lg:flex">
+            <div class="flex items-center gap-8">
+                <Logo data={logo} nameClass="inline" />
+                <div class="flex items-center">
+                    <DesktopMenu
+                        client:media="(min-width: 64rem)"
+                        items={items}
+                    >
+                        {submenu && <ServicesPanel data={submenu} />}
+                    </DesktopMenu>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <ButtonLink href={contact.href} size="lg">
+                    {contact.label}
+                </ButtonLink>
+                <ThemeToggle label={labels.themeToggleLabel} />
+            </div>
+        </nav>
+
+        <div class="flex items-center justify-between lg:hidden">
+            <Logo data={logo} />
+            <div class="flex items-center gap-4">
+                <ThemeToggle label={labels.themeToggleLabel} />
+                <MobileMenu
+                    client:media="(width < 64rem)"
+                    items={items}
+                    openLabel={labels.openMenuLabel}
+                    closeLabel={labels.closeMenuLabel}
+                >
+                    <Logo slot="logo" data={logo} />
+                    <ButtonLink slot="contact" href={contact.href} size="lg">
+                        {contact.label}
+                    </ButtonLink>
+                    {submenu && <ServicesList services={submenu.services} />}
+                </MobileMenu>
+            </div>
+        </div>
+    </div>
+</header>

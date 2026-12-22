@@ -1,0 +1,72 @@
+---
+import type { BadgeVariant } from "@/components/ui/badge"
+import { icons, type IconName } from "@/lib/icons"
+import Badge from "@/site/components/ui/badge.astro"
+import Pointer from "@/site/components/ui/pointer.astro"
+import RichText from "@/site/components/ui/rich-text.astro"
+
+/** Cards with a big letter each; the mouse cursor becomes the card's icon. */
+export interface Value {
+    letter: string
+    title: string
+    description: string
+    icon: IconName
+}
+
+interface Props {
+    badge: string
+    badgeVariant?: BadgeVariant
+    /** Accepts `*accent*` and `_emphasis_`. */
+    title: string
+    description: string
+    items: Value[]
+}
+
+const {
+    badge,
+    badgeVariant = "outline",
+    title,
+    description,
+    items,
+} = Astro.props
+---
+
+<div class="flex flex-col gap-8 lg:gap-16">
+    <div class="flex flex-1 flex-col justify-center gap-2 text-center">
+        <Badge class="mx-auto mb-4" variant={badgeVariant}>{badge}</Badge>
+        <h2 class="text-2xl font-bold text-pretty lg:text-3xl xl:text-4xl">
+            <RichText text={title} />
+        </h2>
+        <p class="mb-4 text-lg text-muted-foreground lg:text-xl">
+            {description}
+        </p>
+    </div>
+    <div class="flex flex-1 flex-wrap gap-4">
+        {
+            items.map(({ letter, title, description, icon }) => {
+                const Icon = icons[icon]
+                return (
+                    <div class="flex w-full transition-transform duration-100 ease-in-out motion-safe:hover:-translate-y-1.5 md:w-[calc(50%-8px)] lg:w-[calc(25%-12px)]">
+                        {/* Extra top space with a mouse: the pointer effect needs the room. */}
+                        <div class="relative flex h-full flex-col gap-4 rounded-lg border bg-background p-6 pointer-fine:pt-10">
+                            <Pointer>
+                                <Icon className="size-6 text-accent" />
+                            </Pointer>
+                            <div class="mx-auto flex h-12 w-12 items-center justify-center text-5xl font-bold text-accent">
+                                {letter}
+                            </div>
+                            <div class="flex flex-col gap-2">
+                                <p class="mx-auto leading-snug font-semibold">
+                                    {title}
+                                </p>
+                                <p class="text-sm text-muted-foreground">
+                                    {description}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                )
+            })
+        }
+    </div>
+</div>

@@ -10,10 +10,13 @@
 
 # testing
 /coverage
+/test-results
+/playwright-report
 
-# next.js
-/.next/
-/out/
+# astro
+/.astro/
+/.cloudflare/
+/dist/
 
 # production
 /build
@@ -28,11 +31,11 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# env files
+# env files (.dev.vars holds the local secrets)
 .env
 .env*.local
+.dev.vars*
 !.env.example
 
 # typescript
 *.tsbuildinfo
-next-env.d.ts
