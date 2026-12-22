@@ -8,7 +8,6 @@ import { target } from "../support/env"
  * this list empty.
  */
 const pending = {
-    "/sobre": 92,
     "/servicos/institucional": 95,
     "/servicos/landing-page": 95,
     "/servicos/sistemas": 95,
