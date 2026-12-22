@@ -1,0 +1,42 @@
+---
+import Badge from "@/site/components/ui/badge.astro"
+import RichText from "@/site/components/ui/rich-text.astro"
+
+/**
+ * Who the company is: a centered title above the story, in paragraphs.
+ *
+ * ```astro
+ * <About {...about} />
+ * ```
+ */
+export interface AboutData {
+    badge: string
+    /** Accepts `*accent*`, as the paragraphs also do. */
+    title: string
+    paragraphs: string[]
+}
+
+type Props = AboutData
+
+const { badge, title, paragraphs } = Astro.props
+---
+
+<div class="flex flex-col gap-10 lg:gap-12">
+    <div class="mx-auto flex max-w-3xl flex-col gap-4 text-center">
+        <Badge class="mx-auto" variant="outline">{badge}</Badge>
+        <h2 class="text-2xl font-bold text-pretty lg:text-3xl xl:text-4xl">
+            <RichText text={title} />
+        </h2>
+    </div>
+    <div
+        class="mx-auto flex max-w-3xl flex-col gap-4 text-lg text-muted-foreground lg:text-xl"
+    >
+        {
+            paragraphs.map((paragraph) => (
+                <p>
+                    <RichText text={paragraph} />
+                </p>
+            ))
+        }
+    </div>
+</div>

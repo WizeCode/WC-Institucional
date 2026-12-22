@@ -1,0 +1,45 @@
+---
+import Badge from "@/site/components/ui/badge.astro"
+import RichText from "@/site/components/ui/rich-text.astro"
+
+/**
+ * Signed letter from the founders, in a contained panel. `About` speaks for
+ * the brand; here the people speak.
+ *
+ * ```astro
+ * <FoundersNote {...foundersNote} />
+ * ```
+ */
+export interface FoundersNoteData {
+    badge: string
+    /** Accepts `*accent*`, as the paragraphs also do. */
+    title: string
+    paragraphs: string[]
+    signature: string
+}
+
+type Props = FoundersNoteData
+
+const { badge, title, paragraphs, signature } = Astro.props
+---
+
+<div
+    class="mx-auto flex max-w-3xl flex-col gap-6 rounded-lg border bg-muted/40 p-8 lg:p-12"
+>
+    <div class="flex flex-col gap-4">
+        <Badge variant="outline">{badge}</Badge>
+        <h2 class="text-2xl font-bold text-pretty lg:text-3xl">
+            <RichText text={title} />
+        </h2>
+    </div>
+    <div class="flex flex-col gap-4 text-lg text-muted-foreground lg:text-xl">
+        {
+            paragraphs.map((paragraph) => (
+                <p>
+                    <RichText text={paragraph} />
+                </p>
+            ))
+        }
+    </div>
+    <p class="text-lg font-semibold text-foreground lg:text-xl">{signature}</p>
+</div>

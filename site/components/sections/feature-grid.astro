@@ -1,0 +1,93 @@
+---
+import { cva, type VariantProps } from "class-variance-authority"
+import { icons, type IconName } from "@/lib/icons"
+import { cn } from "@/lib/utils"
+import Badge from "@/site/components/ui/badge.astro"
+import RichText from "@/site/components/ui/rich-text.astro"
+
+/**
+ * Grid of cards with icon, title and description. `highlight` marks the card
+ * that anchors the section.
+ *
+ * ```astro
+ * <FeatureGrid {...purpose} columns="two" />
+ * ```
+ */
+export interface FeatureGridData {
+    badge: string
+    /** Accepts `*accent*`. */
+    title: string
+    description?: string
+    items: {
+        icon: IconName
+        title: string
+        description: string
+        highlight?: boolean
+    }[]
+}
+
+const gridVariants = cva("mx-auto grid w-full gap-4", {
+    variants: {
+        columns: {
+            two: "max-w-4xl md:grid-cols-2",
+            three: "max-w-6xl sm:grid-cols-2 lg:grid-cols-3",
+        },
+    },
+    defaultVariants: { columns: "three" },
+})
+
+interface Props extends FeatureGridData, VariantProps<typeof gridVariants> {}
+
+const { badge, title, description, items, columns } = Astro.props
+---
+
+<div class="flex flex-col gap-8 lg:gap-12">
+    <div
+        class="mx-auto flex max-w-xl flex-col justify-center gap-4 text-center"
+    >
+        <Badge class="mx-auto" variant="outline">{badge}</Badge>
+        <h2 class="text-2xl font-bold text-pretty lg:text-3xl xl:text-4xl">
+            <RichText text={title} />
+        </h2>
+        {
+            description && (
+                <p class="text-muted-foreground lg:text-xl">{description}</p>
+            )
+        }
+    </div>
+    <div class={gridVariants({ columns })}>
+        {
+            items.map((item) => {
+                const Icon = icons[item.icon]
+                return (
+                    <div
+                        class={cn(
+                            "flex h-full flex-col gap-4 rounded-lg border bg-background p-6 transition-transform duration-300 motion-safe:hover:-translate-y-2",
+                            item.highlight &&
+                                "shadow-md shadow-accent dark:bg-accent/10"
+                        )}
+                    >
+                        <div
+                            class={cn(
+                                "flex size-11 shrink-0 items-center justify-center rounded-md",
+                                item.highlight
+                                    ? "bg-accent text-white"
+                                    : "bg-muted text-foreground"
+                            )}
+                        >
+                            <Icon className="size-5" aria-hidden="true" />
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            <h3 class="text-lg leading-snug font-semibold">
+                                {item.title}
+                            </h3>
+                            <p class="text-sm text-muted-foreground">
+                                {item.description}
+                            </p>
+                        </div>
+                    </div>
+                )
+            })
+        }
+    </div>
+</div>
