@@ -1,0 +1,149 @@
+WizeCode
+A Wize
+Serviços
+Cases
+Trabalhe Conosco
+Entre em contato
+Alternar tema
+/ Sistemas sob medida
+O software que o seu negócio precisa.
+Ferramenta de prateleira força você a moldar o seu negócio a ela. A gente faz o contrário: construímos o sistema em volta do seu processo, web app, e-commerce, plataforma ou aplicativo, pronto para crescer junto com você.
+Fale com nossa equipe
+/ Problema
+Ferramenta genérica nunca serve 100%?
+Se algum destes cenários soa familiar, seu processo está travando o negócio em vez de destravar.
+Você adapta o seu processo à ferramenta, quando devia ser o contrário
+Sua operação vive em planilhas soltas que ninguém confia mais
+Tem uma ideia de produto digital, mas não sabe por onde começar a construir
+Paga assinatura de vários SaaS que, juntos, fazem 60% do que você precisa
+Seu sistema atual trava quando o movimento aumenta e não aguenta crescer
+Precisa integrar pagamento, WhatsApp, ERP… e nada conversa entre si
+/ O investimento
+O que você ganha com um sistema da WizeCode?
+Não é um software fechado que você aluga: é uma ferramenta construída para o seu processo, que você controla.
+Sob medida de verdade
+Cada função pensada para o seu processo real, nada de moldar o negócio a um template genérico.
+Arquitetura que escala
+Base sólida que aguenta o movimento crescer sem travar.
+Evolui em ciclos
+Entregamos em sprints e seguimos evoluindo: o sistema cresce junto com o negócio.
+Você valida antes
+Um MVP funcional para testar com usuários reais antes de investir no sistema inteiro.
+Integrações que conversam
+Pagamentos, WhatsApp, ERPs e planilhas trabalhando num lugar só.
+/ Como trabalhamos
+Do requisito ao ar, evoluindo em ciclos
+Um processo claro que começa entendendo o seu negócio a fundo e entrega valor cedo, com um MVP funcional.
+1
+Briefing & requisitos
+Uma entrevista de requisitos funcionais para mapear cada regra e fluxo do seu negócio.
+2
+Proposta comercial
+Escopo e valores fechados só depois de entender a fundo o que o sistema precisa fazer.
+3
+Prototipação
+Você aprova o protótipo da interface antes de escrevermos uma linha de código.
+4
+MVP funcional
+Colocamos no ar uma primeira versão funcional para você validar com usuários reais.
+5
+Ciclos de Scrum
+A partir do MVP aprovado, evoluímos o sistema em sprints até a entrega completa.
+6
+Manutenção & hospedagem
+Sistema no ar, testado e evoluindo. A infraestrutura é por nossa conta.
+/ Portfólio
+Clientes que aprovam nosso trabalho
+Cases de sucesso que refletem nossa expertise e compromisso com a excelência em cada projeto.
+Ver todos os cases
+Beats.byeight
+Música
+Sistemas
+2026
+E-commerce em inglês para um artista e produtor musical licenciar seus beats a artistas do mundo todo, com catálogo por gênero, prévia das faixas e checkout integrado.
+Acessar website
+Previous slide
+Next slide
+/ O que construímos
+Sistemas que já colocamos de pé
+Alguns dos projetos sob medida que desenvolvemos e estamos desenvolvendo.
+ARCA
+SaaS · Gestão
+Plataforma de gestão para clínicas-escola de psicologia.
+Controle de frota
+App de gestão
+Aplicativo de controle da frota de veículos de um supermercado.
+Lista de presentes
+Pagamentos
+Site de casamento com integração de pagamentos para presentear os noivos.
+Plataforma de testes A/B
+Plataforma · Marketing
+Sistema de landing pages com CMS, testes A/B no servidor e leads e vendas rastreados para uma empresa de educação.
+Painel de campanhas
+Dashboard
+Painel para o dono acompanhar tráfego, leads, testes e vendas de cada campanha, com metas e projeções.
+/ Tecnologia
+A engenharia por trás do seu sistema
+Uma stack moderna e testada em produção, a mesma que usamos nos nossos próprios produtos.
+FRONTEND
+Next.js
+React
+TypeScript
+JavaScript
+Tailwind CSS
+MOBILE
+Expo
+React Native
+BACKEND & CMS
+Node.js
+Nest.JS
+Python
+FastAPI
+WordPress
+BANCO DE DADOS
+PostgreSQL
+Supabase
+Firebase
+MongoDB
+SQLite
+Prisma
+Redis
+INFRA & DEPLOY
+Docker
+Vercel
+Google Cloud
+GitHub
+/ FAQ
+Alguma dúvida?
+Estamos aqui para ajudar.
+Reunimos as perguntas mais comuns de quem vai desenvolver um sistema sob medida. Não achou a sua? Fale com a gente no WhatsApp.
+Quanto tempo leva para desenvolver um sistema sob medida?
+Por que começar por um MVP em vez do sistema completo?
+O código do sistema fica comigo?
+Como funciona o investimento em um projeto de sistema?
+Dá para integrar com as ferramentas que eu já uso?
+Depois de pronto, quem cuida da manutenção e da hospedagem?
+/ Contato
+Vamos construir o seu sistema?
+Preencha o formulário e nossa equipe entrará em contato em até 24 horas úteis
+WhatsApp
++55 (34) 98439-2633
+E-mail
+contato@wizecode.com.br
+Instagram
+@wizecode
+LinkedIn
+Nome completo
+Empresa
+(opcional)
+Telefone / WhatsApp
+Tipo de serviço
+Website Institucional
+Landing Page
+Automações
+Outro
+Descrição da demanda
+Enviar mensagem
+© 2026 WizeCode. Todos os direitos reservados.
+Termos de Uso
+Política de Privacidade

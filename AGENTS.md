@@ -7,8 +7,22 @@ completo quando precisar do **porquê** de uma regra ou de exemplos.
 ## Stack
 
 Next.js (App Router) · TypeScript · Tailwind v4 · shadcn/ui · Prettier · ESLint.
-Sem testes automatizados: valide com `npm run typecheck`, `npm run lint`,
-`npm run build` e o navegador.
+Valide com `npm run typecheck`, `npm run lint`, `npm run build` e
+`npm run test:e2e`.
+
+## Testes
+
+Único ponto de teste: o site rodando, com Playwright (`e2e/`). Sem testes
+unitários. Comandos, variáveis e referências em `docs/TESTING.md`.
+
+- Teste o que o visitante vê ou o que chega ao destino externo. Seletor por papel
+  e texto acessível, **nunca** por classe, componente ou detalhe do framework.
+- Rode só o grupo afetado enquanto trabalha (`npm run test:e2e:forms`, por
+  exemplo) e a suíte inteira antes do PR.
+- **Nunca envie formulário para produção** nem contorne a trava de envio.
+- Diferença proposital entre o site atual e o novo vai em
+  `e2e/contract/differences.ts`. Não regrave uma referência para fazer um teste
+  passar.
 
 ## Componentes e conteúdo
 

@@ -1,0 +1,74 @@
+import { test } from "@playwright/test"
+import { target } from "../support/env"
+
+interface Difference<T> {
+    /** Why the two sites differ, and where that was decided. */
+    reason: string
+    current: T
+    new: T
+}
+
+const define = <T>(difference: Difference<T>) => difference
+
+/**
+ * Every place where the new site is allowed to differ from the current one.
+ * A difference that is not listed here is a regression. Both values are
+ * asserted: `E2E_TARGET` picks which one applies.
+ */
+export const differences = {
+    contactUtm: define({
+        reason: "O contato passa a levar a UTM da sessão (#86, Formulários).",
+        current: false,
+        new: true,
+    }),
+    backupChannel: define<"posthog" | "email">({
+        reason: "O backup dos envios sai do PostHog e vira e-mail (#86, Formulários).",
+        current: "posthog",
+        new: "email",
+    }),
+    backupKeepsResume: define({
+        reason: "O e-mail de backup leva o PDF; o PostHog só guarda nome e tamanho (#86).",
+        current: false,
+        new: true,
+    }),
+    failureOffersWhatsapp: define({
+        reason: "A falha total passa a oferecer um link para o WhatsApp (#86, Formulários).",
+        current: false,
+        new: true,
+    }),
+    sitemapPaths: define({
+        reason: "O sitemap passa a listar todas as páginas indexáveis (#86, SEO).",
+        current: ["/", "/contato", "/trabalhe-conosco"],
+        new: [
+            "/",
+            "/sobre",
+            "/servicos/institucional",
+            "/servicos/landing-page",
+            "/servicos/sistemas",
+            "/servicos/automacoes",
+            "/contato",
+            "/trabalhe-conosco",
+            "/politica-de-privacidade",
+            "/termos-de-uso",
+        ],
+    }),
+    legalSnapshots: define({
+        reason: "Os textos legais passam a citar as ferramentas do novo site (#86, Documentação).",
+        current: "",
+        new: "-new",
+    }),
+}
+
+type Differences = typeof differences
+
+/** Value expected from the site under test; the report shows it was used. */
+export function expected<K extends keyof Differences>(
+    id: K
+): Differences[K]["current"] | Differences[K]["new"] {
+    const difference = differences[id]
+    test.info().annotations.push({
+        type: "expected-difference",
+        description: `${id}: ${difference.reason}`,
+    })
+    return difference[target]
+}
