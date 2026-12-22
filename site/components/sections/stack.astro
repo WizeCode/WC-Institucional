@@ -1,0 +1,73 @@
+---
+import type { BadgeVariant } from "@/components/ui/badge"
+import { cn } from "@/lib/utils"
+import Badge from "@/site/components/ui/badge.astro"
+import Marquee from "@/site/components/ui/marquee.astro"
+
+/** Technology logos in moving strips; each row goes the opposite way. */
+export interface StackData {
+    badge: string
+    title: string
+    description: string
+    /** Six or more logos each, enough to fill the strip. */
+    rows: {
+        id: string
+        name: string
+        logo: string
+        /** Single-colour logo: black in the light theme, white in the dark. */
+        blackInLight?: boolean
+    }[][]
+}
+
+interface Props extends StackData {
+    badgeVariant?: BadgeVariant
+}
+
+const {
+    badge,
+    badgeVariant = "outline",
+    title,
+    description,
+    rows,
+} = Astro.props
+---
+
+<div class="flex flex-col gap-2 text-center">
+    <Badge class="mx-auto mb-4" variant={badgeVariant}>{badge}</Badge>
+    <h2 class="text-2xl font-bold text-pretty lg:text-3xl xl:text-4xl">
+        {title}
+    </h2>
+    <p class="mb-4 text-lg text-muted-foreground lg:text-xl">
+        {description}
+    </p>
+</div>
+{/* --step: seconds each logo takes to cross its own width, at 40 px/s. */}
+<div
+    class="mx-auto mt-10 flex w-full max-w-270 flex-col gap-8 [--step:3.3s] sm:[--step:5.6s] lg:[--step:6s]"
+>
+    {
+        rows.map((row, index) => (
+            <Marquee
+                seconds={`calc(var(--step) * ${row.length})`}
+                reverse={index % 2 === 1}
+            >
+                {row.map(({ name, logo, blackInLight }) => (
+                    <div class="mx-0.5 flex aspect-3/1 w-32 shrink-0 items-center justify-center sm:mx-8 sm:w-40 lg:mx-10">
+                        <img
+                            src={logo}
+                            alt={name}
+                            width="40"
+                            height="40"
+                            loading="lazy"
+                            decoding="async"
+                            class={cn(
+                                "h-auto max-h-8 w-auto object-contain sm:max-h-10",
+                                blackInLight && "brightness-0 dark:invert"
+                            )}
+                        />
+                    </div>
+                ))}
+            </Marquee>
+        ))
+    }
+</div>
