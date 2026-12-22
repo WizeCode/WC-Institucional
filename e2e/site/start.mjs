@@ -7,6 +7,7 @@
 import { spawn } from "node:child_process"
 import { access, rm, writeFile } from "node:fs/promises"
 import { preview } from "astro"
+import { pages } from "../contract/pages.ts"
 import { FAKE_SECRET, REJECT_URL, SITE_URL, STUB_URL } from "./ports.mjs"
 import { startStub } from "./stub.mjs"
 
@@ -77,12 +78,37 @@ async function waitFor(url) {
     throw new Error(`${url} não respondeu`)
 }
 
+/**
+ * Fills the image cache of `next start`. When a browser cancels the first
+ * request for an image, as a test that ends early does, every later request for
+ * it hangs. Only happens with an empty cache, which is always the case in CI.
+ */
+async function warmImages() {
+    const images = new Set()
+    for (const { path } of pages) {
+        const html = await (await fetch(SITE_URL + path)).text()
+        for (const [url] of html.matchAll(/\/_next\/image\?[^"\s]+/g))
+            images.add(url.replaceAll("&amp;", "&"))
+    }
+    const queue = [...images]
+    const worker = async () => {
+        for (let url = queue.pop(); url; url = queue.pop()) {
+            const headers = { Accept: "image/webp" }
+            const response = await fetch(SITE_URL + url, { headers })
+            await response.arrayBuffer()
+        }
+    }
+    await Promise.all(Array.from({ length: 4 }, worker))
+    console.log(`[e2e] ${images.size} imagens prontas`)
+}
+
 async function startCurrent() {
     if (skipBuild) await access(MARKER)
     else await build()
     serve(SITE_URL)
     serve(REJECT_URL, { TURNSTILE_SECRET_KEY: TURNSTILE.secretFails })
     await Promise.all([waitFor(SITE_URL), waitFor(REJECT_URL)])
+    await warmImages()
 }
 
 /** The staging build, in the Workers runtime: the same files CI publishes. */
