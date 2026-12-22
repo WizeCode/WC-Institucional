@@ -1,4 +1,4 @@
-import { bindings, defineConfig } from "cf/config"
+import { bindings, defineConfig, triggers } from "cf/config"
 
 // The sender is a subdomain of its own: the mail records of the main domain
 // belong to Titan and are never touched.
@@ -16,10 +16,9 @@ const BACKUP_EMAIL_TO = "contato@wizecode.com.br"
  *
  * Domains stay out of this file on purpose. With them here, every automatic
  * deploy rewrites the domain and replaces an existing DNS record without asking,
- * which also needs a token with access to the zone. Production will answer
- * through a route on `www`, created in the dashboard and declared here only
- * after the cutover: declaring it earlier would switch `www` on the next
- * deploy. See docs/CUTOVER.md.
+ * which also needs a token with access to the zone. Production answers through
+ * the route below, and no server is behind it: without the route, `www` is down.
+ * See docs/OPERATIONS.md.
  */
 export default defineConfig(({ isPreview, mode }) => ({
     worker: {
@@ -29,6 +28,16 @@ export default defineConfig(({ isPreview, mode }) => ({
         // `site.wizecode.com.br`, connected to this Worker outside this file.
         workersDev: false,
         previewUrls: false,
+        // Routes only serve production. The deploy may remove a route that was
+        // created in the dashboard and is missing here.
+        triggers: isPreview
+            ? []
+            : [
+                  triggers.fetch({
+                      pattern: "www.wizecode.com.br/*",
+                      zone: "wizecode.com.br",
+                  }),
+              ],
         assets: {
             htmlHandling: "drop-trailing-slash",
             notFoundHandling: "404-page",
