@@ -1,7 +1,7 @@
 # Tests both sites on every pull request. Publishes nothing and uses no secrets:
 # this repository is public, and forks run this too.
 #
-# Workers Builds publishes each push to `feature/migracao-astro` in staging,
+# Workers Builds publishes each push to `feature/migracao-astro` as a Preview,
 # without waiting for this workflow. The protection is before the merge: a rule
 # on that branch requires the three jobs below, by name. Renaming a job blocks
 # every merge until the rule is updated.
@@ -87,19 +87,23 @@ jobs:
                   cache: npm
             - run: npm ci
             - run: npx playwright install --with-deps chromium
-            - name: Build de produção, só para conferir
-              run: npm run site:build
-            - name: Build de staging
-              run: npm run site:build -- --mode staging
+            # A broken Worker configuration must fail here, before the merge.
+            - name: Build de produção, com a publicação simulada
+              run: |
+                  npm run site:build
+                  npx cf deploy --prebuilt --dry-run
+            - name: Build do Preview
+              run: npm run site:build:preview
+            - name: Confirmar que a produção recusa o Preview
+              run: |
+                  if npx cf deploy --prebuilt --dry-run > refusal.log 2>&1; then exit 1; fi
+                  grep "for a Preview" refusal.log
             - name: Suíte
               run: npm run test:e2e
               env:
                   E2E_TARGET: new
                   E2E_SKIP_BUILD: "1"
                   E2E_WORKERS: "2"
-            # A broken Worker configuration must fail here, before the merge.
-            - name: Simular a publicação
-              run: npx cf deploy --prebuilt --mode staging --dry-run
             - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               if: failure()
               with:

@@ -16,33 +16,20 @@ const SECURITY_HEADERS = {
  * demand must set these headers itself.
  */
 export function edgeRules(): AstroIntegration {
-    let isProduction = false
+    // Set by `cf` and by `site:build:preview`; the CLI reads the same variable to
+    // decide whether the build may go to production.
+    const isPreview = process.env.CLOUDFLARE_PREVIEW_BUILD === "true"
 
     return {
         name: "edge-rules",
         hooks: {
-            "astro:config:setup": ({ updateConfig }) => {
-                updateConfig({
-                    vite: {
-                        plugins: [
-                            {
-                                name: "edge-rules:mode",
-                                // Only Vite knows the `--mode` of the build.
-                                configResolved: ({ mode }) => {
-                                    isProduction = mode === "production"
-                                },
-                            },
-                        ],
-                    },
-                })
-            },
             "astro:build:done": async ({ dir, pages }) => {
                 const headers = {
                     ...SECURITY_HEADERS,
                     // Only production may be indexed.
-                    ...(isProduction
-                        ? {}
-                        : { "X-Robots-Tag": "noindex, nofollow" }),
+                    ...(isPreview
+                        ? { "X-Robots-Tag": "noindex, nofollow" }
+                        : {}),
                 }
                 const lines = Object.entries(headers).map(
                     ([name, value]) => `  ${name}: ${value}`

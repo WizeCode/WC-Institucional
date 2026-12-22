@@ -4,11 +4,16 @@
 // Run by hand after Workers Builds publishes, on the commit it published: the
 // local build is what the address is compared with.
 //
-//   npm run site:check-staging
+//   npm run site:check-staging -- https://<staging address>
 import { readFile } from "node:fs/promises"
 
 const [base, build = ".cloudflare/output/v1/workers/default/assets"] =
     process.argv.slice(2)
+
+if (!base) {
+    console.error("Informe o endereço do staging.")
+    process.exit(1)
+}
 
 async function check() {
     const problems = []

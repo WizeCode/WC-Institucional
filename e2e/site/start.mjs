@@ -111,14 +111,17 @@ async function startCurrent() {
     await warmImages()
 }
 
-/** The staging build, in the Workers runtime: built as Workers Builds does. */
+/** The Preview build, in the Workers runtime: built as Workers Builds does. */
 async function startNew() {
     if (skipBuild) await access(ASTRO_OUTPUT)
     else {
         const child = spawn(
             process.execPath,
-            ["node_modules/astro/bin/astro.mjs", "build", "--mode", "staging"],
-            { env, stdio: ["ignore", "inherit", "inherit"] }
+            ["node_modules/astro/bin/astro.mjs", "build"],
+            {
+                env: { ...env, CLOUDFLARE_PREVIEW_BUILD: "true" },
+                stdio: ["ignore", "inherit", "inherit"],
+            }
         )
         children.push(child)
         if ((await new Promise((done) => child.on("exit", done))) !== 0) stop(1)

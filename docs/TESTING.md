@@ -20,7 +20,7 @@ Requisitos: `npm install`, `npx playwright install chromium` e Docker (só para 
 
 Para repetir partes sem novo build, deixe `npm run e2e:site` aberto em outro terminal. Os comandos acima usam esse site e podem rodar ao mesmo tempo. A suíte inteira leva cerca de 2 minutos em uma máquina de 8 núcleos. Depois de mudar o código, reinicie-o.
 
-O site novo usa os mesmos comandos com `E2E_TARGET=new`: a suíte faz o build de staging do Astro e o serve no runtime do Workers. Só um site ocupa a porta por vez, e a suíte recusa testar o lado errado.
+O site novo usa os mesmos comandos com `E2E_TARGET=new`: a suíte faz o build de Preview do Astro e o serve no runtime do Workers. Só um site ocupa a porta por vez, e a suíte recusa testar o lado errado.
 
 Argumentos do Playwright vão depois de `-- --`: `npm run test:e2e:forms -- -- -g "currículo"`. O relatório fica em `playwright-report/<grupo>`.
 
@@ -45,7 +45,7 @@ O site testado precisa apontar o n8n para `<stub>/webhook` com o segredo falso d
 - Em endereço não liberado, toda escrita feita pelo navegador é cortada na rede, em qualquer teste.
 - O navegador só alcança o site, o simulador e o Turnstile. Nenhum evento chega ao PostHog real.
 
-Rotas e SEO podem rodar contra a produção, só leitura. Lá, quatro testes falham hoje por configuração da zona na Cloudflare, não do site: o `Strict-Transport-Security` é substituído por um mais curto (três testes) e o `robots.txt` ganha regras gerenciadas para robôs de IA. O staging está na mesma zona e herda as duas configurações.
+Rotas e SEO podem rodar contra a produção, só leitura. Lá, quatro testes falham hoje por configuração da zona na Cloudflare, não do site: o `Strict-Transport-Security` é substituído por um mais curto (três testes) e o `robots.txt` ganha regras gerenciadas para robôs de IA. O staging fica em `workers.dev`, fora da zona, e não mostra essas interferências.
 
 ## Destinos simulados
 
@@ -67,17 +67,21 @@ Até o #91, o cabeçalho e o rodapé são provisórios (`chrome`, nas diferença
 
 [`site.yml`](../.github/workflows/site.yml) roda tipos, lint, builds e a suíte dos dois sites em cada PR. Não usa segredos nem publica.
 
-Quem publica é o Workers Builds, da Cloudflare: cada push em `feature/migracao-astro` vai para `https://staging.wizecode.com.br`. Ele **não espera o CI**, então a proteção fica no merge: a branch só aceita PR com os checks `Tipos e lint`, `Site atual (Next)` e `Site novo (Astro)` verdes. Outras branches e PRs não geram build nem endereço público.
+Quem publica é o Workers Builds, da Cloudflare: cada push em `feature/migracao-astro` vai para o staging, um Preview do Worker `wizecode-site` com endereço fixo em `workers.dev`. Ele **não espera o CI**, então a proteção fica no merge: a branch só aceita PR com os checks `Tipos e lint`, `Site atual (Next)` e `Site novo (Astro)` verdes. Outras branches e PRs não geram build nem endereço público.
 
 | Configuração do Workers Builds | Valor |
 | --- | --- |
-| Worker | `wizecode-site-staging` |
-| Branch de produção (do Worker de staging) | `feature/migracao-astro` |
-| Build | `npm run site:build -- --mode staging` |
-| Deploy | `npx cf deploy --prebuilt --mode staging` |
+| Worker | `wizecode-site` |
+| Branch de produção | `feature/migracao-astro`, até o #100 |
+| Build | `npm run site:build:preview` |
+| Deploy | `npx cf previews deploy --prebuilt --preview-name staging` |
 | Builds de prévia | desligados |
 
-O Node vem do `.nvmrc`, o mesmo do CI. Depois da publicação, no mesmo commit, rode `npm run site:check-staging`: ele confere o endereço real, incluindo `noindex` e se a versão no ar é a deste build.
+"Branch de produção" é só o nome do campo: o comando de deploy cria um Preview, e nada vai para produção. Ligar os builds de prévia não serve, porque eles valem para todas as branches, sem filtro. A `main` não é acompanhada até a virada.
+
+O `cf` recusa publicar um build de Preview em produção e o contrário; o CI confere essa trava. O Preview não herda variáveis nem segredos da produção.
+
+O Node vem do `.nvmrc`, o mesmo do CI. Depois da publicação, no mesmo commit, rode `npm run site:check-staging -- <endereço>`: ele confere o endereço real, incluindo `noindex` e se a versão no ar é a deste build. O endereço aparece no painel da Cloudflare, em **Previews**.
 
 ## Referências de tela e de texto
 
