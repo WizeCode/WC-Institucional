@@ -43,10 +43,7 @@ O e-mail sai por `lib/email/`. Para trocar de fornecedor, escreva outro adaptado
 
 ### Produção (#100)
 
-- [ ] `N8N_WEBHOOK_URL`, `N8N_WEBHOOK_SECRET` e `TURNSTILE_SECRET_KEY` como segredos do Worker, antes do primeiro deploy (`cf deploy --secrets-file`, apagando o arquivo depois)
-- [ ] `TURNSTILE_SITE_KEY` nas variáveis de build do Workers Builds. Sem ela, o build de produção falha
-- [ ] Domínios do widget de produção do Turnstile conferidos para o endereço novo
-- [ ] Um envio identificado como teste nos dois caminhos: n8n e e-mail
+Os três segredos são cadastrados no painel do Worker, e a `TURNSTILE_SITE_KEY` nas variáveis de build do Workers Builds. A ordem, os testes e a troca da credencial estão em [`CUTOVER.md`](CUTOVER.md).
 
 ### Staging
 

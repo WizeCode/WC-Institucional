@@ -5,12 +5,15 @@
 // local build is what the address is compared with.
 //
 //   npm run check:staging
+//   npm run check:production [-- https://another-address]
 import { createHash } from "node:crypto"
 import { readdir, readFile } from "node:fs/promises"
 import path from "node:path"
 
-const [base, build = ".cloudflare/output/v1/workers/default/assets"] =
-    process.argv.slice(2)
+const [
+    base = "https://www.wizecode.com.br",
+    build = ".cloudflare/output/v1/workers/default/assets",
+] = process.argv.slice(2)
 
 /** Read by the Worker, never served. */
 const RULES = ["_headers", "_redirects"]
@@ -124,8 +127,9 @@ async function compareRedirects(problems) {
     }
 }
 
-/** A Preview must stay out of search engines, whatever the build says. */
-async function checkPreview(problems) {
+/** A Preview must stay out of search engines, and production must not. */
+async function checkIndexing(problems) {
+    const isPreview = (await read("_headers")).includes("X-Robots-Tag: noindex")
     // The last two are answered by code: their headers are not in `_headers`.
     for (const [url, status] of [
         ["/cases", 200],
@@ -136,8 +140,11 @@ async function checkPreview(problems) {
         const response = await get(url)
         if (response.status !== status)
             problems.push(`${url}: status ${response.status}`)
-        if (!response.headers.get("x-robots-tag")?.includes("noindex"))
-            problems.push(`${url}: sem noindex`)
+        const noindex = !!response.headers
+            .get("x-robots-tag")
+            ?.includes("noindex")
+        if (noindex !== isPreview)
+            problems.push(`${url}: ${noindex ? "com" : "sem"} noindex`)
         if (response.headers.get("x-frame-options") !== "DENY")
             problems.push(`${url}: sem cabeçalhos de segurança`)
     }
@@ -158,7 +165,7 @@ async function check() {
     )
     await compareHeaders(problems)
     await compareRedirects(problems)
-    await checkPreview(problems)
+    await checkIndexing(problems)
     return problems.sort()
 }
 

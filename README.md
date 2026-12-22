@@ -60,6 +60,7 @@ Nunca commite segredos: o repositório é público.
 | `npm run format` | Prettier |
 | `npm run test:e2e` | suíte Playwright ([`docs/TESTING.md`](docs/TESTING.md)) |
 | `npm run check:staging` | confere se o staging está com o build deste commit |
+| `npm run check:production` | o mesmo, no site público; precisa de `TURNSTILE_SITE_KEY` no ambiente |
 
 `site:build` e `site:build:preview` são os mesmos builds; o Workers Builds chama o
 segundo pelo nome.
