@@ -7,7 +7,8 @@ import { renderSharingImage } from "../lib/sharing-image"
  * Publishes the binary files search engines and social networks ask for at
  * fixed addresses. Pages are prerendered inside `workerd`, which cannot draw
  * the sharing image or read a file, so this runs after the build, in Node.
- * Not in `public/`: Next shares it and serves these two addresses itself.
+ * The favicon is not the one in `public/ico/`: browsers ask for this one at
+ * `/favicon.ico`.
  */
 export function rootFiles(): AstroIntegration {
     return {

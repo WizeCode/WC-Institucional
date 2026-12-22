@@ -1,5 +1,4 @@
 import { expected } from "../contract/differences"
-import { requires } from "../contract/migration"
 import { notFoundPage, pages } from "../contract/pages"
 import { open, restoreConsent, saveTheme, settle } from "../support/page"
 import { expect, test } from "../support/test"
@@ -16,7 +15,6 @@ for (const [device, viewport] of Object.entries(viewports)) {
 
             for (const contract of [...pages, notFoundPage]) {
                 test(contract.path, async ({ page }) => {
-                    requires(contract.path)
                     await saveTheme(page, theme)
                     await open(page, contract.path)
                     await settle(page, contract)

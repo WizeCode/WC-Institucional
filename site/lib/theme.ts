@@ -1,7 +1,7 @@
 /**
  * Theme choice of the visitor. `theme-script.astro` applies the saved one
  * before the first paint; this module only changes it. Key and values are the
- * ones the current site already saved in the visitor's browser.
+ * ones visitors already have saved in their browsers.
  */
 const STORAGE_KEY = "theme"
 

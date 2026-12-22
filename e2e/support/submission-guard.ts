@@ -7,7 +7,7 @@ const PRODUCTION_HOSTS = [PRODUCTION_DOMAIN, `www.${PRODUCTION_DOMAIN}`]
  * Why forms may not be submitted to `url`, or `null` when they may.
  *
  * Deny by default: any address could be production under another name, and a
- * `next dev` with a real `.env.local` delivers to the real CRM. Only the site
+ * dev server with real values in `.dev.vars` delivers to the real automation. Only the site
  * started by `npm run e2e:site` and hosts listed in `E2E_ALLOW_SUBMIT_HOSTS`
  * are accepted. Production is refused even if listed.
  */

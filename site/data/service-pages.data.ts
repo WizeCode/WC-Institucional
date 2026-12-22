@@ -11,16 +11,16 @@ import automationsHero from "@/public/images/home/automacoes2.png"
 import landingPageHero from "@/public/images/home/landing-page.webp"
 import systemsHero from "@/public/images/home/sistemas2.webp"
 import websitesHero from "@/public/images/home/websites.webp"
-import { automacoes } from "@/app/servicos/automacoes/automacoes.data"
-import { institucional } from "@/app/servicos/institucional/institucional.data"
-import { landingPage as landing } from "@/app/servicos/landing-page/landing-page.data"
-import { sistemas } from "@/app/servicos/sistemas/sistemas.data"
-import type { ServicoData } from "@/components/templates/servico-page"
+import { automacoes } from "@/site/data/services/automations.data"
+import { institucional } from "@/site/data/services/institutional.data"
+import { landingPage as landing } from "@/site/data/services/landing-page.data"
+import { sistemas } from "@/site/data/services/systems.data"
+import type { ServiceContent } from "@/site/data/services/types"
 import { siteContact } from "@/lib/social"
 import type { ServicePageData } from "@/site/components/templates/service-page.astro"
 import { projects } from "@/site/data/projects.data"
 
-/** Images by the path used in the `.data.ts` of each Serviço. */
+/** Images by the path used in `services/*.data.ts`. */
 const images: Record<string, ImageMetadata> = {
     "/images/home/websites.webp": websitesHero,
     "/images/home/landing-page.webp": landingPageHero,
@@ -42,7 +42,7 @@ const picture = ({ src, alt }: { src: string; alt: string }) => ({
 })
 
 /** Adds what every Serviço page says the same way. */
-function content(data: ServicoData): ServicePageData {
+function content(data: ServiceContent): ServicePageData {
     const caseIds = new Set(data.portfolio?.projects.map(({ id }) => id))
 
     return {
@@ -56,13 +56,7 @@ function content(data: ServicoData): ServicePageData {
                 image: item.image && picture(item.image),
             })),
         },
-        process: {
-            ...data.processo,
-            items: data.processo.items.map((step) => ({
-                ...step,
-                description: step.description ?? "",
-            })),
-        },
+        process: data.processo,
         portfolio: data.portfolio && {
             badge: "/ Portfólio",
             title: "Clientes que aprovam nosso trabalho",
@@ -75,13 +69,7 @@ function content(data: ServicoData): ServicePageData {
             nextLabel: "Próximo case",
         },
         projects: data.projetos,
-        stack: data.stack && {
-            ...data.stack,
-            badge: data.stack.badge ?? "",
-            // The Next type takes any node; the data only has text.
-            title: data.stack.title as string,
-            description: data.stack.description as string,
-        },
+        stack: data.stack,
         faq: {
             badge: "/ FAQ",
             title: "Alguma dúvida?",

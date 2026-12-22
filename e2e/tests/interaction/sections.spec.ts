@@ -1,13 +1,9 @@
 import type { Page } from "@playwright/test"
 import { expected } from "../../contract/differences"
-import { requires } from "../../contract/migration"
-import { target } from "../../support/env"
 import { open, overlaps } from "../../support/page"
 import { expect, test } from "../../support/test"
 
 test.describe("carrossel de Cases", () => {
-    test.beforeEach(() => requires("/", "carousel"))
-
     const carousel = (page: Page) =>
         page.locator('[aria-roledescription="carousel"]')
     const previous = (page: Page) =>
@@ -73,8 +69,6 @@ test.describe("carrossel de Cases", () => {
 })
 
 test.describe("perguntas frequentes", () => {
-    test.beforeEach(() => requires("/", "faq"))
-
     const first = {
         question: "Quanto tempo leva para desenvolver um projeto?",
         answer: "Depende do escopo.",
@@ -111,8 +105,6 @@ test.describe("perguntas frequentes", () => {
 })
 
 test.describe("seção de Serviços", () => {
-    test.beforeEach(() => requires("/"))
-
     test("a imagem acompanha o Serviço sob o mouse", async ({ page }) => {
         await open(page, "/")
         const main = page.locator("main")
@@ -148,7 +140,6 @@ test.describe("sem JavaScript", () => {
     test.use({ javaScriptEnabled: false })
 
     test("o conteúdo da home continua legível", async ({ page }) => {
-        test.skip(target === "current", "O site atual depende de JavaScript.")
         await page.goto("/")
         for (const text of [
             "Tecnologia inteligente:",

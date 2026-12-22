@@ -1,5 +1,4 @@
 import type { Reporter, TestCase, TestResult } from "@playwright/test/reporter"
-import { target } from "./env"
 
 /** Prints the declared differences each run relied on. */
 export default class DifferencesReporter implements Reporter {
@@ -13,7 +12,7 @@ export default class DifferencesReporter implements Reporter {
 
     onEnd() {
         if (this.used.size === 0) return
-        console.log(`\nDiferenças declaradas (lado testado: ${target}):`)
+        console.log("\nDiferenças declaradas em relação ao site antigo:")
         for (const item of [...this.used].sort()) console.log(`  - ${item}`)
     }
 

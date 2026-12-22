@@ -1,4 +1,4 @@
-/** Defaults of every page's `<head>`, as in the current site. */
+/** Defaults of every page's `<head>`. */
 export const siteMetadata = {
     name: "WizeCode",
     titleSuffix: " | WizeCode",

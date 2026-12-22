@@ -69,7 +69,7 @@ export async function expectTheme(page: Page, theme: "dark" | "light") {
     await expect.poll(() => visibleTheme(page)).toBe(theme)
 }
 
-/** The choice saved by the current site; the new one must honour it. */
+/** The choice visitors already have saved; the site must honour it. */
 export async function saveTheme(page: Page, theme: "dark" | "light") {
     await page.addInitScript(
         (value) => window.localStorage.setItem("theme", value),
@@ -152,8 +152,8 @@ export async function settle(
 }
 
 /**
- * Checks the text of the consent, then shows the current site's: the page can
- * be compared with the references, whose text is shorter.
+ * Checks the text of the consent, then shows the old site's: the page can be
+ * compared with the references, whose text is shorter.
  */
 export async function restoreConsent(page: Page) {
     const { before, after } = expected("consentText")
@@ -162,7 +162,7 @@ export async function restoreConsent(page: Page) {
     await label.evaluate((element, original) => {
         const link = element.querySelector("a")!
         element.replaceChildren(original.before, link, original.after)
-    }, differences.consentText.current)
+    }, differences.consentText.before)
 }
 
 /** Whether any part of the element is inside the given container. */

@@ -1,10 +1,10 @@
-import type { ServicoData } from "@/components/templates/servico-page"
+import type { ServiceContent } from "@/site/data/services/types"
 import { cases } from "@/lib/cases"
-import type { Technology } from "@/components/sections/stack"
+import type { Technology } from "@/site/components/sections/stack.astro"
 
 const stackIcon = (file: string) => `/images/stack/${file}.svg`
 
-export const sistemas: ServicoData = {
+export const sistemas: ServiceContent = {
     slug: "sistemas",
     hero: {
         badge: "/ Sistemas sob medida",
@@ -163,7 +163,6 @@ export const sistemas: ServicoData = {
     },
     stack: {
         badge: "/ Tecnologia",
-        badgeVariant: "outline",
         title: "A engenharia por trás do seu sistema",
         description:
             "Uma stack moderna e testada em produção, a mesma que usamos nos nossos próprios produtos.",

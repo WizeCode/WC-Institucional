@@ -17,7 +17,7 @@
             }
         }
     ],
-    "tailwindStylesheet": "app/globals.css",
+    "tailwindStylesheet": "site/styles/globals.css",
     "tailwindFunctions": [
         "cn",
         "cva"

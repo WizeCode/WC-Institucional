@@ -27,10 +27,10 @@ o resumo imperativo está em `AGENTS.md`.
 - [ ] Nenhum texto literal dentro de componente (`<h1>Bem-vindo</h1>`,
       `placeholder="Seu nome"`, item de array hardcoded). Isso inclui **texto
       curto** — a regra não tem exceção de tamanho.
-- [ ] Todo o conteúdo da rota está no `*.data.ts` co-localizado.
-- [ ] O `.data.ts` só tem valores serializáveis. **Nenhum JSX, nenhuma função.**
+- [ ] Todo o conteúdo está em `site/data/*.data.ts`.
+- [ ] O `.data.ts` só tem valores serializáveis. **Nenhum JSX, markup ou função.**
       Ícone entra por string (`lib/icons.ts`); destaque em título usa `*marcador*`.
-- [ ] O `page.tsx` lê como composição: importa o data, injeta props, sem lógica de
+- [ ] A página (`site/pages/*.astro`) lê como composição: importa o data, injeta props, sem lógica de
       conteúdo.
 
 ### Props
@@ -43,19 +43,22 @@ o resumo imperativo está em `AGENTS.md`.
       conforme a variante ⇒ deveria ser um componente separado).
 - [ ] Variantes usam `cva()` + `VariantProps`, não união de string digitada à mão
       + cadeia de `variant === "x" && "..."`.
-- [ ] `className` sobrescreve via `cn()`; nenhum `!important`.
+- [ ] A classe recebida (`class`/`className`) sobrescreve via `cn()`; nenhum
+      `!important`.
 
 ### Organização
-- [ ] O componente está na gaveta certa: global → `layout/`; bloco de seção →
-      `sections/`; página inteira alimentada por `data` → `templates/`; campo de
-      formulário → `forms/fields/`.
-- [ ] Espaçamento de formulário está no `form-layout`, não repetido em cada form.
+- [ ] O componente está na gaveta certa, dentro de `site/components/`: global →
+      `layout/`; bloco de seção → `sections/`; página inteira alimentada por
+      `data` → `templates/`; campo de formulário → `forms/fields/`; primitivo →
+      `ui/`.
+- [ ] É `.astro`; React só quando há estado que HTML, CSS ou um `<script>` não
+      resolvem, e carregado como ilha.
 
 ### Fornecedores
-- [ ] Nenhum SDK de fornecedor (PostHog, flags, CMS) importado em `components/` ou
-      `app/`. Analytics é via `track()` de `@/lib/analytics`; fornecedor novo entra
-      atrás de uma interface em `lib/`. (O ESLint já barra `posthog-js` — se alguém
-      adicionou exceção no `eslint.config.mjs`, isso é um achado.)
+- [ ] Nenhum SDK de fornecedor importado em componentes, layouts, páginas ou
+      dados. Entra atrás de uma interface em `lib/`. (O ESLint já barra os
+      conhecidos — exceção nova no `eslint.config.mjs` é um achado.)
+- [ ] Nenhum script de analytics no código: a zona da Cloudflare o injeta.
 
 ### Idioma e comentários
 - [ ] Código novo em inglês: arquivos, componentes, props, variáveis, comentários.
@@ -69,12 +72,10 @@ o resumo imperativo está em `AGENTS.md`.
 
 ## Dívidas conhecidas (não reporte como achado novo)
 
-- Sections com nome em português (`dores`, `diferenciais`, `servicos`, `portfolio`)
-  e comentários em pt — o rename é dívida assumida. **Código novo nasce em inglês.**
-- `EmConstrucao` tem `descricao` e `badge` com valor default (conteúdo com default
-  é proibido pela §3 — deveriam vir do `.data.ts` de cada rota).
-- `forms/` ainda não tem `fields/` nem `form-layout`: cada formulário repete o
-  espaçamento dos campos.
-- Textos curtos ainda inline em `app/page.tsx` em vez de `home.data.ts`.
+- Parte dos dados usa nomes em português (`dores`, `capacidades`,
+  `diferenciais`) e comentários em pt nos catálogos de `lib/` — o rename é dívida
+  assumida. **Código novo nasce em inglês.**
+- `forms/` não tem um layout comum: cada formulário define o espaçamento dos
+  campos.
 
 Se o diff **piora** uma dessas dívidas, aí sim reporte.

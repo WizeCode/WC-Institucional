@@ -1,5 +1,5 @@
 {
-    "js/ts.tsdk.path": "node_modules\\typescript\\lib",
+    "js/ts.tsdk.path": "node_modules/typescript/lib",
     "editor.defaultFormatter": "esbenp.prettier-vscode",
     "editor.formatOnSave": true,
     "editor.detectIndentation": false,
@@ -15,5 +15,10 @@
     },
     "[javascript]": {
         "editor.defaultFormatter": "esbenp.prettier-vscode"
-    }
+    },
+    "[astro]": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode"
+    },
+    "eslint.validate": ["javascript", "typescript", "typescriptreact", "astro"],
+    "prettier.documentSelectors": ["**/*.astro"]
 }

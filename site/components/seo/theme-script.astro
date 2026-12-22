@@ -1,7 +1,7 @@
 ---
 /**
- * Applies the saved theme before the first paint. Reads the same key the
- * current site writes ("theme": dark, light or system), dark by default.
+ * Applies the saved theme before the first paint. Reads the key visitors already
+ * have saved ("theme": dark, light or system), dark by default.
  * It runs again when the saved value may have changed without a page load:
  * another tab, the system setting, or the browser's back button.
  * `data-cfasync` keeps Cloudflare Rocket Loader from deferring it.

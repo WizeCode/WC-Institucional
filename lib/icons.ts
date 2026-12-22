@@ -34,7 +34,7 @@ import {
 /**
  * Registro central de ícones. O conteúdo (data/catálogos, e futuramente um CMS)
  * referencia ícones por string — ex.: `icon: "brain"` — e componentes traduzem
- * via `icons[nome]`. Funções não cruzam a fronteira Server → Client Component;
+ * via `icons[nome]`. Funções não atravessam a fronteira de uma ilha React;
  * strings sim, e é o único formato que um CMS armazenaria.
  *
  * Para disponibilizar um ícone novo, adicione uma linha aqui.

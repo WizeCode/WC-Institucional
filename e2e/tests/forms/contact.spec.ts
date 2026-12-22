@@ -1,5 +1,4 @@
 import { expected } from "../../contract/differences"
-import { requires } from "../../contract/migration"
 import {
     backups,
     deliveries,
@@ -23,7 +22,6 @@ import {
     waitUntilReady,
     type Lead,
 } from "../../support/forms"
-import { target } from "../../support/env"
 import { open } from "../../support/page"
 import { expect, test } from "../../support/test"
 
@@ -182,7 +180,6 @@ test.describe("envio do contato", () => {
             page,
             baseURL,
         }) => {
-            requires(path)
             requireSubmission(baseURL)
             const data = {
                 ...lead(uniqueEmail()),
@@ -221,7 +218,7 @@ test.describe("envio do contato", () => {
         page,
     }) => {
         const data = lead(uniqueEmail())
-        await setScenario(data.email, { n8n: "down", backup: "error" })
+        await setScenario(data.email, { n8n: "down" })
         await send(page, data, `${noEmailURL ?? ""}/contato`)
         await expect(page.getByText(FAILURE)).toBeVisible()
         await expect(page.getByText(success)).toBeHidden()
@@ -273,9 +270,7 @@ test.describe("verificação de segurança", () => {
     })
 })
 
-// Only the new site has an address of its own for the form.
 test.describe("rota de envio do contato", () => {
-    test.skip(target !== "new", "O site atual usa uma server action do Next.")
     test.beforeEach(({ baseURL }) => requireSubmission(baseURL))
 
     const ROUTE = "/api/contato"

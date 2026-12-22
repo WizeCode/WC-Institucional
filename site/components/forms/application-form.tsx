@@ -432,7 +432,7 @@ export function ApplicationForm({
                         {consent.after}
                     </Label>
                 </div>
-                {/* Not the message of the schema, which the current site shares. */}
+                {/* The wording follows the consent text, so it comes from the data. */}
                 {errors.consentimento && (
                     <p className="text-xs text-destructive">{consent.error}</p>
                 )}

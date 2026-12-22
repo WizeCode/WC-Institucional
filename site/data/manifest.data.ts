@@ -1,4 +1,4 @@
-/** Web app manifest, as in the current site. */
+/** Web app manifest. */
 export const manifest = {
     name: "WizeCode — Tecnologia inteligente",
     short_name: "WizeCode",

@@ -19,6 +19,8 @@ export interface StackData {
     }[][]
 }
 
+export type Technology = StackData["rows"][number][number]
+
 interface Props extends StackData {
     badgeVariant?: BadgeVariant
 }

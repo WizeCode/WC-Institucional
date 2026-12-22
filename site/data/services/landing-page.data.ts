@@ -1,6 +1,6 @@
-import type { ServicoData } from "@/components/templates/servico-page"
+import type { ServiceContent } from "@/site/data/services/types"
 
-export const landingPage: ServicoData = {
+export const landingPage: ServiceContent = {
     slug: "landing-page",
     hero: {
         badge: "/ Landing Page",

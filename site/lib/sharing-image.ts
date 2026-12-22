@@ -42,7 +42,7 @@ async function loadGeom(weight: 400 | 700) {
     }
 }
 
-/** The PNG shown when a link is shared, drawn as the Next site drew it. */
+/** The PNG shown when a link is shared. */
 export async function renderSharingImage() {
     const { width, height } = siteMetadata.sharing.image
     const { wordmark, tagline, highlight, domain } = sharingImage
