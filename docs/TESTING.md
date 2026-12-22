@@ -61,7 +61,14 @@ Toda diferença permitida entre os dois sites fica em [`e2e/contract/differences
 
 ## O que falta migrar
 
-[`e2e/contract/migration.ts`](../e2e/contract/migration.ts) lista o que o site novo ainda não tem e o ticket que entrega cada parte. Os testes que dependem dela são pulados, com o motivo no relatório, só com `E2E_TARGET=new`. Quem entrega apaga a entrada. A migração termina com a lista vazia.
+[`e2e/contract/migration.ts`](../e2e/contract/migration.ts) lista o que o site novo ainda não tem e o ticket que entrega cada parte. Os testes que dependem dela são pulados, com o motivo no relatório, só com `E2E_TARGET=new`. Quem entrega apaga a entrada. A lista está vazia desde o #98; a função sai junto com o Next, no #99.
+
+## Busca, compartilhamento e medição
+
+- **Sitemap:** página nova indexável entra em [`site/data/sitemap.data.ts`](../site/data/sitemap.data.ts) e em `sitemapPaths`, nas diferenças.
+- **Imagem de compartilhamento:** desenhada no build por [`site/lib/sharing-image.ts`](../site/lib/sharing-image.ts), com a fonte baixada do Google Fonts. Não existe no `astro dev`.
+- **Indexação:** só o Preview envia `X-Robots-Tag: noindex, nofollow`. A produção não envia.
+- **Web Analytics:** a zona `wizecode.com.br` tem a instalação automática da Cloudflare ligada, e ela injeta o script em todo HTML que passa pelo proxy, inclusive no staging. **Não instale o script no código:** as visitas seriam contadas em dobro. O site não envia eventos personalizados.
 
 ## CI e staging
 

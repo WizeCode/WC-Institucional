@@ -23,6 +23,8 @@ export const siteMetadata = {
             width: 1200,
             height: 630,
             alt: "WizeCode — Tecnologia inteligente",
+            homeAlt:
+                "WizeCode — Tecnologia inteligente, do planejamento à performance",
         },
     },
 }

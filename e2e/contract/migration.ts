@@ -7,12 +7,7 @@ import { target } from "../support/env"
  * the report. Whoever delivers a ticket removes its entries here; #98 needs
  * this list empty.
  */
-const pending = {
-    "sharing image": 98,
-    robots: 98,
-    sitemap: 98,
-    manifest: 98,
-} satisfies Record<string, number>
+const pending = {} satisfies Record<string, number>
 
 export type Part = keyof typeof pending
 
