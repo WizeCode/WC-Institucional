@@ -1,0 +1,45 @@
+---
+import { cva, type VariantProps } from "class-variance-authority"
+import type { BadgeVariant } from "@/components/ui/badge"
+import Badge from "@/site/components/ui/badge.astro"
+import RichText from "@/site/components/ui/rich-text.astro"
+
+/**
+ * Centered badge, title and description that open a section of the Serviço
+ * pages. `tone="inherit"` keeps the text colour of an accent section.
+ */
+export interface SectionHeadingData {
+    badge: string
+    /** Accepts `*accent*`. */
+    title: string
+    description: string
+}
+
+const descriptionVariants = cva("mb-4 max-w-xl lg:text-xl", {
+    variants: {
+        tone: { muted: "text-muted-foreground", inherit: "" },
+    },
+    defaultVariants: { tone: "muted" },
+})
+
+interface Props
+    extends SectionHeadingData, VariantProps<typeof descriptionVariants> {
+    badgeVariant?: BadgeVariant
+}
+
+const {
+    badge,
+    badgeVariant = "outline",
+    title,
+    description,
+    tone,
+} = Astro.props
+---
+
+<div class="mx-auto flex max-w-xl flex-col justify-center gap-4 text-center">
+    <Badge class="mx-auto" variant={badgeVariant}>{badge}</Badge>
+    <h2 class="text-2xl font-bold text-pretty lg:text-3xl xl:text-4xl">
+        <RichText text={title} />
+    </h2>
+    <p class={descriptionVariants({ tone })}>{description}</p>
+</div>

@@ -1,9 +1,11 @@
-import type { Page } from "@playwright/test"
+import type { APIRequestContext, Page } from "@playwright/test"
 import { expected } from "../../contract/differences"
-import { requires } from "../../contract/migration"
 import {
     backups,
+    backupWithFile,
     deliveries,
+    noEmailURL,
+    onlyBackup,
     requireSubmission,
     setScenario,
     sha256,
@@ -24,6 +26,7 @@ import {
     waitUntilReady,
     type Application,
 } from "../../support/forms"
+import { target } from "../../support/env"
 import { open } from "../../support/page"
 import { expect, test } from "../../support/test"
 
@@ -47,10 +50,7 @@ async function fillAll(page: Page, data: Application, file = resume()) {
     await consent(page).check()
 }
 
-test.beforeEach(({ baseURL }) => {
-    requires(PATH)
-    requireSubmission(baseURL)
-})
+test.beforeEach(({ baseURL }) => requireSubmission(baseURL))
 
 test.describe("validação da Candidatura", () => {
     test("mostra o erro de cada campo, inclusive o consentimento", async ({
@@ -62,7 +62,7 @@ test.describe("validação da Candidatura", () => {
             "Nome deve ter pelo menos 2 caracteres",
             "E-mail inválido",
             "WhatsApp inválido",
-            "É necessário aceitar a política de privacidade",
+            expected("consentError"),
         ])
             await expect(page.getByText(message)).toBeVisible()
         for (const label of [
@@ -125,16 +125,19 @@ test.describe("validação da Candidatura", () => {
 
         await field(page, "GitHub").fill(data.github)
         await submitButton(page, submit).click()
-        await expect(
-            page.getByText("É necessário aceitar a política de privacidade")
-        ).toBeVisible()
+        await expect(page.getByText(expected("consentError"))).toBeVisible()
         expect(await deliveries(data.email, WEBHOOK)).toHaveLength(0)
     })
 })
 
 test.describe("envio da Candidatura", () => {
-    async function send(page: Page, data: Application, file = resume()) {
-        await openForm(page, PATH, submit)
+    async function send(
+        page: Page,
+        data: Application,
+        file = resume(),
+        path = PATH
+    ) {
+        await openForm(page, path, submit)
         await fillAll(page, data, file)
         await submitButton(page, submit).click()
     }
@@ -159,6 +162,11 @@ test.describe("envio da Candidatura", () => {
         })
         expect(await backups(data.email)).toHaveLength(0)
         await expect(field(page, "Nome completo")).toHaveValue("")
+        await expect(field(page, "Área de interesse")).toHaveText(
+            expected("areaAfterSuccess")
+        )
+        await expect(page.getByText("Nenhum arquivo selecionado")).toBeVisible()
+        await expect(consent(page)).not.toBeChecked()
     })
 
     test("aceita currículo de exatamente 5 MB e campos opcionais vazios", async ({
@@ -206,23 +214,24 @@ test.describe("envio da Candidatura", () => {
             page,
         }) => {
             const data = application(uniqueEmail())
-            const file = resume()
+            const file = resume(MAX_SIZE)
             await setScenario(data.email, scenario)
             await send(page, data, file)
             await expect(page.getByText(success)).toBeVisible()
 
-            const kept = await backups(data.email)
-            expect(kept).toHaveLength(1)
-            expect(kept[0].fields).toMatchObject({ ...data, ...NO_UTM })
-            if (expected("backupKeepsResume"))
-                expect(kept[0].files?.curriculo.sha256).toBe(
-                    sha256(file.buffer)
-                )
-            else
-                expect(kept[0].fields).toMatchObject({
-                    curriculo_nome: file.name,
-                    curriculo_tamanho: file.buffer.length,
-                })
+            if (expected("backupKeepsResume")) {
+                const { fields, files } = await backupWithFile(data.email)
+                expect(fields).toEqual(payload(data))
+                expect(files?.curriculo.sha256).toBe(sha256(file.buffer))
+                return
+            }
+            const { fields } = await onlyBackup(data.email)
+            expect(fields).toMatchObject({
+                ...data,
+                ...NO_UTM,
+                curriculo_nome: file.name,
+                curriculo_tamanho: file.buffer.length,
+            })
         })
     }
 
@@ -232,7 +241,7 @@ test.describe("envio da Candidatura", () => {
         const data = application(uniqueEmail())
         const file = resume()
         await setScenario(data.email, { n8n: "error", backup: "down" })
-        await send(page, data, file)
+        await send(page, data, file, `${noEmailURL ?? ""}${PATH}`)
         await expect(page.getByText(FAILURE)).toBeVisible()
         await expect(page.getByText(success)).toBeHidden()
         await expect(field(page, "Nome completo")).toHaveValue(data.nome)
@@ -247,5 +256,132 @@ test.describe("envio da Candidatura", () => {
         await waitUntilReady(page, submit)
         await submitButton(page, submit).click()
         await expect(page.getByText(success)).toBeVisible()
+        await expect(page.getByText(FAILURE)).toBeHidden()
+        const received = await deliveries(data.email, WEBHOOK)
+        expect(received.at(-1)?.fields).toEqual(payload(data))
+        expect(received.at(-1)?.files?.curriculo.sha256).toBe(
+            sha256(file.buffer)
+        )
+    })
+
+    test("um arquivo que só tem nome de PDF é recusado ou não, como declarado", async ({
+        page,
+    }) => {
+        const data = application(uniqueEmail())
+        const file = { ...resume(), buffer: Buffer.from("isto não é um PDF") }
+        await send(page, data, file)
+        const refused = expected("fakePdfRefused")
+        await expect(
+            page.getByText(refused ? "O currículo deve ser um PDF" : success)
+        ).toBeVisible()
+        expect(await deliveries(data.email, WEBHOOK)).toHaveLength(
+            refused ? 0 : 1
+        )
+    })
+
+    test("mantém o que foi preenchido antes de o JavaScript carregar", async ({
+        page,
+    }) => {
+        test.skip(target !== "new", "No site atual, isso se perde.")
+        const file = resume()
+        let release = () => {}
+        const released = new Promise<void>((done) => (release = done))
+        await page.route("**/_astro/*.js", async (route) => {
+            await released
+            await route.continue()
+        })
+        await page.goto(PATH, { waitUntil: "commit" })
+        await field(page, "Nome completo").fill("Pessoa Apressada")
+        await field(page, "WhatsApp").fill("11900000000")
+        await resumeInput(page).setInputFiles(file)
+        release()
+        await waitUntilReady(page, submit)
+        await expect(page.getByText(file.name)).toBeVisible()
+        await expect(field(page, "Nome completo")).toHaveValue(
+            "Pessoa Apressada"
+        )
+        await submitButton(page, submit).click()
+        await expect(page.getByText("E-mail inválido")).toBeVisible()
+        for (const message of [
+            "Nome deve ter pelo menos 2 caracteres",
+            "WhatsApp inválido",
+        ])
+            await expect(page.getByText(message)).toBeHidden()
+    })
+})
+
+// Only the new site has an address of its own for the form.
+test.describe("rota de envio da Candidatura", () => {
+    test.skip(target !== "new", "O site atual usa uma server action do Next.")
+
+    type Upload = ReturnType<typeof resume>
+    const post = (
+        request: APIRequestContext,
+        origin: string,
+        email: string,
+        { change = {}, file = resume() }: { change?: object; file?: Upload }
+    ) =>
+        request.post("/api/trabalhe-conosco", {
+            headers: { Origin: origin },
+            multipart: {
+                ...payload(application(email)),
+                // What the widget hands over with the test key.
+                token: "XXXX.DUMMY.TOKEN.XXXX",
+                ...change,
+                curriculo: file,
+            },
+        })
+
+    for (const { name, status, change, file } of [
+        {
+            name: "um arquivo que só diz ser PDF",
+            status: 400,
+            file: { ...resume(), buffer: Buffer.from("isto não é um PDF") },
+        },
+        {
+            name: "um PDF declarado com outro tipo",
+            status: 400,
+            file: { ...resume(), mimeType: "text/plain" },
+        },
+        {
+            name: "um PDF acima de 5 MB",
+            status: 400,
+            file: resume(MAX_SIZE + 1),
+        },
+        {
+            name: "um pedido acima do limite",
+            status: 413,
+            file: resume(MAX_SIZE + 70_000),
+        },
+        {
+            name: "a falta de consentimento",
+            status: 400,
+            change: { consentimento: "false" },
+        },
+    ] as { name: string; status: number; change?: object; file?: Upload }[]) {
+        test(`recusa ${name}, sem entregar`, async ({ request, baseURL }) => {
+            const email = uniqueEmail()
+            const response = await post(request, baseURL!, email, {
+                change,
+                file,
+            })
+            expect(response.status()).toBe(status)
+            expect(await deliveries(email, WEBHOOK)).toHaveLength(0)
+            expect(await backups(email)).toHaveLength(0)
+        })
+    }
+
+    test("limpa o nome do arquivo antes de entregar", async ({
+        request,
+        baseURL,
+    }) => {
+        const email = uniqueEmail()
+        const response = await post(request, baseURL!, email, {
+            // The invisible mark shows "exe.pdf" for a name that ends in "fdp.exe".
+            file: { ...resume(), name: "../meu\u202Efdp.exe" },
+        })
+        expect(response.status()).toBe(200)
+        const [received] = await deliveries(email, WEBHOOK)
+        expect(received.files?.curriculo.name).toBe("-meufdp.exe.pdf")
     })
 })
