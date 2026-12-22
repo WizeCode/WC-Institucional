@@ -1,0 +1,79 @@
+---
+import type { BadgeVariant } from "@/components/ui/badge"
+import { icons, type IconName } from "@/lib/icons"
+import ContactForm from "@/site/components/forms/contact-form.astro"
+import Badge from "@/site/components/ui/badge.astro"
+
+/**
+ * Contact channels beside the contact form. Goes inside
+ * `<Section variant="accent">`.
+ */
+export interface InfoCard {
+    icon: IconName
+    label: string
+    value: string
+    href: string
+}
+
+interface Props {
+    badge: string
+    badgeVariant?: BadgeVariant
+    title: string
+    description: string
+    infoCards: InfoCard[]
+}
+
+const {
+    badge,
+    badgeVariant = "default",
+    title,
+    description,
+    infoCards,
+} = Astro.props
+---
+
+<div class="mb-8 flex flex-col gap-2 text-center">
+    <Badge class="mx-auto mb-4" variant={badgeVariant}>{badge}</Badge>
+    <h2
+        class="text-2xl font-bold text-pretty text-white lg:text-3xl xl:text-4xl"
+    >
+        {title}
+    </h2>
+    <p class="mb-4 text-lg text-white lg:text-xl">{description}</p>
+</div>
+<div class="flex gap-10">
+    <div class="hidden flex-1 flex-col justify-start gap-4 lg:flex">
+        {
+            infoCards.map(({ icon, label, value, href }) => {
+                const Icon = icons[icon]
+                return (
+                    <a
+                        href={href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="relative z-20 block rounded-lg bg-background p-6 shadow-lg transition-transform duration-100 ease-in-out motion-safe:hover:-translate-y-1.5"
+                    >
+                        <div class="flex items-center gap-4">
+                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-foreground/10">
+                                <Icon className="h-5 w-5 text-foreground" />
+                            </div>
+                            <div>
+                                <p class="text-sm text-foreground/60">
+                                    {label}
+                                </p>
+                                <p class="font-medium text-foreground">
+                                    {value}
+                                </p>
+                            </div>
+                        </div>
+                    </a>
+                )
+            })
+        }
+    </div>
+    <div
+        class="relative z-20 flex-1 rounded-lg bg-background text-foreground shadow-lg"
+    >
+        <ContactForm />
+    </div>
+</div>

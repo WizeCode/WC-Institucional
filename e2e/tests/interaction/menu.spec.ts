@@ -194,6 +194,16 @@ test.describe("menu no celular", () => {
         await expect(service).toBeHidden()
 
         await trigger.tap()
+        await expect(service).toBeVisible()
+        // The list still moves while it opens, and the tap would hit its
+        // neighbour.
+        await menu(page).evaluate((element) =>
+            Promise.all(
+                element
+                    .getAnimations({ subtree: true })
+                    .map((animation) => animation.finished)
+            )
+        )
         await service.tap()
         await expect(page).toHaveURL("/servicos/sistemas")
     })

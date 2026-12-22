@@ -1,0 +1,84 @@
+---
+import { cva } from "class-variance-authority"
+import { cn } from "@/lib/utils"
+import Badge from "@/site/components/ui/badge.astro"
+import ButtonLink from "@/site/components/ui/button-link.astro"
+import RichText from "@/site/components/ui/rich-text.astro"
+
+/** Text side of every hero: badge, title, description and links. */
+export interface HeroContent {
+    badge?: string
+    /** Accepts `*accent*`, `_emphasis_` and `\n`. */
+    title: string
+    /** Accepts `*accent*` and `_emphasis_`. */
+    description?: string
+    cta?: {
+        primary?: { text: string; url: string }
+        secondary?: { text: string; url: string }
+    }
+}
+
+interface Props extends HeroContent {
+    align: "start" | "center"
+    class?: string
+}
+
+const bodyVariants = cva("mx-auto flex flex-1 flex-col items-center", {
+    variants: {
+        align: {
+            start: "text-center md:ml-auto lg:ml-0 lg:max-w-3xl lg:items-start lg:text-left",
+            center: "text-center",
+        },
+    },
+})
+
+const ctaVariants = cva("flex w-full flex-col gap-2 sm:flex-row", {
+    variants: {
+        align: {
+            start: "sm:justify-center lg:justify-start",
+            center: "sm:justify-center",
+        },
+    },
+})
+
+const linkClass = "w-full sm:w-auto lg:h-11 lg:px-6 lg:text-base"
+
+const { badge, title, description, cta, align, class: className } = Astro.props
+---
+
+<div class={cn(bodyVariants({ align }), className)}>
+    {badge && <Badge variant="outline">{badge}</Badge>}
+    {/* pre-line turns the title's `\n` into a line break. */}
+    <h1
+        class="my-6 text-2xl font-bold text-pretty whitespace-pre-line lg:text-3xl xl:text-4xl"
+    >
+        <RichText text={title} />
+    </h1>
+    {
+        description && (
+            <p class="mb-8 max-w-xl text-muted-foreground lg:text-xl">
+                <RichText text={description} />
+            </p>
+        )
+    }
+    {
+        (cta?.primary || cta?.secondary) && (
+            <div class={ctaVariants({ align })}>
+                {cta.primary && (
+                    <ButtonLink href={cta.primary.url} class={linkClass}>
+                        {cta.primary.text}
+                    </ButtonLink>
+                )}
+                {cta.secondary && (
+                    <ButtonLink
+                        href={cta.secondary.url}
+                        variant="outline"
+                        class={linkClass}
+                    >
+                        {cta.secondary.text}
+                    </ButtonLink>
+                )}
+            </div>
+        )
+    }
+</div>

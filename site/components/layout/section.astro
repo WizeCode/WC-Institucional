@@ -1,0 +1,37 @@
+---
+import type { HTMLAttributes } from "astro/types"
+import { cva, type VariantProps } from "class-variance-authority"
+import { cn } from "@/lib/utils"
+
+/**
+ * Section wrapper: full-bleed `<section>` + centered container. The `backdrop`
+ * slot sits behind the content and needs `variant="accent"`.
+ *
+ * ```astro
+ * <Section variant="accent">
+ *     <Particles slot="backdrop" color="#94a3b8" class="absolute inset-0 z-0" />
+ *     <Contact … />
+ * </Section>
+ * ```
+ */
+const sectionVariants = cva("my-8 px-8 py-8 sm:py-16", {
+    variants: {
+        variant: {
+            default: "",
+            soft: "mx-4 rounded-md border bg-muted px-4 sm:px-8",
+            accent: "relative mx-4 rounded-md bg-accent px-4 text-white sm:px-8 dark:bg-accent/10",
+        },
+    },
+    defaultVariants: { variant: "default" },
+})
+
+interface Props
+    extends HTMLAttributes<"section">, VariantProps<typeof sectionVariants> {}
+
+const { variant, class: className, ...props } = Astro.props
+---
+
+<section class={cn(sectionVariants({ variant }), className)} {...props}>
+    <slot name="backdrop" />
+    <div class="container mx-auto"><slot /></div>
+</section>
