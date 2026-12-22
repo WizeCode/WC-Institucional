@@ -1,0 +1,117 @@
+---
+import { ChevronDown } from "lucide-react"
+import { buttonVariants } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
+import { siteContact } from "@/lib/social"
+import { cn } from "@/lib/utils"
+import ButtonLink from "@/site/components/ui/button-link.astro"
+import { contactForm } from "@/site/data/contact-form.data"
+
+/**
+ * Holds the place of the contact form until #94 replaces this file: same look
+ * and size, but it is not a `<form>`, the fields are read-only and the button
+ * only says that nothing is sent.
+ */
+const { fields, submit, unavailable } = contactForm
+const NOTICE_ID = "contact-form-unavailable"
+
+const rows = [
+    [
+        { id: "nome", type: "text", ...fields.name },
+        { id: "empresa", type: "text", ...fields.company },
+    ],
+    [
+        { id: "email", type: "email", ...fields.email },
+        { id: "telefone", type: "tel", ...fields.phone },
+    ],
+]
+
+const labelClass =
+    "flex items-center gap-2 text-sm leading-none font-medium select-none"
+---
+
+<div class="flex h-full w-full flex-col justify-between gap-6 px-6 py-10">
+    {
+        rows.map((row) => (
+            <div class="flex flex-col gap-6 xl:flex-row">
+                {row.map(({ id, type, label, placeholder, ...field }) => (
+                    <div class="flex-1 space-y-2.5">
+                        <label for={id} class={labelClass}>
+                            {label}
+                            {"hint" in field && (
+                                <span class="text-muted-foreground">
+                                    {field.hint}
+                                </span>
+                            )}
+                        </label>
+                        <Input
+                            id={id}
+                            type={type}
+                            placeholder={placeholder}
+                            readOnly
+                        />
+                    </div>
+                ))}
+            </div>
+        ))
+    }
+    <div class="space-y-2.5">
+        <label for="servico" class={labelClass}>{fields.service.label}</label>
+        <button
+            id="servico"
+            type="button"
+            popovertarget={NOTICE_ID}
+            class="mb-2.5 flex h-8 w-full items-center justify-between gap-1.5 rounded-lg border border-input bg-transparent py-2 pr-2 pl-2.5 text-base whitespace-nowrap text-muted-foreground transition-colors outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm dark:bg-input/30 dark:hover:bg-input/50"
+        >
+            {fields.service.placeholder}
+            <ChevronDown className="pointer-events-none size-4 shrink-0" />
+        </button>
+    </div>
+    <div class="space-y-2.5">
+        <label for="descricao" class={labelClass}>
+            {fields.description.label}
+        </label>
+        <Textarea
+            id="descricao"
+            placeholder={fields.description.placeholder}
+            className="field-sizing-fixed min-h-32 resize-y"
+            readOnly
+        />
+    </div>
+    <button
+        type="button"
+        popovertarget={NOTICE_ID}
+        class={cn(buttonVariants(), "mx-auto w-full sm:self-end")}
+    >
+        {submit}
+    </button>
+</div>
+
+<div
+    id={NOTICE_ID}
+    popover
+    role="dialog"
+    aria-labelledby={`${NOTICE_ID}-title`}
+    class="m-auto max-w-sm rounded-lg border bg-background p-6 text-foreground shadow-lg backdrop:bg-black/50"
+>
+    <p id={`${NOTICE_ID}-title`} class="font-semibold">{unavailable.title}</p>
+    <p class="mt-2 text-sm text-muted-foreground">{unavailable.description}</p>
+    <div class="mt-6 flex gap-2">
+        <ButtonLink
+            href={siteContact.whatsapp.href}
+            target="_blank"
+            rel="noopener noreferrer"
+        >
+            {unavailable.link}
+        </ButtonLink>
+        <button
+            type="button"
+            popovertarget={NOTICE_ID}
+            popovertargetaction="hide"
+            class={buttonVariants({ variant: "outline" })}
+        >
+            {unavailable.close}
+        </button>
+    </div>
+</div>

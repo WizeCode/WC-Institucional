@@ -1,0 +1,40 @@
+---
+/**
+ * Replaces the mouse cursor over the parent element with the slot content.
+ * Visitors without a mouse, or without JavaScript, see nothing different.
+ *
+ * ```astro
+ * <div><Pointer><Icon className="size-6" /></Pointer> … </div>
+ * ```
+ */
+---
+
+<div
+    data-pointer
+    aria-hidden="true"
+    class="pointer-events-none fixed top-0 left-0 z-50 hidden -translate-1/2 scale-0 opacity-0 transition-[scale,opacity] duration-200 ease-out motion-reduce:transition-none pointer-fine:block data-active:scale-100 data-active:opacity-100"
+>
+    <slot />
+</div>
+
+<script>
+    if (matchMedia("(pointer: fine)").matches)
+        for (const pointer of document.querySelectorAll<HTMLElement>(
+            "[data-pointer]"
+        )) {
+            const area = pointer.parentElement!
+            const follow = ({ clientX, clientY }: MouseEvent) => {
+                pointer.style.left = `${clientX}px`
+                pointer.style.top = `${clientY}px`
+                pointer.dataset.active = ""
+            }
+            area.style.cursor = "none"
+            area.addEventListener("mouseenter", follow)
+            area.addEventListener("mousemove", follow)
+            area.addEventListener("mouseleave", () => {
+                delete pointer.dataset.active
+            })
+            // A moving ancestor would become the reference of `fixed`.
+            document.body.appendChild(pointer)
+        }
+</script>
