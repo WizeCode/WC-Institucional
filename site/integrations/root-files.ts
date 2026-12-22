@@ -30,6 +30,17 @@ export function rootFiles(): AstroIntegration {
                     new URL("_headers", dir),
                     `\n${path}\n  Content-Type: image/png\n`
                 )
+                // Cloudflare serves .txt without a charset, and readers may then
+                // break the accents.
+                await appendFile(
+                    new URL("_headers", dir),
+                    ["/llms.txt", "/llms-full.txt"]
+                        .map(
+                            (file) =>
+                                `\n${file}\n  Content-Type: text/plain; charset=utf-8\n`
+                        )
+                        .join("")
+                )
             },
         },
     }
