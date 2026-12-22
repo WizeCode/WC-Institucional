@@ -1,4 +1,16 @@
-import type { Project } from "@/components/sections/portfolio"
+import type { ServiceCategory } from "@/lib/services"
+
+export interface Case {
+    id: string
+    title: string
+    category: string
+    service: ServiceCategory
+    year: string
+    description: string
+    /** Path under `public/`; `projects.data.ts` turns it into a picture. */
+    image: string
+    href: string
+}
 
 /**
  * Fonte única de todos os cases da WizeCode.
@@ -73,4 +85,4 @@ export const cases = [
         image: "/images/cases/beats-byeight.jpg",
         href: "https://beats.byeight.co",
     },
-] satisfies Project[]
+] satisfies Case[]

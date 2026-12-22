@@ -4,14 +4,14 @@ import { securityHeaders } from "../lib/security-headers"
 
 /**
  * Writes the `_headers` and `_redirects` files the Worker applies to static
- * files. They are not in `public/` because Next would serve them as pages, and
- * because the rules depend on the environment and on the pages built.
+ * files. They are not in `public/` because the rules depend on the environment
+ * and on the pages built.
  *
  * `_headers` does not reach responses produced by code: a route rendered on
  * demand must set these headers itself, with `securityHeaders()`.
  */
 export function edgeRules(): AstroIntegration {
-    // Set by `cf` and by `site:build:preview`; the CLI reads the same variable to
+    // Set by `cf` and by `build:preview`; the CLI reads the same variable to
     // decide whether the build may go to production.
     const isPreview = process.env.CLOUDFLARE_PREVIEW_BUILD === "true"
 

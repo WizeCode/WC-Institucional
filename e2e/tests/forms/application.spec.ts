@@ -26,7 +26,6 @@ import {
     waitUntilReady,
     type Application,
 } from "../../support/forms"
-import { target } from "../../support/env"
 import { open } from "../../support/page"
 import { expect, test } from "../../support/test"
 
@@ -240,7 +239,7 @@ test.describe("envio da Candidatura", () => {
     }) => {
         const data = application(uniqueEmail())
         const file = resume()
-        await setScenario(data.email, { n8n: "error", backup: "down" })
+        await setScenario(data.email, { n8n: "error" })
         await send(page, data, file, `${noEmailURL ?? ""}${PATH}`)
         await expect(page.getByText(FAILURE)).toBeVisible()
         await expect(page.getByText(success)).toBeHidden()
@@ -282,7 +281,6 @@ test.describe("envio da Candidatura", () => {
     test("mantém o que foi preenchido antes de o JavaScript carregar", async ({
         page,
     }) => {
-        test.skip(target !== "new", "No site atual, isso se perde.")
         const file = resume()
         let release = () => {}
         const released = new Promise<void>((done) => (release = done))
@@ -310,10 +308,7 @@ test.describe("envio da Candidatura", () => {
     })
 })
 
-// Only the new site has an address of its own for the form.
 test.describe("rota de envio da Candidatura", () => {
-    test.skip(target !== "new", "O site atual usa uma server action do Next.")
-
     type Upload = ReturnType<typeof resume>
     const post = (
         request: APIRequestContext,

@@ -16,27 +16,16 @@ const unknown = own.filter((name) => !GROUPS.includes(name))
 if (unknown.length) throw new Error(`Grupo desconhecido: ${unknown.join(", ")}`)
 const groups = own.length ? own : GROUPS
 
-/** Which site `npm run e2e:site` is serving, if any. */
-async function runningTarget() {
+/** Whether `npm run e2e:site` is already serving. */
+async function isRunning() {
     const health = await fetch(`${STUB_URL}/control/health`).catch(() => null)
-    // Both sites have this page.
     const site = await fetch(`${SITE_URL}/cases`).catch(() => null)
-    return health?.ok && site?.ok ? (await health.json()).target : null
+    return health?.ok && site?.ok
 }
 
 /** Starts the local site unless `npm run e2e:site` is already serving it. */
 async function ensureSite() {
-    if (process.env.E2E_BASE_URL) return null
-    const running = await runningTarget()
-    if (running) {
-        const wanted = process.env.E2E_TARGET ?? "current"
-        // Testing the wrong site would pass without checking anything new.
-        if (running !== wanted)
-            throw new Error(
-                `O site local aberto é o "${running}" e o teste pede o "${wanted}". Encerre-o ou ajuste E2E_TARGET.`
-            )
-        return null
-    }
+    if (process.env.E2E_BASE_URL || (await isRunning())) return null
     // The site logs every simulated failure; keep that out of the report.
     await mkdir("test-results", { recursive: true })
     const log = openSync(SITE_LOG, "w")

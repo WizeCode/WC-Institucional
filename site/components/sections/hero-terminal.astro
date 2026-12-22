@@ -10,11 +10,13 @@ import TerminalWindow from "@/site/components/ui/terminal-window.astro"
  * <Hero {...hero}><HeroTerminal {...hero.terminal} /></Hero>
  * ```
  */
+export interface TerminalBlock {
+    command: string
+    lines: { kind: "error" | "step" | "detail"; text: string }[]
+}
+
 interface Props {
-    blocks: {
-        command: string
-        lines: { kind: "error" | "step" | "detail"; text: string }[]
-    }[]
+    blocks: TerminalBlock[]
     /** Last line, highlighted as success. */
     result: string
     class?: string

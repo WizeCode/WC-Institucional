@@ -8,7 +8,7 @@ export interface RichPart {
 
 /**
  * Splits a marked string into parts, without choosing how they are rendered.
- * Shared by `rich` (React, `lib/text.tsx`) and `<RichText>` (Astro).
+ * `<RichText>` renders them.
  */
 export function parseRich(text: string): RichPart[] {
     return text

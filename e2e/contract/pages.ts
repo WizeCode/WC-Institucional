@@ -16,9 +16,9 @@ export interface PageContract {
     settledText?: string
     /** The page has a form: wait for it before comparing. */
     submit?: string
-    /** Its text changes in the new site: see `privacyPolicySnapshots`. */
+    /** Its text differs from the old site's: see `privacyPolicySnapshots`. */
     ownText?: boolean
-    /** Has the Cases carousel, whose buttons changed name. */
+    /** Has the Cases carousel, whose buttons differ in name. */
     carousel?: boolean
 }
 

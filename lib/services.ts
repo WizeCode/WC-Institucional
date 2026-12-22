@@ -5,8 +5,8 @@ import type { IconName } from "./icons"
  * footer, portfólio e rota de cases.
  *
  * O ícone é referenciado por string (`IconName`, do registro em `lib/icons.ts`),
- * não pelo componente: assim o catálogo atravessa a fronteira Server → Client
- * sem quebrar e fica pronto para um CMS. Quem precisa renderizar o ícone faz
+ * não pelo componente: assim o dado continua sendo só texto
+ * e fica pronto para um CMS. Quem precisa renderizar o ícone faz
  * `icons[service.icon]`.
  */
 

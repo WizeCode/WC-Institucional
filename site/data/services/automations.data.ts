@@ -1,9 +1,9 @@
-import type { ServicoData } from "@/components/templates/servico-page"
-import type { Technology } from "@/components/sections/stack"
+import type { ServiceContent } from "@/site/data/services/types"
+import type { Technology } from "@/site/components/sections/stack.astro"
 
 const stackIcon = (file: string) => `/images/stack/${file}.svg`
 
-export const automacoes: ServicoData = {
+export const automacoes: ServiceContent = {
     slug: "automacoes",
     hero: {
         badge: "/ Automações",
@@ -154,7 +154,6 @@ export const automacoes: ServicoData = {
     },
     stack: {
         badge: "/ Tecnologia",
-        badgeVariant: "outline",
         title: "As ferramentas por trás das suas automações",
         description:
             "A mesma stack que usamos nas nossas próprias automações: orquestração, IA e integração com o que você já tem.",

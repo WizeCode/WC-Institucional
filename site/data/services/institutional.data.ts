@@ -1,7 +1,7 @@
-import type { ServicoData } from "@/components/templates/servico-page"
+import type { ServiceContent } from "@/site/data/services/types"
 import { cases } from "@/lib/cases"
 
-export const institucional: ServicoData = {
+export const institucional: ServiceContent = {
     slug: "institucional",
     hero: {
         badge: "/ Website Institucional",

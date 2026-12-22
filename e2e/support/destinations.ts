@@ -8,11 +8,6 @@ type Behaviour = "ok" | "error" | "down"
 
 export interface Scenario {
     n8n?: Behaviour
-    /**
-     * Where a submission goes when n8n does not accept it. Only the current
-     * site's: in the new one, open the page at `noEmailURL`.
-     */
-    backup?: Behaviour
     delayMs?: number
 }
 
@@ -94,7 +89,7 @@ export async function onlyBackup(email: string) {
     return kept[0]
 }
 
-/** What the backup kept from this visitor: an event or an e-mail. */
+/** The backup e-mails about this visitor. */
 export async function backups(email: string) {
     return (await records(email)).filter(
         ({ destination }) => destination === "backup"

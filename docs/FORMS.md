@@ -1,6 +1,6 @@
-# Formulários do site novo
+# Formulários
 
-Como um envio sai do site em Astro e o que precisa estar configurado em cada ambiente. Vale para o contato (#94) e para a Candidatura (#96).
+Como um envio sai do site e o que precisa estar configurado em cada ambiente. Vale para o contato (#94) e para a Candidatura (#96).
 
 ## Caminho de um envio
 
@@ -57,7 +57,7 @@ O Turnstile usa as chaves oficiais de teste. Os segredos são gravados na últim
 **Roteiro depois de publicar:**
 
 1. No Preview `staging`, cadastre os três segredos e atualize o SHA-256 no fluxo de staging. Só na primeira vez.
-2. Rode `npm run site:check-staging`.
+2. Rode `npm run check:staging`.
 3. Em `/contato`, envie com o nome `TESTE Staging`, dados fictícios e uma UTM na URL. Esperado: sucesso, sem e-mail e sem linha nas planilhas.
 4. Envie com o nome `TESTE BACKUP Staging`. Esperado: sucesso, e um e-mail de "Site WizeCode (staging)" com todos os campos na caixa da equipe.
 5. Em `/trabalhe-conosco`, envie com o nome `TESTE Staging`, dados fictícios e um PDF fictício de 5 MB. Esperado: sucesso, sem e-mail, sem linha na planilha e sem arquivo no Drive.
@@ -71,7 +71,7 @@ Um PDF fictício de exatamente 5 MB, com o SHA-256 dele:
 
 ### Local
 
-`npm run site:dev` conta como Preview. Crie um `.dev.vars` (fora do Git) com os três segredos, usando um webhook de staging e o segredo de teste do Turnstile. O e-mail não sai: o texto é gravado em `.cloudflare/tmp/email`.
+`npm run dev` conta como Preview. Copie `.env.example` para `.dev.vars` (fora do Git) e preencha os três segredos, usando um webhook de staging e o segredo de teste do Turnstile. O e-mail não sai: o texto é gravado em `.cloudflare/tmp/email`.
 
 ## E-mail
 

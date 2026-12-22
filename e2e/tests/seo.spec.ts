@@ -1,6 +1,5 @@
 import type { Page } from "@playwright/test"
 import { expected } from "../contract/differences"
-import { requires } from "../contract/migration"
 import {
     CANONICAL_ORIGIN,
     notFoundPage,
@@ -8,7 +7,7 @@ import {
     sharing,
     structuredData,
 } from "../contract/pages"
-import { baseURL, target } from "../support/env"
+import { baseURL } from "../support/env"
 import { expect, test } from "../support/test"
 
 const meta = (page: Page, name: string) =>
@@ -28,7 +27,6 @@ const canonical = (path: string) => new URL(path, CANONICAL_ORIGIN).href
 
 for (const contract of pages) {
     test(`${contract.path} tem os metadados de busca`, async ({ page }) => {
-        requires(contract.path)
         await page.goto(contract.path)
 
         await expect(page).toHaveTitle(contract.title)
@@ -49,7 +47,6 @@ for (const contract of pages) {
     })
 
     test(`${contract.path} tem os dados estruturados`, async ({ page }) => {
-        requires(contract.path)
         await page.goto(contract.path)
         const blocks = await page
             .locator('script[type="application/ld+json"]')
@@ -62,7 +59,6 @@ for (const contract of pages) {
     test(`${contract.path} tem os dados de compartilhamento`, async ({
         page,
     }) => {
-        requires(contract.path)
         await page.goto(contract.path)
         const content = {
             "og:type": "website",
@@ -90,7 +86,6 @@ for (const contract of pages) {
 }
 
 test("o Google recebe permissão para prévias completas", async ({ page }) => {
-    requires("/")
     await page.goto("/")
     const content = await meta(page, "googlebot").getAttribute("content")
     expect(directives(content).sort()).toEqual([
@@ -117,7 +112,6 @@ test("a imagem de compartilhamento é um PNG de 1200 × 630", async ({
     page,
     request,
 }) => {
-    requires("/", "sharing image")
     await page.goto("/")
     const url = await meta(page, "og:image").getAttribute("content")
     const response = await request.get(local(url!))
@@ -136,7 +130,6 @@ test("a imagem de compartilhamento é um PNG de 1200 × 630", async ({
 })
 
 test("robots.txt libera o site e aponta o sitemap", async ({ request }) => {
-    requires("robots")
     const response = await request.get("/robots.txt")
     expect(response.status()).toBe(200)
     const lines = (await response.text())
@@ -152,7 +145,6 @@ test("robots.txt libera o site e aponta o sitemap", async ({ request }) => {
 })
 
 test("sitemap.xml lista as páginas esperadas", async ({ request }) => {
-    requires("sitemap")
     const response = await request.get("/sitemap.xml")
     expect(response.status()).toBe(200)
     expect(response.headers()["content-type"]).toContain("xml")
@@ -165,7 +157,6 @@ test("sitemap.xml lista as páginas esperadas", async ({ request }) => {
 })
 
 test("o manifesto e os ícones do site carregam", async ({ page, request }) => {
-    requires("/", "manifest")
     await page.goto("/")
     const manifest = await request.get(
         local(
@@ -203,7 +194,6 @@ test("o manifesto e os ícones do site carregam", async ({ page, request }) => {
 
 // Production is checked by building it: the suite only serves the Preview.
 test("o Preview do site novo fica fora das buscas", async ({ request }) => {
-    test.skip(target !== "new", "Cabeçalho do Preview do site novo")
     for (const path of ["/", "/robots.txt", "/sitemap.xml"]) {
         const response = await request.get(path)
         expect(response.headers()["x-robots-tag"], path).toBe(
@@ -213,7 +203,6 @@ test("o Preview do site novo fica fora das buscas", async ({ request }) => {
 })
 
 test("o site novo não carrega PostHog nem Speed Insights", async ({ page }) => {
-    test.skip(target !== "new", "O site atual usa os dois")
     const requested: string[] = []
     page.on("request", (request) => requested.push(request.url()))
     await page.goto("/", { waitUntil: "networkidle" })

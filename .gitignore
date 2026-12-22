@@ -13,10 +13,6 @@
 /test-results
 /playwright-report
 
-# next.js
-/.next/
-/out/
-
 # astro
 /.astro/
 /.cloudflare/
@@ -35,7 +31,7 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# env files
+# env files (.dev.vars holds the local secrets)
 .env
 .env*.local
 .dev.vars*
@@ -43,4 +39,3 @@ pnpm-debug.log*
 
 # typescript
 *.tsbuildinfo
-next-env.d.ts

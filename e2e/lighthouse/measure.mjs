@@ -1,7 +1,7 @@
 // Mobile Lighthouse per page, sequential on purpose: parallel runs compete for
 // CPU and distort the numbers. Read-only: analytics ingestion is blocked.
 //
-//   npm run lighthouse -- --out e2e/lighthouse/reference-next.json
+//   npm run lighthouse -- --out test-results/lighthouse/summary.json
 //   npm run lighthouse -- --base https://staging.example --runs 3 --only /contato
 import { execFile } from "node:child_process"
 import { mkdir, readFile, writeFile } from "node:fs/promises"
@@ -24,16 +24,15 @@ const PAGES = [
     "/termos-de-uso",
 ]
 const CATEGORIES = ["performance", "accessibility", "best-practices", "seo"]
-// Only the endpoints that record events; the scripts still load and still count.
-const BLOCKED = [
-    "*://us.i.posthog.com/*",
-    "*/cdn-cgi/rum*",
-    "*/_vercel/speed-insights/vitals*",
-]
+// Only the endpoint that records visits; the script still loads and counts.
+const BLOCKED = ["*/cdn-cgi/rum*"]
 
 const { values: args } = parseArgs({
     options: {
-        base: { type: "string", default: "https://www.wizecode.com.br" },
+        base: {
+            type: "string",
+            default: "https://staging.site.wizecode.com.br",
+        },
         runs: { type: "string", default: "3" },
         only: { type: "string", multiple: true },
         out: {

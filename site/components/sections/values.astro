@@ -47,7 +47,7 @@ const {
                 const Icon = icons[icon]
                 return (
                     <div class="flex w-full transition-transform duration-100 ease-in-out motion-safe:hover:-translate-y-1.5 md:w-[calc(50%-8px)] lg:w-[calc(25%-12px)]">
-                        {/* Extra top space with a mouse: same height as the current site. */}
+                        {/* Extra top space with a mouse: the pointer effect needs the room. */}
                         <div class="relative flex h-full flex-col gap-4 rounded-lg border bg-background p-6 pointer-fine:pt-10">
                             <Pointer>
                                 <Icon className="size-6 text-accent" />

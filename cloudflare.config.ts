@@ -6,7 +6,7 @@ const BACKUP_EMAIL_FROM = "site@envios.wizecode.com.br"
 const BACKUP_EMAIL_TO = "contato@wizecode.com.br"
 
 /**
- * One Worker. Staging is its Preview, built by `npm run site:build:preview`.
+ * One Worker. Staging is its Preview, built by `npm run build:preview`.
  * The CLI refuses to deploy a Preview build to production, and the reverse.
  *
  * A Preview never inherits variables or secrets from production: each one has

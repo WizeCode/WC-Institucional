@@ -12,7 +12,7 @@ const isProductionBuild =
     process.argv.includes("build") &&
     process.env.CLOUDFLARE_PREVIEW_BUILD !== "true"
 
-/** The Astro site lives in `site/` until #99 removes Next. See AGENTS.md. */
+/** The site lives in `site/`. See AGENTS.md. */
 export default defineConfig({
     site: "https://www.wizecode.com.br",
     srcDir: "./site",
@@ -24,6 +24,19 @@ export default defineConfig({
     redirects: {
         // Old links to the retired AI chat.
         "/chat": { status: 308, destination: "/contato" },
+    },
+    // For `astro dev` in workerd. Dependencies found only on the first request
+    // are bundled again midway, which loads React twice; the CommonJS one the
+    // React renderer pulls in fails with "require is not defined".
+    vite: {
+        ssr: {
+            optimizeDeps: {
+                include: [
+                    "@astrojs/react > @astrojs/internal-helpers > picomatch",
+                    "react-icons/fa",
+                ],
+            },
+        },
     },
     // Images are optimized by Sharp during the build, not by the Worker.
     adapter: cloudflare({ imageService: "compile" }),
