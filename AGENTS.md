@@ -36,7 +36,8 @@ referência e continua no ar; o **Astro** (`site/`) é o novo. Decisão em
 - **Git:** PRs da migração nascem de `feature/migracao-astro` e voltam para ela.
   Cada push ali publica em staging. `main` só recebe hotfix.
 - **Ambientes:** `cloudflare.config.ts`. O padrão do build é produção; staging é
-  `--mode staging`. Só o GitHub Actions publica.
+  `--mode staging`. Só o GitHub Actions publica. Domínio não entra nesse
+  arquivo: o deploy sobrescreveria DNS existente.
 
 ## Testes
 
