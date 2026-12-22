@@ -14,7 +14,7 @@ import { defineConfig } from "cf/config"
  */
 export default defineConfig({
     worker: {
-        name: "wizecode-site",
+        name: "wizecode-institucional",
         compatibilityDate: "2026-12-17",
         // Production has no copy outside its domain; Previews live there.
         workersDev: false,

@@ -67,11 +67,11 @@ Até o #91, o cabeçalho e o rodapé são provisórios (`chrome`, nas diferença
 
 [`site.yml`](../.github/workflows/site.yml) roda tipos, lint, builds e a suíte dos dois sites em cada PR. Não usa segredos nem publica.
 
-Quem publica é o Workers Builds, da Cloudflare: cada push em `feature/migracao-astro` vai para o staging, um Preview do Worker `wizecode-site` com endereço fixo em `workers.dev`. Ele **não espera o CI**, então a proteção fica no merge: a branch só aceita PR com os checks `Tipos e lint`, `Site atual (Next)` e `Site novo (Astro)` verdes. Outras branches e PRs não geram build nem endereço público.
+Quem publica é o Workers Builds, da Cloudflare: cada push em `feature/migracao-astro` vai para o staging, um Preview do Worker `wizecode-institucional` com endereço fixo em `workers.dev`. Ele **não espera o CI**, então a proteção fica no merge: a branch só aceita PR com os checks `Tipos e lint`, `Site atual (Next)` e `Site novo (Astro)` verdes. Outras branches e PRs não geram build nem endereço público.
 
 | Configuração do Workers Builds | Valor |
 | --- | --- |
-| Worker | `wizecode-site` |
+| Worker | `wizecode-institucional` |
 | Branch de produção | `feature/migracao-astro`, até o #100 |
 | Build | `npm run site:build:preview` |
 | Deploy | `npx cf previews deploy --prebuilt --preview-name staging` |
