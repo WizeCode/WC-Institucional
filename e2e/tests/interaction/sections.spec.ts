@@ -1,8 +1,11 @@
 import type { Page } from "@playwright/test"
+import { requires } from "../../contract/migration"
 import { open, overlaps } from "../../support/page"
 import { expect, test } from "../../support/test"
 
 test.describe("carrossel de Cases", () => {
+    test.beforeEach(() => requires("/", "carousel"))
+
     const carousel = (page: Page) =>
         page.locator('[aria-roledescription="carousel"]')
     const previous = (page: Page) =>
@@ -57,6 +60,8 @@ test.describe("carrossel de Cases", () => {
 })
 
 test.describe("perguntas frequentes", () => {
+    test.beforeEach(() => requires("/", "faq"))
+
     const first = {
         question: "Quanto tempo leva para desenvolver um projeto?",
         answer: "Depende do escopo.",

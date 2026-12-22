@@ -1,3 +1,4 @@
+import { requires } from "../contract/migration"
 import { NOT_FOUND_PATH, pages } from "../contract/pages"
 import { baseURL } from "../support/env"
 import { expect, test } from "../support/test"
@@ -9,6 +10,7 @@ for (const { path, heading } of pages) {
         browser,
         request,
     }) => {
+        requires(path)
         const response = await request.get(path, { maxRedirects: 0 })
         expect(response.status()).toBe(200)
 
@@ -29,6 +31,7 @@ for (const { path } of pages.filter(({ path }) => path !== "/")) {
     test(`${path}/ redireciona para o endereço sem barra final`, async ({
         request,
     }) => {
+        requires(path)
         const response = await request.get(`${path}/`, { maxRedirects: 0 })
         expect(PERMANENT).toContain(response.status())
         const location = new URL(response.headers().location, baseURL)
@@ -59,6 +62,7 @@ test("os links internos chegam direto ao destino", async ({
     page,
     request,
 }) => {
+    requires(...pages.map(({ path }) => path), "menu")
     const links = new Set<string>()
     for (const { path } of pages) {
         await page.goto(path)
@@ -79,10 +83,17 @@ test("os links internos chegam direto ao destino", async ({
     }
 })
 
-for (const path of ["/", "/contato", "/images/home/websites.webp"]) {
+for (const path of [
+    "/",
+    "/contato",
+    "/cases",
+    NOT_FOUND_PATH,
+    "/images/home/websites.webp",
+]) {
     test(`${path} responde com os cabeçalhos de segurança`, async ({
         request,
     }) => {
+        requires(path)
         const headers = (await request.get(path)).headers()
         expect(headers["x-frame-options"]).toBe("DENY")
         expect(headers["strict-transport-security"]).toBe(

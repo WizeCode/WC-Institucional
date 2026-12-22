@@ -10,6 +10,37 @@ Next.js (App Router) · TypeScript · Tailwind v4 · shadcn/ui · Prettier · ES
 Valide com `npm run typecheck`, `npm run lint`, `npm run build` e
 `npm run test:e2e`.
 
+## Migração para Astro (temporário, até o #99)
+
+Dois sites convivem no repositório. O **Next** (`app/`, `components/`) é a
+referência e continua no ar; o **Astro** (`site/`) é o novo. Decisão em
+`docs/adr/0001-astro-no-cloudflare-workers.md`, escopo na issue #86.
+
+- **Código novo vai em `site/`.** No Next, só hotfix.
+- **Pastas:** `site/pages/` (rotas), `site/data/` (`*.data.ts`), `site/layouts/`
+  e `site/components/`, com as mesmas subpastas descritas abaixo.
+- **`.astro` por padrão.** React só no menu, no carrossel e nos formulários.
+  Navegação normal, sem `ClientRouter`.
+- **Do Next, reaproveite** `lib/`, `app/globals.css` e `app/**/*.data.ts` pelo
+  alias `@/`. O que `site/` importa não pode depender de `next/*`; o ESLint barra
+  o import direto.
+- **As regras de conteúdo valem iguais:** página é composição, texto só no
+  `.data.ts`, props de conteúdo obrigatórias. Destaque: `<RichText text={…} />`.
+- **URLs sem barra final.** `site/integrations/edge-rules.ts` gera os
+  redirecionamentos e cabeçalhos dos arquivos estáticos. Rota renderizada sob
+  demanda **não** passa por ali e precisa definir os cabeçalhos na resposta.
+- **Paridade:** entregou uma rota ou parte, apague-a de
+  `e2e/contract/migration.ts` e deixe `E2E_TARGET=new npm run test:e2e` verde.
+- **Comandos:** `npm run site:dev`, `site:build`, `site:preview` e
+  `site:typecheck`. Valide os dois lados.
+- **Git:** PRs da migração nascem de `feature/migracao-astro` e voltam para ela.
+  O merge exige PR e os três checks do CI verdes. Cada push ali publica em
+  staging, **sem esperar o CI**. `main` só recebe hotfix.
+- **Ambientes:** um Worker só (`cloudflare.config.ts`); o staging é um Preview
+  dele, gerado por `npm run site:build:preview`. Preview nunca usa destino ou
+  segredo real. Só o Workers Builds publica; não rode `cf deploy` na mão.
+  Domínio não entra nesse arquivo: o deploy sobrescreveria DNS existente.
+
 ## Testes
 
 Único ponto de teste: o site rodando, com Playwright (`e2e/`). Sem testes

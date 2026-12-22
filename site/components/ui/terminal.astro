@@ -1,0 +1,84 @@
+---
+import { cva } from "class-variance-authority"
+import { cn } from "@/lib/utils"
+
+/**
+ * Terminal window that types a command and reveals its output line by line.
+ * CSS only: the text is in the page from the start and shows without delay to
+ * visitors who prefer less motion.
+ */
+interface Props {
+    command: string
+    lines: { text: string; tone?: "warning" | "muted" }[]
+    class?: string
+}
+
+const { command, lines, class: className } = Astro.props
+
+const lineVariants = cva("line grid", {
+    variants: {
+        tone: {
+            default: "",
+            warning: "text-yellow-500",
+            muted: "text-muted-foreground",
+        },
+    },
+    defaultVariants: { tone: "default" },
+})
+
+const KEYSTROKE_MS = 60
+const LINE_MS = 300
+const typingMs = command.length * KEYSTROKE_MS
+---
+
+<div
+    class={cn(
+        "z-0 h-full max-h-100 w-full max-w-lg rounded-xl border border-border bg-background",
+        className
+    )}
+>
+    <div
+        class="flex flex-col gap-y-2 rounded-t-xl border-b border-muted bg-muted p-4"
+    >
+        <div class="flex flex-row gap-x-2">
+            <div class="h-2 w-2 rounded-full bg-red-500"></div>
+            <div class="h-2 w-2 rounded-full bg-yellow-500"></div>
+            <div class="h-2 w-2 rounded-full bg-green-500"></div>
+        </div>
+    </div>
+    <pre
+        class="p-4 wrap-break-word whitespace-pre-wrap"><code class="grid gap-y-1 overflow-hidden text-sm font-normal tracking-tight"><span class="command w-fit" style={`animation-duration: ${typingMs}ms; animation-timing-function: steps(${command.length})`}>{command}</span>{lines.map(({ text, tone }, index) => <span class={lineVariants({ tone })} style={`animation-delay: ${typingMs + index * LINE_MS}ms`}>{text}</span>)}</code></pre>
+</div>
+
+<style>
+    .command {
+        animation: type both;
+    }
+
+    .line {
+        animation: reveal 300ms ease-out both;
+    }
+
+    @keyframes type {
+        from {
+            clip-path: inset(0 100% 0 0);
+        }
+        to {
+            clip-path: inset(0);
+        }
+    }
+
+    @keyframes reveal {
+        from {
+            opacity: 0;
+            transform: translateY(-5px);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .command,
+        .line {
+            animation: none;
+        }
+    }
+</style>

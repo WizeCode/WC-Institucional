@@ -36,6 +36,12 @@
         ".next/dev/types/**/*.ts"
     ],
     "exclude": [
-        "node_modules"
+        "node_modules",
+        "site",
+        "astro.config.ts",
+        "cloudflare.config.ts",
+        ".astro",
+        ".cloudflare",
+        "dist"
     ]
 }

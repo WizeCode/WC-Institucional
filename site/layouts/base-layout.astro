@@ -1,0 +1,56 @@
+---
+import "@/app/globals.css"
+import { Font } from "astro:assets"
+import { organizationSchema, websiteSchema } from "@/lib/structured-data"
+import Footer from "@/site/components/layout/footer.astro"
+import Header from "@/site/components/layout/header.astro"
+import JsonLd from "@/site/components/seo/json-ld.astro"
+import PageMetadata from "@/site/components/seo/page-metadata.astro"
+import ThemeScript from "@/site/components/seo/theme-script.astro"
+import { siteMetadata } from "@/site/data/site.data"
+
+/**
+ * Document shared by every page: `<head>`, theme, header and footer.
+ *
+ * ```astro
+ * <BaseLayout title={metadata.title} canonical="/cases" robots="noindex, follow">
+ * ```
+ */
+interface Props {
+    /** Without the " | WizeCode" suffix. */
+    title: string
+    robots: string
+    /** Site description when the page has none of its own. */
+    description?: string
+    canonical?: string
+}
+
+const {
+    title,
+    robots,
+    description = siteMetadata.description,
+    canonical,
+} = Astro.props
+---
+
+<!doctype html>
+<html lang="pt-BR" class="antialiased">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <ThemeScript />
+        <Font cssVariable="--font-geom" preload />
+        <PageMetadata
+            title={title}
+            description={description}
+            robots={robots}
+            canonical={canonical}
+        />
+    </head>
+    <body>
+        <Header />
+        <main><slot /></main>
+        <Footer />
+        <JsonLd schema={[organizationSchema, websiteSchema]} />
+    </body>
+</html>

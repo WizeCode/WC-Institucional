@@ -1,0 +1,12 @@
+---
+import { chrome } from "@/site/data/site.data"
+
+/** Provisional: only the copyright. #91 brings the links and contacts. */
+const year = new Date().getFullYear()
+---
+
+<footer class="mx-4 my-8 rounded-md bg-muted px-4 sm:px-8">
+    <div class="container mx-auto py-8 text-[12px] text-muted-foreground">
+        <p>© {year} {chrome.copyright}</p>
+    </div>
+</footer>

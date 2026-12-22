@@ -1,0 +1,25 @@
+---
+/**
+ * Applies the saved theme before the first paint. Reads the same key the
+ * current site writes ("theme": dark, light or system), dark by default.
+ * `data-cfasync` keeps Cloudflare Rocket Loader from deferring it.
+ */
+---
+
+<script is:inline data-cfasync="false">
+    ;(() => {
+        let theme = "dark"
+        try {
+            theme = localStorage.getItem("theme") || theme
+        } catch {
+            // Storage blocked: keep the default.
+        }
+        if (theme === "system")
+            theme = matchMedia("(prefers-color-scheme: dark)").matches
+                ? "dark"
+                : "light"
+        const root = document.documentElement
+        root.classList.add(theme === "light" ? "light" : "dark")
+        root.style.colorScheme = theme === "light" ? "light" : "dark"
+    })()
+</script>

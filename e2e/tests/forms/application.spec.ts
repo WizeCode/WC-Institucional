@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test"
 import { expected } from "../../contract/differences"
+import { requires } from "../../contract/migration"
 import {
     backups,
     deliveries,
@@ -46,7 +47,10 @@ async function fillAll(page: Page, data: Application, file = resume()) {
     await consent(page).check()
 }
 
-test.beforeEach(({ baseURL }) => requireSubmission(baseURL))
+test.beforeEach(({ baseURL }) => {
+    requires(PATH)
+    requireSubmission(baseURL)
+})
 
 test.describe("validação da Candidatura", () => {
     test("mostra o erro de cada campo, inclusive o consentimento", async ({

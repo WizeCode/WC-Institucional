@@ -1,10 +1,13 @@
-// Builds and serves the current site in production mode with fake destinations.
+// Builds and serves one of the sites in production mode with fake destinations.
 // Real values in .env.local never win: the process environment has priority.
+// E2E_TARGET picks the site: `current` is Next (default), `new` is Astro.
 //
 //   npm run e2e:site                  build and serve
 //   npm run e2e:site -- --skip-build  reuse the last build made by this script
 import { spawn } from "node:child_process"
 import { access, rm, writeFile } from "node:fs/promises"
+import { preview } from "astro"
+import { pages } from "../contract/pages.ts"
 import { FAKE_SECRET, REJECT_URL, SITE_URL, STUB_URL } from "./ports.mjs"
 import { startStub } from "./stub.mjs"
 
@@ -16,6 +19,7 @@ const TURNSTILE = {
 }
 const NEXT = "node_modules/next/dist/bin/next"
 const MARKER = ".next/e2e-build"
+const ASTRO_OUTPUT = ".cloudflare/output/v1/config.json"
 
 const env = {
     ...process.env,
@@ -27,6 +31,10 @@ const env = {
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: TURNSTILE.siteKeyPasses,
     TURNSTILE_SECRET_KEY: TURNSTILE.secretPasses,
 }
+
+const target = process.env.E2E_TARGET ?? "current"
+const skipBuild =
+    process.argv.includes("--skip-build") || !!process.env.E2E_SKIP_BUILD
 
 const children = []
 function next(args, extraEnv = {}) {
@@ -70,11 +78,61 @@ async function waitFor(url) {
     throw new Error(`${url} não respondeu`)
 }
 
-await startStub(STUB_URL)
-if (process.argv.includes("--skip-build")) await access(MARKER)
-else await build()
-serve(SITE_URL)
-serve(REJECT_URL, { TURNSTILE_SECRET_KEY: TURNSTILE.secretFails })
-await Promise.all([waitFor(SITE_URL), waitFor(REJECT_URL)])
+/**
+ * Fills the image cache of `next start`. When a browser cancels the first
+ * request for an image, as a test that ends early does, every later request for
+ * it hangs. Only happens with an empty cache, which is always the case in CI.
+ */
+async function warmImages() {
+    const images = new Set()
+    for (const { path } of pages) {
+        const html = await (await fetch(SITE_URL + path)).text()
+        for (const [url] of html.matchAll(/\/_next\/image\?[^"\s]+/g))
+            images.add(url.replaceAll("&amp;", "&"))
+    }
+    const queue = [...images]
+    const worker = async () => {
+        for (let url = queue.pop(); url; url = queue.pop()) {
+            const headers = { Accept: "image/webp" }
+            const response = await fetch(SITE_URL + url, { headers })
+            await response.arrayBuffer()
+        }
+    }
+    await Promise.all(Array.from({ length: 4 }, worker))
+    console.log(`[e2e] ${images.size} imagens prontas`)
+}
+
+async function startCurrent() {
+    if (skipBuild) await access(MARKER)
+    else await build()
+    serve(SITE_URL)
+    serve(REJECT_URL, { TURNSTILE_SECRET_KEY: TURNSTILE.secretFails })
+    await Promise.all([waitFor(SITE_URL), waitFor(REJECT_URL)])
+    await warmImages()
+}
+
+/** The Preview build, in the Workers runtime: built as Workers Builds does. */
+async function startNew() {
+    if (skipBuild) await access(ASTRO_OUTPUT)
+    else {
+        const child = spawn(
+            process.execPath,
+            ["node_modules/astro/bin/astro.mjs", "build"],
+            {
+                env: { ...env, CLOUDFLARE_PREVIEW_BUILD: "true" },
+                stdio: ["ignore", "inherit", "inherit"],
+            }
+        )
+        children.push(child)
+        if ((await new Promise((done) => child.on("exit", done))) !== 0) stop(1)
+    }
+    // Not the CLI: it moves to the background when an AI agent runs it.
+    const { hostname, port } = new URL(SITE_URL)
+    await preview({ server: { host: hostname, port: Number(port) } })
+    await waitFor(`${SITE_URL}/cases`)
+}
+
+await startStub(STUB_URL, target)
+await (target === "new" ? startNew() : startCurrent())
 console.log(`[e2e] pronto: site ${SITE_URL}, simulador ${STUB_URL}`)
 process.send?.("ready")

@@ -1,0 +1,59 @@
+---
+import Badge from "@/site/components/ui/badge.astro"
+import ButtonLink from "@/site/components/ui/button-link.astro"
+import RichText from "@/site/components/ui/rich-text.astro"
+
+/**
+ * Whole page for a route whose content is not ready.
+ * The slot takes the media shown beside the text, such as `<Terminal>`.
+ */
+export interface UnderConstructionData {
+    badge: string
+    /** Accepts `*accent*`. */
+    title: string
+    /** Accepts `*accent*` and `_emphasis_`. */
+    description: string
+    primaryLink: { label: string; href: string }
+    secondaryLink: { label: string; href: string }
+}
+
+interface Props {
+    data: UnderConstructionData
+}
+
+const { badge, title, description, primaryLink, secondaryLink } =
+    Astro.props.data
+---
+
+<section class="px-8">
+    <div
+        class="container mx-auto flex w-full flex-col items-center gap-10 py-12 sm:py-32 lg:flex-row lg:gap-20"
+    >
+        <div
+            class="mx-auto flex flex-1 flex-col items-center text-center md:ml-auto lg:ml-0 lg:max-w-3xl lg:items-start lg:text-left"
+        >
+            <Badge variant="outline">{badge}</Badge>
+            <h1
+                class="my-6 text-2xl font-bold text-pretty lg:text-3xl xl:text-4xl"
+            >
+                <RichText text={title} />
+            </h1>
+            <p class="mb-8 max-w-xl text-muted-foreground lg:text-xl">
+                <RichText text={description} />
+            </p>
+            <div
+                class="flex w-full flex-col gap-2 sm:flex-row sm:justify-center lg:justify-start"
+            >
+                <ButtonLink href={primaryLink.href} class="w-full sm:w-auto">
+                    {primaryLink.label}
+                </ButtonLink>
+                <ButtonLink href={secondaryLink.href} variant="outline">
+                    {secondaryLink.label}
+                </ButtonLink>
+            </div>
+        </div>
+        <div class="flex w-full flex-1 justify-center lg:justify-end">
+            <slot />
+        </div>
+    </div>
+</section>
