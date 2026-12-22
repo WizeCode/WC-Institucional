@@ -40,23 +40,38 @@ export function SecurityCheck({
     const [status, setStatus] = useState<Status>({ type: "checking" })
     const [isSlow, setIsSlow] = useState(false)
     const [isInteractive, setIsInteractive] = useState(false)
+    const [isWaitingForClick, setIsWaitingForClick] = useState(false)
 
     useEffect(() => {
         if (status.type !== "checking") return
         const indicator = setTimeout(() => setIsSlow(true), INDICATOR_DELAY_MS)
+        return () => clearTimeout(indicator)
+    }, [status.type])
+
+    // A checkbox on the screen is an answer: the visitor may take any time.
+    useEffect(() => {
+        if (status.type !== "checking" || isWaitingForClick) return
         const limit = setTimeout(
             () => setStatus({ type: "failed", cause: "blocked" }),
             TIMEOUT_MS
         )
-        return () => {
-            clearTimeout(indicator)
-            clearTimeout(limit)
-        }
-    }, [status.type])
+        return () => clearTimeout(limit)
+    }, [status.type, isWaitingForClick])
 
     function fail(cause: Cause, code?: string) {
         setStatus({ type: "failed", cause, code })
         onToken(null)
+    }
+
+    function askForClick() {
+        setIsInteractive(true)
+        setIsWaitingForClick(true)
+        // On a slow network the checkbox may come after the warning.
+        setStatus((current) =>
+            current.type === "failed" && current.cause === "blocked"
+                ? { type: "checking" }
+                : current
+        )
     }
 
     // `onBeforeInteractive` runs before the checkbox is drawn, so the container
@@ -98,7 +113,8 @@ export function SecurityCheck({
             <Turnstile
                 siteKey={TURNSTILE_SITE_KEY}
                 options={{ appearance: "interaction-only", size: "flexible" }}
-                onBeforeInteractive={() => setIsInteractive(true)}
+                onBeforeInteractive={askForClick}
+                onAfterInteractive={() => setIsWaitingForClick(false)}
                 onSuccess={(token) => {
                     setStatus({ type: "passed" })
                     onToken(token)
@@ -106,6 +122,7 @@ export function SecurityCheck({
                 onExpire={() => {
                     setStatus({ type: "checking" })
                     setIsSlow(false)
+                    setIsWaitingForClick(false)
                     onToken(null)
                 }}
                 onError={(code) => fail("error", code)}

@@ -85,6 +85,11 @@ export const differences = {
         before: true,
         after: false,
     }),
+    warnsWhileWaitingForClick: define({
+        reason: "Depois de 15 segundos, o site antigo dizia que a verificação de segurança foi bloqueada, mesmo com a caixa do Turnstile na tela esperando o clique. O site novo só avisa quando não há resposta (#100).",
+        before: true,
+        after: false,
+    }),
     sitemapPaths: define({
         reason: "O sitemap passa a listar todas as páginas indexáveis (#86, SEO).",
         before: ["/", "/contato", "/trabalhe-conosco"],
