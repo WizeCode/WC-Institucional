@@ -17,12 +17,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
             priority: 0.8,
         },
         {
-            url: `${BASE_URL}/chat`,
-            lastModified: new Date(),
-            changeFrequency: "monthly",
-            priority: 0.7,
-        },
-        {
             url: `${BASE_URL}/trabalhe-conosco`,
             lastModified: new Date(),
             changeFrequency: "monthly",

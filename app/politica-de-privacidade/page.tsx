@@ -17,8 +17,7 @@ export default function Page() {
                 Ituiutaba-MG, CEP 38.300-134. Esta Política de Privacidade
                 aplica-se a todas as interações realizadas em nosso website
                 www.wizecode.com.br e nos serviços digitais nele
-                disponibilizados: navegação geral, formulário de contato e
-                assistente virtual de briefing (&quot;Wizard&quot;).
+                disponibilizados: navegação geral e formulário de contato.
             </p>
             <p>
                 Ao acessar e utilizar nosso website, você reconhece e concorda
@@ -73,7 +72,7 @@ export default function Page() {
                     <strong>Base legal:</strong> legítimo interesse da WizeCode
                     em manter e aprimorar seu website (art. 7º, IX, LGPD). Você
                     pode se opor a esse tratamento a qualquer momento — ver
-                    seção 7.
+                    seção 6.
                 </li>
                 <li>
                     <strong>Retenção:</strong> conforme a configuração de
@@ -86,8 +85,8 @@ export default function Page() {
             <p>
                 Utilizamos o serviço Cloudflare Turnstile para distinguir
                 acessos humanos de automatizados (bots) em nosso formulário de
-                contato e assistente virtual, processando sinais técnicos do seu
-                navegador e dispositivo.
+                contato, processando sinais técnicos do seu navegador e
+                dispositivo.
             </p>
             <ul>
                 <li>
@@ -131,52 +130,7 @@ export default function Page() {
                 </li>
             </ul>
 
-            <h3>2.4 Assistente virtual de briefing (&quot;Wizard&quot;)</h3>
-            <p>
-                Ao conversar com o Wizard, coletamos o conteúdo da conversa (o
-                briefing do seu projeto) e, caso você opte por solicitar uma
-                proposta ao final, seu nome, e-mail e WhatsApp.
-            </p>
-            <ul>
-                <li>
-                    <strong>Finalidade:</strong> estruturar as informações do
-                    seu projeto em um briefing para que nossa equipe comercial
-                    possa preparar uma proposta.
-                </li>
-                <li>
-                    <strong>Base legal:</strong> execução de procedimentos
-                    preliminares relacionados a um possível contrato, mediante
-                    sua iniciativa ao usar o assistente e, para os dados de
-                    contato, seu consentimento explícito ao preenchê-los e
-                    enviá-los (art. 7º, V e I, LGPD).
-                </li>
-                <li>
-                    <strong>Processamento por terceiros e IA:</strong> para
-                    gerar as respostas do Wizard, o conteúdo da conversa é
-                    processado por serviços de inteligência artificial de
-                    terceiros, contratados por meio da plataforma OpenRouter.
-                    Esse processamento pode envolver o{" "}
-                    <strong>envio de dados para fora do Brasil</strong> — ver
-                    seção 6, &quot;Transferência Internacional de Dados&quot;.
-                </li>
-                <li>
-                    <strong>Compartilhamento:</strong> o briefing final e seus
-                    dados de contato são enviados para nossa infraestrutura
-                    interna de automação (n8n), que os direciona à nossa equipe
-                    comercial.
-                </li>
-                <li>
-                    <strong>Retenção:</strong> até 24 meses após o último
-                    contato, caso não se converta em um projeto contratado.
-                    Registros de execução mantidos internamente no n8n são
-                    eliminados automaticamente ao final desse prazo; registros
-                    que avancem para nosso sistema comercial e não se convertam
-                    em contrato são removidos mediante solicitação ou revisão
-                    periódica da nossa equipe.
-                </li>
-            </ul>
-
-            <h3>2.5 Hospedagem e desempenho técnico</h3>
+            <h3>2.4 Hospedagem e desempenho técnico</h3>
             <p>
                 Nosso website é hospedado na Vercel, que coleta métricas
                 técnicas agregadas de desempenho (como tempo de carregamento das
@@ -201,13 +155,12 @@ export default function Page() {
                 uso ficam associados apenas a uma sessão temporária, mantida
                 somente na memória do navegador. O único cookie técnico em uso é
                 o do Cloudflare Turnstile, estritamente necessário para a
-                proteção contra bots do formulário de contato e do assistente
-                virtual.
+                proteção contra bots do formulário de contato.
             </p>
             <p>
                 Ainda assim, como a análise de navegação é feita com base em
                 legítimo interesse (seção 2.1), você pode se opor a esse
-                tratamento a qualquer momento pelo canal indicado na seção 7
+                tratamento a qualquer momento pelo canal indicado na seção 6
                 (&quot;Direitos dos Titulares dos Dados&quot;).
             </p>
 
@@ -219,10 +172,8 @@ export default function Page() {
                         Fornecedores que nos auxiliam na operação do website
                     </strong>
                     , atuando em nosso nome e sob nossas instruções: PostHog
-                    (análise de navegação), Cloudflare (proteção contra bots),
-                    Vercel (hospedagem) e provedores de inteligência artificial
-                    contratados via OpenRouter (processamento das conversas do
-                    assistente virtual);
+                    (análise de navegação), Cloudflare (proteção contra bots) e
+                    Vercel (hospedagem);
                 </li>
                 <li>
                     <strong>
@@ -250,31 +201,7 @@ export default function Page() {
                 responsáveis. Recomendamos a leitura atenta dessas políticas.
             </p>
 
-            <h2>6. Transferência Internacional de Dados</h2>
-            <p>
-                Como descrito na seção 2.4, o assistente virtual Wizard utiliza
-                serviços de inteligência artificial de terceiros para funcionar,
-                contratados por meio da plataforma OpenRouter. Isso pode
-                envolver o processamento do conteúdo da sua conversa por
-                infraestrutura localizada fora do Brasil, incluindo países que
-                ainda não possuem decisão de adequação da Autoridade Nacional de
-                Proteção de Dados (ANPD).
-            </p>
-            <p>
-                Essa transferência é amparada pelo art. 33, IX, da LGPD, que
-                permite a transferência internacional de dados quando necessária
-                para atender à hipótese do art. 7º, V, da mesma lei — execução
-                de procedimentos preliminares relacionados a um possível
-                contrato, realizados por sua própria iniciativa ao usar o
-                assistente virtual para solicitar uma proposta. Por se tratar
-                dessa hipótese, e não da hipótese de consentimento (art. 33,
-                VIII), essa transferência não depende de um consentimento
-                específico e destacado — a transparência sobre a operação,
-                fornecida nesta seção, é suficiente. Ao optar por usar o Wizard,
-                você está ciente de que essa transferência ocorre.
-            </p>
-
-            <h2>7. Direitos dos Titulares dos Dados</h2>
+            <h2>6. Direitos dos Titulares dos Dados</h2>
             <p>Você tem direito a:</p>
             <ul>
                 <li>
@@ -300,7 +227,7 @@ export default function Page() {
                 <strong>15 dias</strong>, conforme a natureza do pedido.
             </p>
 
-            <h2>8. Segurança dos Dados</h2>
+            <h2>7. Segurança dos Dados</h2>
             <p>
                 Implementamos medidas técnicas e organizacionais para proteger
                 seus dados pessoais contra acesso não autorizado, alteração,
@@ -309,7 +236,7 @@ export default function Page() {
                 segurança relevantes, conforme exigido pela legislação.
             </p>
 
-            <h2>9. Canal de Comunicação sobre Proteção de Dados</h2>
+            <h2>8. Canal de Comunicação sobre Proteção de Dados</h2>
             <p>
                 A WizeCode se enquadra como agente de tratamento de pequeno
                 porte, nos termos da Resolução CD/ANPD nº 2/2022, e por isso
@@ -324,21 +251,21 @@ export default function Page() {
                 tratamento: <strong>contato@wizecode.com.br</strong>.
             </p>
 
-            <h2>10. Retenção de Dados</h2>
+            <h2>9. Retenção de Dados</h2>
             <p>
-                Dados coletados pelo formulário de contato e pelo assistente
-                virtual Wizard que não resultem em um projeto contratado são
-                mantidos por até <strong>24 meses</strong> após o último
-                contato, e então eliminados. Os registros de execução mantidos
-                em nossa infraestrutura interna de automação (n8n) são
-                eliminados automaticamente ao fim desse prazo; os registros
-                mantidos em nosso sistema comercial são removidos mediante
-                solicitação do titular ou revisão periódica da nossa equipe.
-                Dados de clientes com contrato ativo seguem prazos próprios,
-                vinculados a obrigações fiscais, contratuais e civis aplicáveis.
+                Dados coletados pelo formulário de contato que não resultem em
+                um projeto contratado são mantidos por até{" "}
+                <strong>24 meses</strong> após o último contato, e então
+                eliminados. Os registros de execução mantidos em nossa
+                infraestrutura interna de automação (n8n) são eliminados
+                automaticamente ao fim desse prazo; os registros mantidos em
+                nosso sistema comercial são removidos mediante solicitação do
+                titular ou revisão periódica da nossa equipe. Dados de clientes
+                com contrato ativo seguem prazos próprios, vinculados a
+                obrigações fiscais, contratuais e civis aplicáveis.
             </p>
 
-            <h2>11. Alterações nesta Política</h2>
+            <h2>10. Alterações nesta Política</h2>
             <p>
                 Esta Política de Privacidade pode ser atualizada periodicamente.
                 A versão mais atual será sempre publicada em nosso website, com
@@ -346,7 +273,7 @@ export default function Page() {
                 regularmente.
             </p>
 
-            <h2>12. Contato</h2>
+            <h2>11. Contato</h2>
             <p>
                 Dúvidas ou solicitações relacionadas a esta política podem ser
                 enviadas para contato@wizecode.com.br.

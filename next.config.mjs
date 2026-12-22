@@ -20,6 +20,12 @@ const nextConfig = {
         ],
     },
     allowedDevOrigins: ['192.168.100.150'],
+    async redirects() {
+        return [
+            // Old links to the retired AI chat.
+            { source: "/chat", destination: "/contato", permanent: true },
+        ]
+    },
     async headers() {
         return [
             {
