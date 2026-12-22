@@ -14,9 +14,11 @@ const { title, description, robots, canonical } = Astro.props
 const { name, titleSuffix, keywords, sharing } = siteMetadata
 const absolute = (path: string) => new URL(path, Astro.site).href
 const image = absolute(sharing.image.path)
+const isIndexable = !robots.includes("noindex")
 ---
 
-<title>{`${title}${titleSuffix}`}</title>
+{/* The home page is called by the site name alone. */}
+<title>{title === name ? name : `${title}${titleSuffix}`}</title>
 <meta name="description" content={description} />
 <link rel="author" href={absolute("/")} />
 <meta name="author" content={name} />
@@ -24,6 +26,14 @@ const image = absolute(sharing.image.path)
 <meta name="creator" content={name} />
 <meta name="publisher" content={name} />
 <meta name="robots" content={robots} />
+{
+    isIndexable && (
+        <meta
+            name="googlebot"
+            content="index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1"
+        />
+    )
+}
 {canonical && <link rel="canonical" href={absolute(canonical)} />}
 
 <meta property="og:title" content={sharing.title} />

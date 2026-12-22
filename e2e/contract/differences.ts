@@ -21,6 +21,21 @@ export const differences = {
         current: { open: null, close: "Close" },
         new: { open: "Abrir menu", close: "Fechar menu" },
     }),
+    carouselNames: define({
+        reason: "Os botões do carrossel tinham nome em inglês. O site novo usa português, sem mudar o visual (#93).",
+        current: { previous: "Previous slide", next: "Next slide" },
+        new: { previous: "Case anterior", next: "Próximo case" },
+    }),
+    stackTitle: define({
+        reason: "O título da seção de tecnologias tinha um acento errado (#93).",
+        current: "Técnologias confiáveis",
+        new: "Tecnologias confiáveis",
+    }),
+    landingPagePicture: define({
+        reason: "A imagem de Landing Page na seção de Serviços aponta para um arquivo que não existe. O site novo mostra a imagem certa (#93).",
+        current: "quebrada",
+        new: "carregada",
+    }),
     contactUtm: define({
         reason: "O contato passa a levar a UTM da sessão (#86, Formulários).",
         current: false,

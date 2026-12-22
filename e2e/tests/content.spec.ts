@@ -1,8 +1,13 @@
-import { expected } from "../contract/differences"
+import { differences, expected } from "../contract/differences"
 import { requires } from "../contract/migration"
 import { notFoundPage, pages } from "../contract/pages"
 import { open, settle } from "../support/page"
 import { expect, test } from "../support/test"
+
+function restore(lines: string[], shown: string, original: string) {
+    expect(lines).toContain(shown)
+    lines[lines.indexOf(shown)] = original
+}
 
 /**
  * A screenshot tolerates a few pixels, and a changed word can hide there.
@@ -15,16 +20,34 @@ for (const contract of [...pages, notFoundPage]) {
         await settle(page, contract)
         const text = await page.locator("body").innerText()
         // Repeated lines come from the looping logo strip.
-        const lines = new Set(
-            text
-                .split("\n")
-                .map((line) => line.replace(/\s+/g, " ").trim())
-                .filter(Boolean)
-        )
+        const lines = [
+            ...new Set(
+                text
+                    .split("\n")
+                    .map((line) => line.replace(/\s+/g, " ").trim())
+                    .filter(Boolean)
+            ),
+        ]
+        if (contract.path === "/") {
+            // The reference is the current site: these lines must have the
+            // value expected here, and are then compared as the original ones.
+            const names = expected("carouselNames")
+            restore(
+                lines,
+                expected("stackTitle"),
+                differences.stackTitle.current
+            )
+            restore(
+                lines,
+                names.previous,
+                differences.carouselNames.current.previous
+            )
+            restore(lines, names.next, differences.carouselNames.current.next)
+        }
         const suffix = contract.ownText
             ? expected("privacyPolicySnapshots")
             : ""
-        expect(`${[...lines].join("\n")}\n`).toMatchSnapshot([
+        expect(`${lines.join("\n")}\n`).toMatchSnapshot([
             "text",
             `${contract.slug}${suffix}.txt`,
         ])
