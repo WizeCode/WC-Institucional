@@ -22,7 +22,12 @@ O repositório é público: nada de segredo, URL de webhook ou dado pessoal aqui
 
 ## Decisões
 
-**`www` por rota, não por domínio personalizado.** O painel não aceita um domínio personalizado onde já existe um CNAME, e apagar o registro abriria uma janela sem DNS. Como o `www` já tem proxy, uma [rota](https://developers.cloudflare.com/workers/configuration/routing/routes/) `www.wizecode.com.br/*` põe o Worker na frente sem mexer no DNS, e apagá-la devolve o site à Vercel. O `cf deploy` não remove rotas criadas fora do `cloudflare.config.ts`.
+**`www` por rota, não por domínio personalizado.** O painel não aceita um domínio personalizado onde já existe um CNAME, e apagar o registro abriria uma janela sem DNS. Como o `www` já tem proxy, uma [rota](https://developers.cloudflare.com/workers/configuration/routing/routes/) `www.wizecode.com.br/*` põe o Worker na frente sem mexer no DNS, e apagá-la devolve o site à Vercel. Um novo deploy não mexe nela (abaixo).
+
+**A rota nasce no painel e entra no repositório depois da virada.** No `cf` 1.3.0, o instalado, o deploy só grava rotas quando o `cloudflare.config.ts` declara alguma; sem declaração, nenhuma chamada altera as existentes (`node_modules/cf/dist/upload-error-6d884e8a.mjs`, função `Cs`: `a.length>0&&f.push(ns(…))`, em que `a` são as rotas da configuração). A documentação do Wrangler, de onde vem esse código, [diz o mesmo](https://developers.cloudflare.com/workers/wrangler/configuration/#source-of-truth): sem rotas no arquivo, elas são geridas só pelo painel. O passo 13 prova isso antes de o DNS mudar.
+
+- **Durante a virada, no painel.** Se a rota estivesse no repositório, o passo 8 já trocaria o `www`, e um deploy recriaria a rota apagada para voltar ao site antigo.
+- **Depois, no repositório (passo 22).** Após o passo 15 não há origem atrás do `www`: uma rota apagada por engano no painel derruba o site. Declarada, ela volta no deploy seguinte e fica visível em revisão. Como a rota já existe nessa hora, declarar não antecipa nada, e [rotas não valem para Previews](https://developers.cloudflare.com/workers/previews/).
 
 **Tempo fora do ar esperado: nenhum.** Por até cerca de um minuto, visitantes podem receber o site antigo ou o novo. Quem estiver com um formulário do site antigo aberto na hora da troca verá erro ao enviar. Prefira um horário de pouco movimento.
 
@@ -34,7 +39,7 @@ O repositório é público: nada de segredo, URL de webhook ou dado pessoal aqui
 
 | Opção | PR de fork | Outras branches | Manutenção |
 | --- | --- | --- | --- |
-| **Prévias do Workers Builds, com trava de branch** | Sem segredo no GitHub. A documentação fala em push no repositório conectado e não cita forks: testar (passo 13) | Cada push inicia um build que termina sem publicar | Só configuração no painel |
+| **Prévias do Workers Builds, com trava de branch** | Sem segredo no GitHub. A documentação fala em push no repositório conectado e não cita forks: testar (passo 14) | Cada push inicia um build que termina sem publicar | Só configuração no painel |
 | Prévias sem trava | Igual | Todas publicam; com `--preview-name staging`, sobrescrevem o staging | Nenhuma |
 | Deploy Hook para a `development` | A URL é um segredo e exige outro sistema para chamá-la | Nenhuma | Um segredo e um workflow a mais |
 | GitHub Actions | `pull_request` de fork não recebe segredos, mas o token da Cloudflare passa a morar no GitHub | Controladas no workflow | Token para guardar e trocar |
@@ -62,7 +67,7 @@ Nada aqui muda o site público.
 
 | # | Quem | Ação | Como conferir | Como desfazer |
 | --- | --- | --- | --- | --- |
-| 1 | Pedro | Aprovar o staging em um comentário no #100 e escolher dia e horário | Comentário no ticket | – |
+| 1 | Pedro | **Parcialmente feito.** Staging aprovado (`734f12d`), com registro no #100. Falta escolher dia e horário | Dia e horário em um comentário no ticket | – |
 | 2 | Agente | Salvar fora do repositório a lista de registros DNS e as regras da zona. Rodar `npm run check:staging` | Arquivo salvo; staging igual ao build | – |
 | 3 | Pedro | Em Worker `wizecode-institucional` > Settings > Variables and Secrets (Production), criar os segredos `N8N_WEBHOOK_URL` (o atual, sem barra no fim), `TURNSTILE_SECRET_KEY` (do widget do site) e `N8N_WEBHOOK_SECRET` com um **valor errado de propósito**, para o passo 9 | Os três nomes aparecem na lista | Apagar os segredos |
 | 4 | Agente | Teste do alerta de falha (abaixo) | Alerta recebido no WhatsApp | Apagar a cópia do fluxo |
@@ -102,20 +107,21 @@ Se algo falhar, pare aqui: nenhum visitante foi afetado.
 | 10 | Agente | Incluir `http.host eq "www.wizecode.com.br"` na mesma regra de configuração do teste | HTML do `www` sem `rocket-loader` nem `email-decode`; site atual normal | Voltar a expressão anterior |
 | 11 | Pedro | Confirmar a troca em uma frase | – | – |
 | 12 | Agente | Criar a rota `www.wizecode.com.br/*` para o Worker | `npm run check:production`; resposta sem `x-vercel-id` | **Apagar a rota**: o site antigo volta em segundos |
-| 13 | Agente e Pedro | Um contato `TESTE Virada` com UTM pelo `www`. Um PR inofensivo vindo de um fork, com a branch chamada `development` | Linha na planilha, apagada depois. Nenhum build do fork no Workers Builds | Se o formulário falhar, apagar a rota. Se o fork gerar build, desligar as prévias |
-| 14 | Agente | Trocar, no mesmo registro, o conteúdo do `www` para `AAAA 100::`, com proxy. Ele deixa de depender do domínio sem `www` | `www` normal | Voltar o CNAME |
-| 15 | Agente | Criar a regra de redirecionamento 301 de `wizecode.com.br` para `https://www.wizecode.com.br`, com caminho e query. Depois, trocar o registro do domínio sem `www` para `AAAA 100::`, com proxy | `https://wizecode.com.br/contato?a=1` responde 301 da Cloudflare para o mesmo caminho no `www`. Por até 10 min a Vercel ainda responde a alguns, com o mesmo destino | Voltar o CNAME da Vercel, sem proxy, e desativar a regra |
-| 16 | Agente | Comparar MX, SPF, DKIM e DMARC do domínio, de `envios` e de `send` com a lista do passo 2. **Não tocar neles** | Nenhuma diferença; Pedro envia e recebe um e-mail | Restaurar pela lista |
+| 13 | Agente | Provar que a rota sobrevive a um deploy, com a origem antiga ainda no DNS: em Worker > Deployments, refazer o último build da `main` | Versão nova ativa; a rota continua em Domains & Routes; `npm run check:production` passa; resposta sem `x-vercel-id` | Se a rota sumir, o `www` volta sozinho à Vercel. **Pare: o passo 15 só acontece se este passar** |
+| 14 | Agente e Pedro | Um contato `TESTE Virada` com UTM pelo `www`. Um PR inofensivo vindo de um fork, com a branch chamada `development` | Linha na planilha, apagada depois. Nenhum build do fork no Workers Builds | Se o formulário falhar, apagar a rota. Se o fork gerar build, desligar as prévias |
+| 15 | Agente | Só com o passo 13 aprovado: trocar, no mesmo registro, o conteúdo do `www` para `AAAA 100::`, com proxy. Ele deixa de depender do domínio sem `www` | `www` normal | Voltar o CNAME |
+| 16 | Agente | Criar a regra de redirecionamento 301 de `wizecode.com.br` para `https://www.wizecode.com.br`, com caminho e query. Depois, trocar o registro do domínio sem `www` para `AAAA 100::`, com proxy | `https://wizecode.com.br/contato?a=1` responde 301 da Cloudflare para o mesmo caminho no `www`. Por até 10 min a Vercel ainda responde a alguns, com o mesmo destino | Voltar o CNAME da Vercel, sem proxy, e desativar a regra |
+| 17 | Agente | Comparar MX, SPF, DKIM e DMARC do domínio, de `envios` e de `send` com a lista do passo 2. **Não tocar neles** | Nenhuma diferença; Pedro envia e recebe um e-mail | Restaurar pela lista |
 
 ### Fechar
 
 | # | Quem | Ação | Como conferir | Como desfazer |
 | --- | --- | --- | --- | --- |
-| 17 | Pedro | Com o `www` estável, trocar a credencial: gerar um valor novo (`openssl rand -hex 32`), salvar na credencial dos webhooks no n8n e, logo em seguida, em `N8N_WEBHOOK_SECRET` no Worker. Não despublicar nem editar o fluxo | Um contato e uma Candidatura `TESTE Virada` chegam às planilhas, sem e-mail de backup, e são apagados | Não volte ao valor exposto: gere outro. Enquanto os dois lados divergirem, os envios chegam por e-mail |
-| 18 | Agente | Rodar rotas e SEO contra o `www`: `E2E_BASE_URL=https://www.wizecode.com.br npm run test:e2e:routes`. Só leitura | Só as falhas da zona descritas em `docs/TESTING.md` (HSTS e `robots.txt`) | – |
-| 19 | Agente | Criar a tag `v2.0.0` no merge da `main` e a release | Tag no commit publicado | Apagar a tag |
-| 20 | Pedro | Reenviar `https://www.wizecode.com.br/sitemap.xml` no Search Console. No Web Analytics, ver visitas do `www` | Sitemap aceito; visitas do dia | – |
-| 21 | Agente | PR com a configuração nova em `docs/TESTING.md`; critérios marcados no #97 e no #100 | – | – |
+| 18 | Pedro | Com o `www` estável, trocar a credencial: gerar um valor novo (`openssl rand -hex 32`), salvar na credencial dos webhooks no n8n e, logo em seguida, em `N8N_WEBHOOK_SECRET` no Worker. Não despublicar nem editar o fluxo | Um contato e uma Candidatura `TESTE Virada` chegam às planilhas, sem e-mail de backup, e são apagados | Não volte ao valor antigo; gere outro. Enquanto os dois lados divergirem, os envios chegam por e-mail |
+| 19 | Agente | Rodar rotas e SEO contra o `www`: `E2E_BASE_URL=https://www.wizecode.com.br npm run test:e2e:routes`. Só leitura | Só as falhas da zona descritas em `docs/TESTING.md` (HSTS e `robots.txt`) | – |
+| 20 | Agente | Criar a tag `v2.0.0` no merge da `main` e a release | Tag no commit publicado | Apagar a tag |
+| 21 | Pedro | Reenviar `https://www.wizecode.com.br/sitemap.xml` no Search Console. No Web Analytics, ver visitas do `www` | Sitemap aceito; visitas do dia | – |
+| 22 | Agente | PR com a configuração nova em `docs/TESTING.md` e a rota no `cloudflare.config.ts`, só para produção: `triggers: isPreview ? [] : [triggers.fetch({ pattern: "www.wizecode.com.br/*", zone: "wizecode.com.br" })]`. Antes do merge na `main`, conferir que o token do Workers Builds tem Workers Routes (edit) na zona. Marcar os critérios no #97 e no #100 | Depois do deploy: uma só rota em Domains & Routes e `npm run check:production` | Reverter o PR; a rota do painel continua. Para voltar ao site antigo daqui em diante, reverter antes de apagar a rota |
 
 O Preview de staging não muda durante a virada.
 
@@ -126,11 +132,11 @@ Não há reserva planejada na Vercel. A volta abaixo só existe enquanto a últi
 | Momento | Volta possível |
 | --- | --- |
 | Até o passo 11 | Total. O site antigo continua no ar; só o passo 10 o altera, ao desligar Rocket Loader e ofuscação de e-mail |
-| Do 12 ao 16 | O site antigo volta ao apagar a rota e restaurar os registros. Os formulários dele ainda funcionam |
-| Depois do 17 | As páginas antigas ainda voltam, mas **os formulários delas deixam de chegar ao n8n**. Prefira corrigir para a frente |
+| Do 12 ao 17 | O site antigo volta ao apagar a rota e restaurar os registros. Os formulários dele ainda funcionam |
+| Depois do 18 | As páginas antigas ainda voltam, mas **os formulários delas deixam de chegar ao n8n**. Prefira corrigir para a frente |
 | Depois do #101 | Nenhuma volta ao site antigo |
 
-**Versões do Worker:** a primeira publicação não tem versão boa anterior; a que existe é o modelo vazio do painel. Nunca volte para ela. Voltar para uma versão anterior ao passo 17 pode trazer junto o segredo antigo: confira com um envio de teste.
+**Versões do Worker:** a primeira publicação não tem versão boa anterior; a que existe é o modelo vazio do painel. Nunca volte para ela. Voltar para uma versão anterior ao passo 18 pode trazer junto o segredo antigo: confira com um envio de teste.
 
 ## Alerta de falha da planilha (#97)
 
