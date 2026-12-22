@@ -34,6 +34,8 @@ referência e continua no ar; o **Astro** (`site/`) é o novo. Decisão em
 - **URLs sem barra final.** `site/integrations/edge-rules.ts` gera os
   redirecionamentos e cabeçalhos dos arquivos estáticos. Rota renderizada sob
   demanda **não** passa por ali e precisa definir os cabeçalhos na resposta.
+- **Formulários:** rota com `formEndpoint()` e entrega por `lib/delivery/`. Dado
+  de visitante nunca vai para log. Ver `docs/FORMS.md`.
 - **Paridade:** entregou uma rota ou parte, apague-a de
   `e2e/contract/migration.ts` e deixe `E2E_TARGET=new npm run test:e2e` verde.
 - **Comandos:** `npm run site:dev`, `site:build`, `site:preview` e

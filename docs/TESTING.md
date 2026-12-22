@@ -36,7 +36,7 @@ Argumentos do Playwright vão depois de `-- --`: `npm run test:e2e:forms -- -- -
 | `E2E_REJECT_URL` | Mesmo site com a chave do Turnstile que sempre reprova |
 | `E2E_WORKERS` | Testes simultâneos por grupo (padrão: 4) |
 
-O site testado precisa apontar o n8n para `<stub>/webhook` com o segredo falso de [`e2e/site/ports.mjs`](../e2e/site/ports.mjs).
+O site testado precisa apontar o n8n para `<stub>/webhook` (no site novo, `<stub>/webhook/staging`) com o segredo falso de [`e2e/site/ports.mjs`](../e2e/site/ports.mjs).
 
 ## Travas de envio
 
@@ -51,7 +51,9 @@ Rotas e SEO podem rodar contra a produção, só leitura. Lá, quatro testes fal
 
 [`e2e/site/stub.mjs`](../e2e/site/stub.mjs) faz o papel do n8n e do PostHog, que hoje guarda o backup dos envios. Ele registra o que chegou e simula erro (500) ou indisponibilidade (conexão derrubada). O comportamento é escolhido por e-mail do visitante, e por isso os testes rodam em paralelo.
 
-No site novo o backup passa a ser um e-mail. O ticket que o implementar completa a leitura dele em `backups()`, em [`e2e/support/destinations.ts`](../e2e/support/destinations.ts); até lá, esses testes falham de propósito com `E2E_TARGET=new`.
+No site novo o backup é um e-mail. O runtime local não envia: grava cada mensagem em `.cloudflare/tmp/email`, e [`e2e/site/mailbox.mjs`](../e2e/site/mailbox.mjs) lê esses arquivos para `backups()`. A falha do e-mail não é escolhida por visitante: o teste de falha total abre a página em outra porta, onde o binding só aceita outro destinatário.
+
+O site novo sobe em três portas: a normal, a do Turnstile que reprova e a sem e-mail. Cada uma é um processo, porque os segredos valem para o processo inteiro.
 
 ## Diferenças esperadas
 
@@ -77,7 +79,7 @@ Quem publica é o Workers Builds, da Cloudflare: cada push em `feature/migracao-
 
 "Branch de produção" é só o nome do campo: o comando de deploy cria um Preview, e nada vai para produção. Ligar os builds de prévia não serve, porque eles valem para todas as branches, sem filtro. A `main` não é acompanhada até a virada.
 
-O `cf` recusa publicar um build de Preview em produção e o contrário; o CI confere essa trava. O Preview não herda variáveis nem segredos da produção.
+O `cf` recusa publicar um build de Preview em produção e o contrário; o CI confere essa trava. O Preview não herda variáveis nem segredos da produção; o que ele precisa está em [`FORMS.md`](FORMS.md).
 
 O Node vem do `.nvmrc`, o mesmo do CI. Depois da publicação, no mesmo commit, rode `npm run site:check-staging`: ele confere o endereço real, incluindo `noindex` e se a versão no ar é a deste build.
 

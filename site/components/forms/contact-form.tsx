@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react"
+import { useState, type ReactNode } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Controller, useForm } from "react-hook-form"
 import { Button } from "@/components/ui/button"
@@ -129,7 +129,7 @@ export function ContactForm({
     const [checkKey, setCheckKey] = useState(0)
     const [failure, setFailure] = useState<FormFailure | null>(null)
     const [typedValues] = useState(readTypedValues)
-    const lastDelivered = useRef("")
+    const [lastDelivered, setLastDelivered] = useState("")
 
     const {
         register,
@@ -146,7 +146,7 @@ export function ContactForm({
         const content = JSON.stringify({ ...values, ...readUtm() })
         // The fields stay filled after a success: a second click on the same
         // message must not become a second Lead.
-        if (content === lastDelivered.current) return
+        if (content === lastDelivered) return
 
         const result = await postForm(
             "/api/contato",
@@ -158,7 +158,7 @@ export function ContactForm({
         setCheckKey((key) => key + 1)
 
         if (result.success) {
-            lastDelivered.current = content
+            setLastDelivered(content)
             setFailure(null)
         } else {
             setFailure(result.reason)
@@ -254,9 +254,17 @@ export function ContactForm({
                                 aria-invalid={!!errors.servico}
                                 data-private
                             >
+                                {/* Radix leaves an initial value blank in
+                                    HTML that came from the server. */}
                                 <SelectValue
                                     placeholder={fields.service.placeholder}
-                                />
+                                >
+                                    {
+                                        servicoOptions.find(
+                                            ({ value }) => value === field.value
+                                        )?.label
+                                    }
+                                </SelectValue>
                             </SelectTrigger>
                             <SelectContent>
                                 {servicoOptions.map((option) => (
