@@ -16,8 +16,6 @@ const pending = {
     "/servicos/automacoes": 95,
     "/contato": 94,
     "/trabalhe-conosco": 96,
-    "/politica-de-privacidade": 92,
-    "/termos-de-uso": 92,
     carousel: 93,
     faq: 93,
     "sharing image": 98,

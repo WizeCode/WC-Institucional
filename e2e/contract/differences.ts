@@ -57,8 +57,8 @@ export const differences = {
             "/termos-de-uso",
         ],
     }),
-    legalSnapshots: define({
-        reason: "Os textos legais passam a citar as ferramentas do novo site (#86, Documentação).",
+    privacyPolicySnapshots: define({
+        reason: "A política de privacidade passa a descrever as ferramentas e os dados do site novo (#86, Documentação; #92). Os termos de uso não mudam.",
         current: "",
         new: "-new",
     }),
