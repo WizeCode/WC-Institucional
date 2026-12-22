@@ -1,0 +1,13 @@
+---
+import LegalPage from "@/site/components/templates/legal-page.astro"
+import BaseLayout from "@/site/layouts/base-layout.astro"
+import { content, metadata } from "@/site/data/privacy-policy.data"
+---
+
+<BaseLayout
+    title={metadata.title}
+    canonical="/politica-de-privacidade"
+    robots="index, follow"
+>
+    <LegalPage data={content} />
+</BaseLayout>

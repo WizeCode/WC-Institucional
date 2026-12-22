@@ -1,0 +1,22 @@
+---
+import { parseLegalText } from "@/site/lib/legal-text"
+
+/** Inline text of a legal page: `**texto**` is bold, `[texto](/caminho)` links. */
+interface Props {
+    text: string
+}
+
+const parts = parseLegalText(Astro.props.text)
+---
+
+{
+    parts.map(({ text, strong, href }) =>
+        href ? (
+            <a href={href}>{text}</a>
+        ) : strong ? (
+            <strong>{text}</strong>
+        ) : (
+            text
+        )
+    )
+}
