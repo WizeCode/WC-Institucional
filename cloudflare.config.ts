@@ -16,8 +16,8 @@ const BACKUP_EMAIL_TO = "contato@wizecode.com.br"
  *
  * Domains stay out of this file on purpose. With them here, every automatic
  * deploy rewrites the domain and replaces an existing DNS record without asking,
- * which also needs a token with access to the zone. Production gets its own
- * in #100.
+ * which also needs a token with access to the zone. Production will answer
+ * through a route on `www`, which a deploy leaves alone. See docs/CUTOVER.md.
  */
 export default defineConfig(({ isPreview, mode }) => ({
     worker: {
