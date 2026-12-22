@@ -1,7 +1,10 @@
 import { expected } from "../contract/differences"
 import { notFoundPage, pages } from "../contract/pages"
+import { baseURL } from "../support/env"
 import { open, restoreConsent, saveTheme, settle } from "../support/page"
+import { isProduction } from "../support/submission-guard"
 import { expect, test } from "../support/test"
+import { passTurnstile } from "../support/turnstile"
 
 const viewports = {
     desktop: { width: 1440, height: 900 },
@@ -15,6 +18,7 @@ for (const [device, viewport] of Object.entries(viewports)) {
 
             for (const contract of [...pages, notFoundPage]) {
                 test(contract.path, async ({ page }) => {
+                    if (isProduction(baseURL)) await passTurnstile(page)
                     await saveTheme(page, theme)
                     await open(page, contract.path)
                     await settle(page, contract)
