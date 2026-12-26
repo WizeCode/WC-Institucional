@@ -64,7 +64,7 @@ async function servePreview(url, extraEnv = {}) {
         console.error(`[e2e] o site em ${url} parou`)
         stop(1)
     })
-    await waitFor(`${url}/cases`)
+    await waitFor(`${url}/contato`)
 }
 
 /**

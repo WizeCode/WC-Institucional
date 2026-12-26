@@ -25,7 +25,8 @@ export interface PortfolioData {
     badge: string
     title: string
     description: string
-    button: { url: string; text: string }
+    /** Left out on the home, which already shows every Case. */
+    button?: { url: string; text: string }
     projects: Project[]
     projectLinkLabel: string
     previousLabel: string
@@ -67,9 +68,15 @@ const IMAGE_SIZES =
                 {description}
             </p>
         </div>
-        <div>
-            <ButtonLink href={button.url} size="lg">{button.text}</ButtonLink>
-        </div>
+        {
+            button && (
+                <div>
+                    <ButtonLink href={button.url} size="lg">
+                        {button.text}
+                    </ButtonLink>
+                </div>
+            )
+        }
     </div>
 
     <div class="relative w-full">

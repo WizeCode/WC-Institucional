@@ -29,7 +29,6 @@ export const header: HeaderData = {
                 services: Object.values(services),
             },
         },
-        { label: "Cases", href: "/cases" },
         { label: "Trabalhe Conosco", href: "/trabalhe-conosco" },
     ],
     contact: { label: "Entre em contato", href: "/contato" },
@@ -87,7 +86,6 @@ export const footer: FooterData = {
             title: "Empresa",
             links: [
                 { label: "A Wize", href: "/sobre" },
-                { label: "Cases", href: "/cases" },
                 { label: "Trabalhe Conosco", href: "/trabalhe-conosco" },
             ],
         },

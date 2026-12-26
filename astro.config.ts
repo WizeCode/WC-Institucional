@@ -17,13 +17,15 @@ export default defineConfig({
     site: "https://www.wizecode.com.br",
     srcDir: "./site",
     output: "static",
-    // `cases.html`, not `cases/index.html`: the Worker serves it at `/cases`
+    // `contato.html`, not `contato/index.html`: the Worker serves it at `/contato`
     // without redirecting. Must agree with `htmlHandling` in cloudflare.config.ts.
     trailingSlash: "never",
     build: { format: "file" },
     redirects: {
         // Old links to the retired AI chat.
         "/chat": { status: 308, destination: "/contato" },
+        // Temporary: the page comes back if there are full Cases to tell.
+        "/cases": { status: 307, destination: "/#cases" },
     },
     // For `astro dev` in workerd. Dependencies found only on the first request
     // are bundled again midway, which loads React twice; the CommonJS one the

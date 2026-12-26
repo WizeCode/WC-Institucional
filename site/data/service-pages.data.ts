@@ -62,7 +62,7 @@ function content(data: ServiceContent): ServicePageData {
             title: "Clientes que aprovam nosso trabalho",
             description:
                 "Cases de sucesso que refletem nossa expertise e compromisso com a excelência em cada projeto.",
-            button: { url: "/cases", text: "Ver todos os cases" },
+            button: { url: "/#cases", text: "Ver todos os cases" },
             projects: projects.filter(({ id }) => caseIds.has(id)),
             projectLinkLabel: "Acessar website",
             previousLabel: "Case anterior",

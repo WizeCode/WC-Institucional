@@ -15,7 +15,7 @@ const saved = (page: Page) =>
 test("a primeira UTM da sessão é guardada e preservada entre páginas", async ({
     page,
 }) => {
-    await open(page, "/cases")
+    await open(page, "/termos-de-uso")
     expect(await saved(page)).toBeNull()
 
     const first = {
@@ -23,7 +23,7 @@ test("a primeira UTM da sessão é guardada e preservada entre páginas", async 
         utm_medium: "meio",
         utm_campaign: "campanha",
     }
-    await open(page, `/cases?${new URLSearchParams(first)}`)
+    await open(page, `/termos-de-uso?${new URLSearchParams(first)}`)
     expect(await saved(page)).toEqual(first)
 
     await page
@@ -33,14 +33,14 @@ test("a primeira UTM da sessão é guardada e preservada entre páginas", async 
     await expect(page).toHaveURL("/trabalhe-conosco")
     expect(await saved(page)).toEqual(first)
 
-    await open(page, "/cases?utm_source=segunda&utm_medium=outro")
+    await open(page, "/termos-de-uso?utm_source=segunda&utm_medium=outro")
     expect(await saved(page)).toEqual(first)
 })
 
 test("uma UTM incompleta guarda os campos que faltam vazios", async ({
     page,
 }) => {
-    await open(page, "/cases?utm_source=origem")
+    await open(page, "/termos-de-uso?utm_source=origem")
     expect(await saved(page)).toEqual({
         utm_source: "origem",
         utm_medium: "",

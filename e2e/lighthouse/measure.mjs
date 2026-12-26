@@ -17,7 +17,6 @@ const PAGES = [
     "/servicos/landing-page",
     "/servicos/sistemas",
     "/servicos/automacoes",
-    "/cases",
     "/contato",
     "/trabalhe-conosco",
     "/politica-de-privacidade",

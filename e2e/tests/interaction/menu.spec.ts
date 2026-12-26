@@ -14,7 +14,6 @@ const services = [
 ]
 const links = [
     { name: "A Wize", path: "/sobre" },
-    { name: "Cases", path: "/cases" },
     { name: "Trabalhe Conosco", path: "/trabalhe-conosco" },
     { name: "Entre em contato", path: "/contato" },
 ]
