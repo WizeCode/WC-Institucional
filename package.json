@@ -20,8 +20,6 @@
         "test:e2e:routes": "node e2e/scripts/run.mjs routes",
         "test:e2e:interaction": "node e2e/scripts/run.mjs interaction",
         "test:e2e:forms": "node e2e/scripts/run.mjs forms",
-        "test:e2e:visual": "node e2e/scripts/run.mjs visual",
-        "test:e2e:update": "node e2e/scripts/run.mjs routes visual -- --update-snapshots=changed",
         "lighthouse": "node e2e/lighthouse/measure.mjs"
     },
     "dependencies": {

@@ -52,6 +52,14 @@ async function fillAll(page: Page, data: Application, file = resume()) {
 test.beforeEach(({ baseURL }) => requireSubmission(baseURL))
 
 test.describe("validação da Candidatura", () => {
+    test("o consentimento mostra o texto aprovado", async ({ page }) => {
+        await openForm(page, PATH, submit)
+        const { before, after } = expected("consentText")
+        await expect(page.locator("label[for=consentimento]")).toHaveText(
+            `${before}política de privacidade${after}`
+        )
+    })
+
     test("mostra o erro de cada campo, inclusive o consentimento", async ({
         page,
     }) => {
