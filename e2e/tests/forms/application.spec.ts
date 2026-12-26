@@ -192,7 +192,7 @@ test.describe("envio da Candidatura", () => {
             page,
             "/sobre?utm_source=primeira&utm_medium=meio&utm_campaign=campanha"
         )
-        await open(page, "/cases?utm_source=segunda&utm_medium=outro")
+        await open(page, "/termos-de-uso?utm_source=segunda&utm_medium=outro")
         await send(page, data)
         await expect(page.getByText(success)).toBeVisible()
         const [received] = await deliveries(data.email, WEBHOOK)

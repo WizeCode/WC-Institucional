@@ -90,7 +90,6 @@ As regras de trabalho estão em [`AGENTS.md`](AGENTS.md) e
 | `/` | Home |
 | `/sobre` | Sobre a WizeCode |
 | `/servicos/institucional`, `/servicos/landing-page`, `/servicos/sistemas`, `/servicos/automacoes` | Serviços |
-| `/cases` | Em construção |
 | `/contato` | Formulário de contato |
 | `/trabalhe-conosco` | Candidatura |
 | `/termos-de-uso`, `/politica-de-privacidade` | Documentos legais |

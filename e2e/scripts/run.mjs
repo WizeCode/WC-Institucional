@@ -19,7 +19,7 @@ const groups = own.length ? own : GROUPS
 /** Whether `npm run e2e:site` is already serving. */
 async function isRunning() {
     const health = await fetch(`${STUB_URL}/control/health`).catch(() => null)
-    const site = await fetch(`${SITE_URL}/cases`).catch(() => null)
+    const site = await fetch(`${SITE_URL}/contato`).catch(() => null)
     return health?.ok && site?.ok
 }
 

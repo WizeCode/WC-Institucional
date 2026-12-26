@@ -101,7 +101,7 @@ O domínio `site.wizecode.com.br` serve só Previews e foi ligado ao Worker pela
 
 ## Referências de tela e de texto
 
-Ficam em `e2e/snapshots`: 48 telas (12 páginas, celular e desktop, dois temas) e o texto de cada página. A tela tolera 0,1% dos pixels; o texto não tolera nada, porque uma palavra trocada caberia nessa folga.
+Ficam em `e2e/snapshots`: 44 telas (11 páginas, celular e desktop, dois temas) e o texto de cada página. A tela tolera 0,1% dos pixels; o texto não tolera nada, porque uma palavra trocada caberia nessa folga.
 
 - **Ambiente:** fontes e suavização mudam entre sistemas. As telas são gravadas e comparadas só no contêiner oficial do Playwright, na versão instalada. Não regrave fora dele. No CI, use a mesma imagem.
 - **Estabilidade:** animações paradas, digitação do terminal concluída, partículas ocultas e ano do rodapé fixo.

@@ -90,15 +90,6 @@ export const pages: PageContract[] = [
         submit: CONTACT_SUBMIT,
     },
     {
-        path: "/cases",
-        slug: "cases",
-        title: "Cases | WizeCode",
-        description: DEFAULT_DESCRIPTION,
-        heading: "Cases em construção.",
-        indexable: false,
-        settledText: "disponível em breve",
-    },
-    {
         path: "/contato",
         slug: "contato",
         title: "Contato | WizeCode",

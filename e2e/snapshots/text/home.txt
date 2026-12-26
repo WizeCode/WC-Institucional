@@ -1,7 +1,6 @@
 WizeCode
 A Wize
 Serviços
-Cases
 Trabalhe Conosco
 Entre em contato
 Alternar tema
@@ -54,7 +53,6 @@ Comunicação transparente e empática que traduz autoridade técnica em clareza
 / Portfólio
 Nosso Portfólio
 Cases de sucesso que refletem nossa expertise e compromisso com a excelência em cada projeto.
-Ver todos os cases
 Propagandista de Primeira
 Educação
 Institucional
