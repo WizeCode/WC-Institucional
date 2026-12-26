@@ -1,4 +1,4 @@
-/** Every indexable page, in the order of the sitemap. `/cases` stays out until it has content. */
+/** Every indexable page, in the order of the sitemap. */
 export const sitemapEntries = [
     { path: "/", changeFrequency: "monthly", priority: 1 },
     { path: "/sobre", changeFrequency: "monthly", priority: 0.8 },

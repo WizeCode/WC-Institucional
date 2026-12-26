@@ -97,10 +97,12 @@ async function compareFile(file, problems) {
 /** Every block of `_headers` against one address it applies to. */
 async function compareHeaders(problems) {
     const blocks = (await read("_headers")).split(/\n(?=\S)/)
-    const [asset] = (await read("cases.html")).match(/\/_astro\/[\w./-]+\.\w+/)
+    const [asset] = (await read("contato.html")).match(
+        /\/_astro\/[\w./-]+\.\w+/
+    )
     for (const block of blocks) {
         const [pattern, ...lines] = block.trim().split("\n")
-        const url = { "/*": "/cases", "/_astro/*": asset }[pattern] ?? pattern
+        const url = { "/*": "/contato", "/_astro/*": asset }[pattern] ?? pattern
         const { headers } = await get(url)
         for (const line of lines) {
             const [name, ...value] = line.trim().split(": ")
@@ -121,7 +123,7 @@ async function compareRedirects(problems) {
         if (
             response.status !== Number(status) ||
             !location ||
-            new URL(location, base).pathname !== to
+            new URL(location, base).href !== new URL(to, base).href
         )
             problems.push(`${from}: ${response.status} ${location}`)
     }
@@ -132,7 +134,7 @@ async function checkIndexing(problems) {
     const isPreview = (await read("_headers")).includes("X-Robots-Tag: noindex")
     // The last two are answered by code: their headers are not in `_headers`.
     for (const [url, status] of [
-        ["/cases", 200],
+        ["/contato", 200],
         [MISSING, 404],
         ["/api/contato", 405],
         ["/api/trabalhe-conosco", 405],

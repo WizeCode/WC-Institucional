@@ -3,7 +3,7 @@ import { test } from "@playwright/test"
 interface Difference<T> {
     /** Why the value changed, and where that was decided. */
     reason: string
-    /** The old site, which the references were taken from. */
+    /** The old site, which the contract was taken from. */
     before: T
     /** What the site does, on purpose. */
     after: T
@@ -12,9 +12,8 @@ interface Difference<T> {
 const define = <T>(difference: Difference<T>) => difference
 
 /**
- * Every place where the site differs, on purpose, from the one the references in
- * `e2e/snapshots` and the contract in `pages.ts` were taken from. Anything that
- * differs and is not listed here is a regression.
+ * Every place where the site differs, on purpose, from the old one, which the
+ * contract in `pages.ts` was taken from.
  */
 export const differences = {
     mobileMenuNames: define<{ open: string | null; close: string }>({
@@ -26,11 +25,6 @@ export const differences = {
         reason: "Os botões do carrossel tinham nome em inglês. O site novo usa português, sem mudar o visual (#93).",
         before: { previous: "Previous slide", next: "Next slide" },
         after: { previous: "Case anterior", next: "Próximo case" },
-    }),
-    stackTitle: define({
-        reason: "O título da seção de tecnologias tinha um acento errado (#93).",
-        before: "Técnologias confiáveis",
-        after: "Tecnologias confiáveis",
     }),
     landingPagePicture: define({
         reason: "A imagem de Landing Page na seção de Serviços aponta para um arquivo que não existe. O site novo mostra a imagem certa (#93).",
@@ -114,21 +108,6 @@ export const differences = {
             city: "Ituiutaba",
             areas: ["Ituiutaba", "Uberlândia", "Triângulo Mineiro", "Brasil"],
         },
-    }),
-    regionQuestion: define({
-        reason: "A home ganha uma pergunta sobre a cidade e a região atendida.",
-        before: "",
-        after: "Onde a WizeCode fica e quais regiões atende?",
-    }),
-    homeSnapshots: define({
-        reason: "A pergunta sobre a região deixa a home mais alta que a do site antigo.",
-        before: "",
-        after: "-new",
-    }),
-    privacyPolicySnapshots: define({
-        reason: "A política de privacidade passa a descrever as ferramentas e os dados do site novo (#86, Documentação; #92). Os termos de uso não mudam.",
-        before: "",
-        after: "-new",
     }),
 }
 

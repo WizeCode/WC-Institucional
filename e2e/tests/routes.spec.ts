@@ -43,6 +43,17 @@ test("/chat leva permanentemente para /contato", async ({ request }) => {
     expect(location.pathname).toBe("/contato")
 })
 
+test("/cases leva à seção de Cases da home", async ({ page, request }) => {
+    const response = await request.get("/cases", { maxRedirects: 0 })
+    // Temporary on purpose: the page may come back.
+    expect(response.status()).toBe(307)
+    await page.goto("/cases")
+    await expect(page).toHaveURL("/#cases")
+    await expect(
+        page.getByRole("heading", { name: "Nosso Portfólio" })
+    ).toBeInViewport()
+})
+
 for (const path of [NOT_FOUND_PATH, "/servicos", "/servicos/nao-existe"]) {
     test(`${path} mostra a página 404 do site`, async ({ page }) => {
         const response = await page.goto(path)
@@ -82,7 +93,7 @@ test("os links internos chegam direto ao destino", async ({
 for (const path of [
     "/",
     "/contato",
-    "/cases",
+    "/termos-de-uso",
     NOT_FOUND_PATH,
     "/images/home/websites.webp",
 ]) {

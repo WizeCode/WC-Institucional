@@ -166,7 +166,6 @@ const home = {
         title: "Nosso Portfólio",
         description:
             "Cases de sucesso que refletem nossa expertise e compromisso com a excelência em cada projeto.",
-        button: { url: "/cases", text: "Ver todos os cases" },
         projects: cases,
     },
     stack: {

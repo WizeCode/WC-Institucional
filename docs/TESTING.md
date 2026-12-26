@@ -1,21 +1,19 @@
 # Testes
 
-O projeto tem um único ponto de teste: o site rodando, acessado por HTTP e navegador com Playwright. Não há testes unitários. A mesma suíte valida o build local, o staging e, só leitura, a produção. Ela nasceu contra o site antigo, em Next.js, e as referências continuam sendo a prova de paridade da migração (issue #86).
+O projeto tem um único ponto de teste: o site rodando, acessado por HTTP e navegador com Playwright. Não há testes unitários. A mesma suíte valida o build local, o staging e, só leitura, a produção. Ela nasceu contra o site antigo, em Next.js, e o contrato de rotas, títulos e formulários veio dele (issue #86). As comparações de tela e de texto com o site antigo saíram depois da migração: layout se confere no navegador, em celular e computador, a cada mudança visual.
 
 Um teste verifica o que o visitante vê ou o que chega ao destino externo. Nunca nomes de componentes, classes, estado interno ou qual framework gerou a página.
 
 ## Rodar
 
-Requisitos: `npm ci`, `npx playwright install chromium` e Docker (só para o grupo visual). O Turnstile usa as chaves oficiais de teste da Cloudflare, então é preciso ter internet.
+Requisitos: `npm ci` e `npx playwright install chromium`. O Turnstile usa as chaves oficiais de teste da Cloudflare, então é preciso ter internet.
 
 | Comando | O que faz |
 | --- | --- |
 | `npm run test:e2e` | Tudo. Faz o build, sobe o site e os destinos simulados, e encerra no fim |
-| `npm run test:e2e:routes` | Rotas, SEO e textos |
+| `npm run test:e2e:routes` | Rotas e SEO |
 | `npm run test:e2e:interaction` | Menu, tema, carrossel e perguntas frequentes |
 | `npm run test:e2e:forms` | Contato e Candidatura |
-| `npm run test:e2e:visual` | Comparação de tela, dentro do contêiner |
-| `npm run test:e2e:update` | Regrava as referências de tela e de texto que mudaram |
 | `npm run lighthouse` | Mede o Lighthouse em celular, página por página |
 
 Para repetir partes sem novo build, deixe `npm run e2e:site` aberto em outro terminal. Os comandos acima usam esse site e podem rodar ao mesmo tempo. A suíte inteira leva cerca de 2 minutos em uma máquina de 8 núcleos. Depois de mudar o código, reinicie-o.
@@ -42,15 +40,14 @@ O site testado precisa apontar o n8n para `<stub>/webhook/staging` com o segredo
 - Em endereço não liberado, toda escrita feita pelo navegador é cortada na rede, em qualquer teste.
 - O navegador só alcança o site, o simulador e o Turnstile.
 
-Contra a produção, rode só os grupos que não enviam nada: rotas, SEO e textos, interação e visual.
+Contra a produção, rode só os grupos que não enviam nada: rotas, SEO e interação.
 
 ```bash
 E2E_BASE_URL=https://www.wizecode.com.br npm run test:e2e:routes
 E2E_BASE_URL=https://www.wizecode.com.br npm run test:e2e:interaction
-E2E_BASE_URL=https://www.wizecode.com.br npm run test:e2e:visual
 ```
 
-Lá, o teste do `noindex` é pulado, e os de texto, os de tela e o do atalho de tema no contato respondem no lugar do Turnstile, que com a chave real pede um clique ao navegador automatizado. O Turnstile real só é conferido à mão. Alguns testes falham por configuração da zona na Cloudflare, não do site: o `Strict-Transport-Security` é substituído por um mais curto e o `robots.txt` ganha regras gerenciadas para robôs de IA. O staging está na mesma zona e herda as duas configurações.
+Lá, o teste do `noindex` é pulado, e o do atalho de tema no contato responde no lugar do Turnstile, que com a chave real pede um clique ao navegador automatizado. O Turnstile real só é conferido à mão. Alguns testes falham por configuração da zona na Cloudflare, não do site: o `Strict-Transport-Security` é substituído por um mais curto e o `robots.txt` ganha regras gerenciadas para robôs de IA. O staging está na mesma zona e herda as duas configurações.
 
 ## Destinos simulados
 
@@ -62,9 +59,7 @@ O site sobe em três portas: a normal, a do Turnstile que reprova e a sem e-mail
 
 ## Diferenças esperadas
 
-O contrato e as referências foram tirados do site antigo. O que o site faz diferente **de propósito** fica em [`e2e/contract/differences.ts`](../e2e/contract/differences.ts): o motivo, o valor antigo (`before`) e o esperado (`after`), que é o que os testes verificam. O que não estiver ali é regressão. Cada execução lista as diferenças que usou.
-
-A política de privacidade tem referências próprias de texto e de tela, e a home tem de tela, com o sufixo `-new`. As antigas continuam em `e2e/snapshots` como registro.
+O contrato foi tirado do site antigo. O que o site faz diferente **de propósito** fica em [`e2e/contract/differences.ts`](../e2e/contract/differences.ts): o motivo, o valor antigo (`before`) e o esperado (`after`), que é o que os testes verificam. O que não estiver ali é regressão. Cada execução lista as diferenças que usou.
 
 ## Busca, compartilhamento e medição
 
@@ -98,15 +93,6 @@ O `cf` recusa publicar um build de Preview em produção e o contrário; o CI co
 O Node vem do `.nvmrc`, o mesmo do CI. Depois da publicação, no mesmo commit, rode `npm run check:staging` ou, para a produção, `npm run check:production` com `TURNSTILE_SITE_KEY` no ambiente. Ele faz o build e compara com o endereço real: cada página e cada arquivo publicado, os cabeçalhos, os redirecionamentos e o `noindex`. Antes de comparar, descarta o que a zona acrescenta (regras para robôs de IA no `robots.txt`, o link-armadilha e a detecção de JavaScript no HTML, o script do Web Analytics) e a data do sitemap. O HSTS não é comparado, porque a zona o substitui. Um arquivo que existe no ar e saiu do build não é detectado.
 
 O domínio `site.wizecode.com.br` serve só Previews e foi ligado ao Worker pela API, fora do `cloudflare.config.ts`. Ele cria o curinga `*.site.wizecode.com.br` no DNS e o certificado. Uma regra da zona desliga Rocket Loader e ofuscação de e-mail nesses endereços e no `www`. O `workers.dev` fica desligado. O endereço público, a volta de versão e o teste com fork estão em [`OPERATIONS.md`](OPERATIONS.md).
-
-## Referências de tela e de texto
-
-Ficam em `e2e/snapshots`: 48 telas (12 páginas, celular e desktop, dois temas) e o texto de cada página. A tela tolera 0,1% dos pixels; o texto não tolera nada, porque uma palavra trocada caberia nessa folga.
-
-- **Ambiente:** fontes e suavização mudam entre sistemas. As telas são gravadas e comparadas só no contêiner oficial do Playwright, na versão instalada. Não regrave fora dele. No CI, use a mesma imagem.
-- **Estabilidade:** animações paradas, digitação do terminal concluída, partículas ocultas e ano do rodapé fixo.
-- **Peso:** cerca de 12 MB. A atualização recomprime os PNGs sem perda. Cada regravação soma ao histórico do Git, então regrave só o que mudou.
-- **Atualizar:** rode `npm run test:e2e:update`, confira cada imagem no diff e explique a mudança no PR. Não regrave só para fazer um teste passar. Subir a versão do Playwright troca o navegador e pode exigir regravação; faça isso em PR próprio.
 
 ## Lighthouse
 

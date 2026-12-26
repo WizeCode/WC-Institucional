@@ -31,6 +31,7 @@ export function edgeRules(): AstroIntegration {
                 // engines need the permanent redirect the site always had.
                 const paths = [
                     "/chat",
+                    "/cases",
                     ...pages
                         .map(({ pathname }) => `/${pathname}`)
                         .filter((path) => path !== "/" && path !== "/404"),

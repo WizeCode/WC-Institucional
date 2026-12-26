@@ -137,14 +137,14 @@ injeta. Ela deve ler como um índice.
 
 ```astro
 ---
-// site/pages/cases.astro
-import UnderConstruction from "@/site/components/templates/under-construction.astro"
-import { content, metadata } from "@/site/data/cases.data"
+// site/pages/termos-de-uso.astro
+import LegalPage from "@/site/components/templates/legal-page.astro"
+import { content, metadata } from "@/site/data/terms-of-use.data"
 import BaseLayout from "@/site/layouts/base-layout.astro"
 ---
 
-<BaseLayout title={metadata.title} canonical="/cases" robots="noindex, follow">
-    <UnderConstruction data={content} />
+<BaseLayout title={metadata.title} canonical="/termos-de-uso" robots="index, follow">
+    <LegalPage data={content} />
 </BaseLayout>
 ```
 

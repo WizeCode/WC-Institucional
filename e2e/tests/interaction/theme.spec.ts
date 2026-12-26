@@ -21,7 +21,7 @@ for (const colorScheme of ["light", "dark"] as const) {
         page,
     }) => {
         await page.emulateMedia({ colorScheme })
-        await page.goto("/cases")
+        await page.goto("/termos-de-uso")
         await expectTheme(page, "dark")
     })
 }
@@ -46,7 +46,7 @@ test("o botão alterna o tema e a escolha é lembrada", async ({ page }) => {
 test("a tecla D alterna o tema em qualquer página, menos ao digitar", async ({
     page,
 }) => {
-    await open(page, "/cases")
+    await open(page, "/termos-de-uso")
     await page.keyboard.press("d")
     await expectTheme(page, "light")
     await page.keyboard.press("Control+d")
@@ -114,7 +114,7 @@ for (const theme of ["light", "dark"] as const) {
             }
             record()
         })
-        await open(page, "/cases")
+        await open(page, "/termos-de-uso")
         expect(await visibleTheme(page)).toBe(theme)
         const flashes = await page.evaluate(() => {
             const [paint] = performance.getEntriesByName(
@@ -137,7 +137,7 @@ for (const theme of ["light", "dark"] as const) {
                 ? route.abort()
                 : route.fallback()
         )
-        await page.goto("/cases")
+        await page.goto("/termos-de-uso")
         expect(await visibleTheme(page)).toBe(theme)
     })
 }
