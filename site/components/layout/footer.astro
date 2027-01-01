@@ -1,8 +1,9 @@
 ---
 import { icons, type IconName } from "@/lib/icons"
+import CurrentYear from "@/site/components/ui/current-year.astro"
 import Logo, { type LogoData } from "@/site/components/ui/logo.astro"
 
-/** Footer of every page. The year is the one of the build. */
+/** Footer of every page. The year follows the calendar (see `CurrentYear`). */
 interface Link {
     label: string
     href: string
@@ -26,7 +27,6 @@ interface Props {
 const { logo, contacts, socials, sections, copyright, legalLinks } =
     Astro.props.data
 const newTab = { target: "_blank", rel: "noopener noreferrer" }
-const year = new Date().getFullYear()
 ---
 
 <footer class="mx-4 my-8 rounded-md bg-muted px-4 sm:px-8">
@@ -103,7 +103,7 @@ const year = new Date().getFullYear()
         <div
             class="mt-8 flex flex-col items-center justify-between gap-2 border-t border-border pt-8 text-[12px] text-muted-foreground md:flex-row"
         >
-            <p>© {year} {copyright}</p>
+            <p>© <CurrentYear /> {copyright}</p>
             <ul class="flex gap-4">
                 {
                     legalLinks.map(({ label, href }) => (

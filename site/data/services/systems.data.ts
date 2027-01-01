@@ -176,6 +176,12 @@ export const sistemas: ServiceContent = {
                         logo: stackIcon("nextjs"),
                         blackInLight: true,
                     },
+                    {
+                        id: "astro",
+                        name: "Astro",
+                        logo: stackIcon("astro"),
+                        blackInLight: true,
+                    },
                     { id: "react", name: "React", logo: stackIcon("react") },
                     {
                         id: "typescript",
