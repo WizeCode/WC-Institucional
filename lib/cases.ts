@@ -37,7 +37,7 @@ export const cases = [
         service: "Institucional",
         year: "2026",
         description:
-            "Website institucional desenvolvido em WordPress para uma empresa de engenharia, com foco em apresentação de serviços, portfólio de projetos e otimização para SEO e performance.",
+            "Website institucional desenvolvido em Astro para uma empresa de engenharia, com foco em apresentação de serviços, portfólio de projetos e otimização para SEO e performance.",
         image: "/images/cases/derivada.svg",
         href: "https://www.derivadaengenharia.com",
     },
