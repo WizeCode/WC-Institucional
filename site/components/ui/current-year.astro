@@ -1,0 +1,16 @@
+---
+/**
+ * The current year, for the "©" line of the footer. The page is static, so the
+ * HTML carries the year of the build and the script updates it in the browser:
+ * a page built in December still shows the right year in January, with no new
+ * deploy. Without JavaScript the visitor sees the year of the last build.
+ * `data-cfasync` keeps Cloudflare Rocket Loader from deferring it.
+ */
+const year = new Date().getFullYear()
+---
+
+<span data-current-year>{year}</span>
+<script is:inline data-cfasync="false">
+    for (const element of document.querySelectorAll("[data-current-year]"))
+        element.textContent = String(new Date().getFullYear())
+</script>
