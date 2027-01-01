@@ -42,17 +42,6 @@ export const cases = [
         href: "https://www.derivadaengenharia.com",
     },
     {
-        id: "3",
-        title: "Produtora Colmeia",
-        category: "Audiovisual",
-        service: "Institucional",
-        year: "2026",
-        description:
-            "Website institucional desenvolvido em WordPress para uma produtora audiovisual, com foco em apresentação de portfólio, serviços e integração com redes sociais.",
-        image: "/images/cases/colmeia.svg",
-        href: "https://www.produtoracolmeia.com.br",
-    },
-    {
         id: "4",
         title: "Jadevine",
         category: "Semijoias",
